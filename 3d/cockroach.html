@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Cockroach Dissection 3D – VEDYA 3D Lab</title>
+<script>document.addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.setAttribute('style','background:#1D4ED8;padding:8px 12px');var a=document.createElement('a');a.href='../index.html#lab';a.textContent='← Back to VEDYA website';a.setAttribute('style','display:inline-block;color:#fff;font:600 15px system-ui,sans-serif;text-decoration:none;padding:8px 4px;min-height:44px;line-height:28px');d.appendChild(a);document.body.insertBefore(d,document.body.firstChild);});</script>
+<style>
+:root{--bg:#070b16;--card:#0f172a;--line:#1e293b;--txt:#e2e8f0;--mut:#94a3b8;--blue:#3b82f6;--cyan:#22d3ee;--vio:#8b5cf6}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.hdr{padding:12px 16px 8px}
+.brand{font-weight:800;font-size:13px;letter-spacing:.06em;background:linear-gradient(90deg,#3b82f6,#22d3ee,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+h1{margin:2px 0;font-size:20px}
+.hdr p{margin:0;color:var(--mut);font-size:13px}
+body.embed .hdr{display:none}
+.wrap{display:flex;flex-direction:column}
+.stage{position:relative;height:58vh;min-height:320px;background:radial-gradient(ellipse at 50% 40%,#17264a 0%,#0a1020 72%);overflow:hidden;touch-action:none}
+.stage canvas{display:block;width:100%;height:100%;outline:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;background:rgba(15,23,42,.88);border:1px solid rgba(34,211,238,.55);color:#e0f2fe;font-size:11px;line-height:1.3;padding:2px 7px;border-radius:999px;white-space:nowrap;display:none}
+.lbl.sel{border-color:#fbbf24;color:#fde68a}
+.tools{position:absolute;top:8px;right:8px;display:flex;gap:6px}
+.btn{background:rgba(15,23,42,.88);color:var(--txt);border:1px solid #334155;border-radius:10px;padding:7px 10px;font-size:12px;cursor:pointer;font-family:inherit}
+.btn:active{transform:scale(.97)}
+.btn.on{border-color:var(--cyan);color:var(--cyan)}
+.hint{position:absolute;left:8px;top:46px;font-size:11px;color:var(--mut);background:rgba(15,23,42,.75);padding:4px 8px;border-radius:8px;max-width:45%}
+.legend{position:absolute;left:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:3px 8px;max-width:78%;font-size:10px;color:#cbd5e1;background:rgba(15,23,42,.75);padding:5px 7px;border-radius:8px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px;vertical-align:-1px}
+.toast{position:absolute;left:8px;right:8px;bottom:44px;background:rgba(15,23,42,.96);border:1px solid var(--cyan);border-radius:12px;padding:10px 34px 10px 12px;font-size:13px;line-height:1.45;display:none}
+.toast b{color:var(--cyan);display:block;margin-bottom:2px}
+.toast .x{position:absolute;right:6px;top:4px;background:none;border:0;color:var(--mut);font-size:18px;cursor:pointer}
+.panel{padding:12px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.card h3{margin:0 0 8px;font-size:14px}
+.sub{font-size:11px;color:var(--mut);margin:8px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:#111c33;border:1px solid #263450;color:#cbd5e1;border-radius:999px;padding:6px 10px;font-size:12px;cursor:pointer;font-family:inherit}
+.chip.on{background:linear-gradient(90deg,rgba(59,130,246,.3),rgba(139,92,246,.3));border-color:var(--cyan);color:#fff}
+.chip.num{min-width:32px;padding:5px 0;text-align:center}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs .chip{flex:1;text-align:center}
+.stitle{font-weight:700;font-size:15px;margin:10px 0 6px}
+.stitle small{color:var(--mut);font-weight:500}
+ul.pts{margin:0;padding-left:18px;font-size:13px;line-height:1.5}
+ul.pts li{margin:2px 0}
+.key{margin-top:8px;padding:8px 10px;border-left:3px solid var(--cyan);background:rgba(34,211,238,.08);font-size:13px;border-radius:6px}
+.key b{color:var(--cyan)}
+.nav{display:flex;justify-content:space-between;margin-top:10px}
+.qq{font-size:15px;font-weight:700;margin:4px 0 8px}
+.fb{font-size:13px;min-height:20px;line-height:1.45}
+.fb.ok{color:#4ade80}.fb.no{color:#f87171}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td{border-top:1px solid var(--line);padding:6px 4px;vertical-align:top;line-height:1.4}
+td:first-child{color:var(--cyan);width:34%;font-weight:600}
+.foot{background:linear-gradient(135deg,rgba(59,130,246,.18),rgba(139,92,246,.18));text-align:center}
+.foot .t{font-weight:800}
+.foot p{margin:6px 0;font-size:13px;color:#cbd5e1}
+.wa{display:inline-block;margin-top:4px;background:#22c55e;color:#04130a;font-weight:700;text-decoration:none;padding:8px 14px;border-radius:999px;font-size:13px}
+#err{display:none;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;padding:20px;color:#fecaca;font-size:14px}
+@media(min-width:900px){
+ .wrap{flex-direction:row;align-items:flex-start}
+ .stage{flex:1;height:calc(100vh - 78px);position:sticky;top:0}
+ .panel{width:400px;flex:none;height:calc(100vh - 78px);overflow:auto}
+ body.embed .stage,body.embed .panel{height:100vh}
+ .toast{right:auto;width:380px}
+}
+</style>
+</head>
+<body>
+<header class="hdr"><a href="index.html" style="display:inline-flex;align-items:center;gap:6px;font:600 13px Inter,system-ui,sans-serif;color:#BFE9F5;text-decoration:none;border:1px solid rgba(6,182,212,.4);border-radius:999px;padding:6px 12px;margin-bottom:8px">&larr; VEDYA Drishti 3D Library</a>
+  <div class="brand">VEDYA · 3D Lab</div>
+  <h1>Cockroach Dissection 3D – Periplaneta americana</h1>
+  <p>Peel layer by layer, tap any part – complete NCERT Class 11 / NEET cockroach anatomy.</p>
+</header>
+
+<main class="wrap">
+  <section class="stage" id="stage">
+    <div id="labels"></div>
+    <div class="hint" id="hint">Drag to rotate · pinch to zoom · tap a part</div>
+    <div class="tools">
+      <button class="btn on" id="btnPlay">⏸ Pause</button>
+      <button class="btn" id="btnReset">⟲ View</button>
+      <button class="btn on" id="btnLabels">Labels</button>
+    </div>
+    <div class="legend">
+      <span><i style="background:#6a3618"></i>Exoskeleton</span>
+      <span><i style="background:#e07a8a"></i>Heart</span>
+      <span><i style="background:#cfd8dc"></i>Tracheae</span>
+      <span><i style="background:#efc39a"></i>Gut</span>
+      <span><i style="background:#9fc46a"></i>Hepatic caeca</span>
+      <span><i style="background:#ffd23f"></i>Malpighian</span>
+      <span><i style="background:#f1e3c8"></i>Reproductive</span>
+      <span><i style="background:#f5f5ff"></i>Nervous</span>
+    </div>
+    <div class="toast" id="toast"><button class="x" id="toastX">×</button><b id="toastName"></b><span id="toastInfo"></span></div>
+    <div id="err"></div>
+  </section>
+
+  <aside class="panel">
+    <div class="card">
+      <h3>🔪 Dissection layers</h3>
+      <div class="chips" id="layerChips"></div>
+      <div class="sub">Specimen</div>
+      <div class="row">
+        <button class="chip" id="sexM">♂ Male</button>
+        <button class="chip" id="sexF">♀ Female</button>
+        <button class="chip" id="tgOoth">Ootheca</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="chip on" id="tabGuided">📘 Guided steps</button>
+        <button class="chip" id="tabQuiz">🎯 Tap-quiz</button>
+      </div>
+      <div id="guided">
+        <div class="chips" id="stepChips"></div>
+        <div class="stitle" id="stepTitle"></div>
+        <ul class="pts" id="stepPts"></ul>
+        <div class="key" id="stepKey"></div>
+        <div class="nav">
+          <button class="btn" id="prev">← Prev</button>
+          <button class="btn" id="next">Next →</button>
+        </div>
+      </div>
+      <div id="quiz" style="display:none">
+        <div class="sub" id="quizScore"></div>
+        <div class="qq" id="quizQ"></div>
+        <div class="fb" id="quizFb"></div>
+        <div class="nav">
+          <button class="btn" id="quizRestart">↺ Restart</button>
+          <button class="btn" id="quizNext">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>⚡ Quick revision – NEET key facts</h3>
+      <table id="rev"></table>
+    </div>
+
+    <div class="card foot">
+      <div class="t"><span class="brand" style="font-size:15px">VEDYA</span> · We Don't Just Teach! We Do Care!</div>
+      <p>Live NEET Biology classes with 3D models, concept clarity and regular tests.</p>
+      <a class="wa" href="https://wa.me/918010996985" target="_blank" rel="noopener">WhatsApp +91 8010996985</a>
+    </div>
+  </aside>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+"use strict";
+if (window.self !== window.top || /[?&]embed=1/.test(location.search)) document.body.classList.add('embed');
+var errBox = document.getElementById('err');
+if (!window.THREE || !THREE.OrbitControls) {
+  errBox.style.display = 'flex';
+  errBox.innerHTML = '⚠️ The 3D engine could not load.<br>Please check your internet connection and refresh the page.';
+  return;
+}
+
+/* ---------------- setup ---------------- */
+var stage = document.getElementById('stage');
+var renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.localClippingEnabled = true;
+stage.insertBefore(renderer.domElement, stage.firstChild);
+var scene = new THREE.Scene();
+var camera = new THREE.PerspectiveCamera(42, 1, 0.05, 100);
+camera.position.set(5.5, 5, 6);
+var controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.minDistance = 1.5; controls.maxDistance = 18;
+controls.target.set(0, 0, 0.3);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 0.8));
+scene.add(new THREE.AmbientLight(0xffffff, 0.22));
+var d1 = new THREE.DirectionalLight(0xffffff, 0.85); d1.position.set(4, 7, 5); scene.add(d1);
+var d2 = new THREE.DirectionalLight(0xffffff, 0.5); d2.position.set(-3, -6, 2); scene.add(d2);
+var d3 = new THREE.DirectionalLight(0xbcd4ff, 0.35); d3.position.set(0, 3, -7); scene.add(d3);
+var bug = new THREE.Group(); scene.add(bug);
+
+/* ---------------- helpers ---------------- */
+function V(x,y,z){ return new THREE.Vector3(x,y,z); }
+function mat(color, extra){ var o = {color:color, roughness:0.5, metalness:0, transparent:true}; if (extra) for (var k in extra) o[k] = extra[k]; return new THREE.MeshStandardMaterial(o); }
+function ell(rx,ry,rz,color,seg){ seg = seg || 20; var m = new THREE.Mesh(new THREE.SphereGeometry(1, seg, Math.max(8, Math.round(seg*0.7))), mat(color)); m.scale.set(rx,ry,rz); return m; }
+function at(m,x,y,z){ m.position.set(x,y,z); return m; }
+function seg(a,b,r,color){ var d = b.clone().sub(a), len = d.length(); var m = ell(r, len/2 + r*0.4, r, color, 12); m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(V(0,1,0), d.normalize()); return m; }
+function tube(pts, r, color, n){ var c = new THREE.CatmullRomCurve3(pts); var m = new THREE.Mesh(new THREE.TubeGeometry(c, n || 40, r, 8, false), mat(color)); m.userData.curve = c; return m; }
+function grp(){ var g = new THREE.Group(); for (var i=0;i<arguments.length;i++) g.add(arguments[i]); return g; }
+function mirror(fn){ return grp(fn(1), fn(-1)); }
+var seed = 11; function rnd(){ seed = (seed*9301 + 49297) % 233280; return seed/233280; }
+
+/* ---------------- parts ---------------- */
+var parts = {}, partList = [], pickables = [];
+function part(id, obj, cfg){
+  var p = {id:id, obj:obj, op:0, mats:[], lv:[0,4], maxOp:1, name:id, info:'', parent:bug};
+  for (var k in cfg) p[k] = cfg[k];
+  p.parent.add(obj);
+  obj.traverse(function(o){ if (o.isMesh){ o.userData.pid = id; if (!o.material.userData.base) o.material.userData.base = o.material.color.clone(); p.mats.push(o.material); pickables.push(o); } });
+  parts[id] = p; partList.push(p); return p;
+}
+
+/* dorsal clipping plane: keep y <= constant */
+var exoPlane = new THREE.Plane(V(0,-1,0), 10), pronPlane = new THREE.Plane(V(0,-1,0), 10);
+
+/* exoskeleton segment: dark reddish-brown tergite above, lighter sternite below, dark hind margin */
+function exoSeg(rx,ry,rz,plane){
+  var g = new THREE.SphereGeometry(1, 32, 20), pos = g.attributes.position, col = [], c = new THREE.Color();
+  var dors = new THREE.Color('#5a2a10'), vent = new THREE.Color('#9a6436'), edge = new THREE.Color('#2e1608');
+  for (var i=0;i<pos.count;i++){
+    var y = pos.getY(i), z = pos.getZ(i);
+    c.copy(vent).lerp(dors, THREE.MathUtils.smoothstep(y, -0.3, 0.3));
+    if (z < -0.82) c.lerp(edge, 0.6);
+    col.push(c.r,c.g,c.b);
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col,3));
+  var m = new THREE.Mesh(g, mat(0xffffff, {vertexColors:true, side:THREE.DoubleSide, clippingPlanes:[plane || exoPlane], roughness:0.35}));
+  m.material.userData.base = new THREE.Color('#6a3618');
+  m.scale.set(rx,ry,rz); return m;
+}
+
+/* segment table: abdomen segments 1..10 */
+var AB = [];
+var AW = [0.92,0.97,0.98,0.96,0.92,0.85,0.75,0.63,0.5,0.38];
+for (var i=0;i<10;i++) AB.push({z:0.5 - i*0.3, w:AW[i], h:0.26 - i*0.012});
+
+/* ================= EXTERNAL ================= */
+(function(){
+  var g = new THREE.Group();
+  g.add(at(exoSeg(0.42,0.35,0.3),0,-0.15,2.6));          // head
+  g.add(at(exoSeg(0.95,0.16,0.62,pronPlane),0,0.18,2.05)); // pronotum
+  g.add(at(exoSeg(0.6,0.22,0.32),0,-0.05,1.95));          // prothorax body
+  g.add(at(exoSeg(0.88,0.24,0.3),0,0.02,1.4));           // mesothorax
+  g.add(at(exoSeg(0.9,0.25,0.3),0,0.02,0.92));           // metathorax
+  AB.forEach(function(s){ g.add(at(exoSeg(s.w, s.h, 0.2), 0, 0, s.z)); });
+  part('exo', g, {name:'Exoskeleton (sclerites)', special:'exo', ctx:true, anchor:V(0.95,0.05,-0.4),
+    info:'Hard chitinous exoskeleton (brown). In each segment it has hardened plates called sclerites – tergites dorsally and sternites ventrally – joined by a thin, flexible arthrodial membrane.'});
+
+  part('pronotum', at(ell(0.05,0.05,0.05,'#000000'),0,0.34,2.05), {name:'Prothorax (pronotum)', ctx:true, maxOp:0.01, anchor:V(0.5,0.32,2.1),
+    info:'Flat extension of the upper body wall of the prothorax that conceals the head from above. A short extension of the prothorax (neck) connects head and thorax.'});
+
+  part('eyes', mirror(function(s){ var e = at(ell(0.1,0.2,0.13,'#15100c',16),0.31*s,-0.02,2.66); e.rotation.z = 0.35*s; return e; }),
+    {name:'Compound eyes', ctx:true, major:true, anchor:V(0.36,0.12,2.66),
+     info:'A pair of compound eyes on the dorsal surface of the head. Each eye has about 2000 hexagonal ommatidia – mosaic vision (more sensitivity, less resolution), common at night (nocturnal vision).'});
+
+  part('antennae', mirror(function(s){ return tube([V(0.13*s,0.0,2.86),V(0.3*s,0.18,3.4),V(0.7*s,0.25,4.3),V(1.3*s,0.1,5.0),V(1.9*s,-0.1,5.4)],0.018,'#4a2410',60); }),
+    {name:'Antennae', ctx:true, major:true, anchor:V(0.7,0.28,4.3),
+     info:'A pair of thread-like antennae arise from membranous sockets lying in front of the eyes. They have sensory receptors that help in monitoring the environment.'});
+
+  // mouth parts
+  part('labrum', at(ell(0.17,0.11,0.04,'#a06a3a',14),0,-0.38,2.87), {name:'Labrum (upper lip)', ctx:true, anchor:V(0,-0.36,2.95),
+    info:'Upper lip – part of the biting and chewing mouth parts.'});
+  part('mandibles', mirror(function(s){ return at(ell(0.07,0.1,0.06,'#24120a',12),0.1*s,-0.52,2.8); }),
+    {name:'Mandibles', ctx:true, anchor:V(0.12,-0.56,2.84), info:'A pair of hard mandibles – biting and chewing mouth parts.'});
+  part('maxillae', mirror(function(s){ var g = grp(at(ell(0.06,0.13,0.05,'#8a5530',12),0.2*s,-0.52,2.72));
+      var a = V(0.24*s,-0.58,2.76); [V(0.29*s,-0.64,2.84),V(0.33*s,-0.69,2.92),V(0.37*s,-0.73,3.0),V(0.4*s,-0.77,3.06)].forEach(function(b){ g.add(seg(a,b,0.022,'#9a6436')); a = b; });
+      return g; }),
+    {name:'Maxillae (with maxillary palps)', ctx:true, anchor:V(0.36,-0.72,2.98), info:'A pair of maxillae; their maxillary palps are sense organs.'});
+  part('labium', grp(at(ell(0.15,0.09,0.05,'#8a5530',12),0,-0.6,2.66), mirror(function(s){ var g = new THREE.Group(), a = V(0.08*s,-0.64,2.7); [V(0.11*s,-0.7,2.77),V(0.14*s,-0.75,2.83),V(0.16*s,-0.79,2.88)].forEach(function(b){ g.add(seg(a,b,0.02,'#9a6436')); a = b; }); return g; })),
+    {name:'Labium (lower lip)', ctx:true, anchor:V(0,-0.66,2.66), info:'Lower lip; its labial palps are sense organs.'});
+  part('hypopharynx', at(ell(0.045,0.07,0.04,'#c98c8c',10),0,-0.5,2.7), {name:'Hypopharynx (tongue)', ctx:true, anchor:V(0,-0.5,2.72),
+    info:'A median flexible lobe acting as tongue, lying within the cavity enclosed by the mouth parts.'});
+
+  // legs
+  var LEG = '#6b3a1c';
+  function leg(s, pts){ var g = new THREE.Group(), r = [0.07,0.06,0.04,0.025]; for (var k=0;k<4;k++) g.add(seg(pts[k], pts[k+1], r[k], LEG));
+    for (var q=1;q<4;q++){ var t = q/4, sp = pts[2].clone().lerp(pts[3], t), cn = new THREE.Mesh(new THREE.ConeGeometry(0.012,0.09,5), mat('#3a1c0a')); cn.position.copy(sp); cn.rotation.z = -s*0.9; g.add(cn); }
+    return g; }
+  part('legs', mirror(function(s){ return grp(
+    leg(s,[V(0.3*s,-0.2,1.95),V(0.55*s,-0.35,2.1),V(1.1*s,-0.3,2.5),V(1.35*s,-0.6,2.9),V(1.55*s,-0.78,3.2)]),
+    leg(s,[V(0.32*s,-0.2,1.4),V(0.6*s,-0.35,1.35),V(1.3*s,-0.25,1.2),V(1.75*s,-0.6,1.0),V(2.05*s,-0.78,0.9)]),
+    leg(s,[V(0.32*s,-0.2,0.92),V(0.6*s,-0.35,0.7),V(1.35*s,-0.25,0.1),V(1.75*s,-0.6,-0.9),V(2.0*s,-0.78,-1.5)])); }),
+    {name:'Walking legs (3 pairs)', ctx:true, major:true, anchor:V(1.3,-0.25,1.2),
+     info:'Each thoracic segment (pro-, meso- and metathorax) bears a pair of walking legs.'});
+
+  // wings on hinges
+  var tg = mirror(function(s){ var pv = new THREE.Group(); pv.position.set(0.28*s, 0.3 + (s>0?0.02:0), 1.55);
+    var w = at(ell(0.42,0.025,1.95,'#7a3f1d',24), -0.05*s, 0, -1.95); pv.add(w); pv.userData.s = s; return pv; });
+  part('tegmina', tg, {name:'Tegmina (forewings)', ctx:true, lv:[0,1], major:true, anchor:V(0.35,0.38,0.2),
+    info:'First pair of wings, arising from the mesothorax. Opaque, dark and leathery; they cover the hind wings when at rest.'});
+  var hw = mirror(function(s){ var pv = new THREE.Group(); pv.position.set(0.28*s, 0.27, 1.0);
+    var w = at(ell(0.75,0.01,1.55,'#e8dcc0',24), -0.02*s, 0, -1.45); pv.add(w); pv.userData.s = s; pv.userData.w = w; return pv; });
+  part('hindwings', hw, {name:'Hind wings', ctx:true, lv:[0,1], maxOp:0.5, anchor:V(0.9,0.3,-0.2),
+    info:'Second pair of wings, arising from the metathorax. Transparent and membranous – used in flight.'});
+
+  // spiracles: 10 pairs (2 thoracic + 8 abdominal)
+  var spz = [{z:1.4,w:0.88},{z:0.92,w:0.9}].concat(AB.slice(0,8));
+  part('spiracles', mirror(function(s){ var g = new THREE.Group(); spz.forEach(function(q){ g.add(at(ell(0.035,0.035,0.035,'#0b0b0b',8), q.w*0.98*s, -0.02, q.z)); }); return g; }),
+    {name:'Spiracles (10 pairs)', ctx:true, anchor:V(0.98,-0.02,0.2),
+     info:'Ten pairs of small holes on the lateral side of the body through which the tracheal system opens. Their opening is regulated by sphincters.'});
+
+  // tail end
+  part('cerci', mirror(function(s){ var g = new THREE.Group(); for (var k=0;k<12;k++){ var t = k/11; g.add(at(ell(0.035*(1-0.5*t),0.03*(1-0.5*t),0.04,'#5a2e14',8),(0.18+0.27*t)*s,0.02+0.03*t,-2.32-0.6*t)); } return g; }),
+    {name:'Anal cerci', ctx:true, major:true, anchor:V(0.4,0.06,-2.8),
+     info:'In both sexes, the 10th segment bears a pair of jointed filamentous structures called anal cerci (sense organs).'});
+  part('styles', mirror(function(s){ return tube([V(0.08*s,-0.15,-2.36),V(0.1*s,-0.17,-2.5),V(0.12*s,-0.18,-2.64)],0.012,'#c08a5a',10); }),
+    {name:'Anal styles (male)', ctx:true, sex:'M', anchor:V(0.12,-0.2,-2.6),
+     info:'Males bear a pair of short, thread-like anal styles; these are absent in females.'});
+  var bp = at(ell(0.45,0.07,0.5,'#8a5530'),0,-0.24,-1.8);
+  part('broodpouch', bp, {name:'Brood / genital pouch (female)', ctx:true, sex:'F', anchor:V(0.3,-0.3,-1.8),
+    info:'In females, the 7th sternum is boat-shaped and, together with the 8th and 9th sterna, forms a brood or genital pouch. Its anterior part contains the female gonopore, spermathecal pores and collateral glands.'});
+  part('ootheca', grp(at(ell(0.17,0.12,0.3,'#4a1a10',18),0,-0.12,-2.55), at(ell(0.02,0.03,0.28,'#2a0e08',8),0,-0.0,-2.55)),
+    {name:'Ootheca (egg case)', ctx:true, sex:'F', ooth:true, anchor:V(0,-0.12,-2.65),
+     info:'Fertilised eggs are encased in capsules called oothecae – dark reddish to blackish brown, about 3/8 inch (8 mm) long. A female produces 9–10 oothecae on average, each with 14–16 eggs.'});
+})();
+
+/* ================= LAYER 2: heart, tracheae, fat body ================= */
+var heartPts = [];
+(function(){
+  var g = new THREE.Group(), os = new THREE.Group();
+  for (var k=0;k<13;k++){
+    var z = 1.55 - k*0.28, c = new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.04,0.27,12), mat('#e07a8a'));
+    c.rotation.x = -Math.PI/2; c.position.set(0,0.1,z); g.add(c); heartPts.push(V(0,0.1,z));
+    os.add(at(ell(0.022,0.022,0.022,'#3a0a14',8),0.07,0.1,z+0.05), at(ell(0.022,0.022,0.022,'#3a0a14',8),-0.07,0.1,z+0.05));
+  }
+  g.add(tube([V(0,0.1,1.69),V(0,0.06,2.1),V(0,-0.02,2.45)],0.03,'#e07a8a'));
+  heartPts.reverse(); heartPts.push(V(0,0.06,2.1), V(0,-0.02,2.45));
+  part('heart', g, {name:'Heart (dorsal tube)', lv:[2,2], major:true, anchor:V(0.08,0.12,0.2),
+    info:'Elongated muscular tube along the mid-dorsal line of the thorax and abdomen, differentiated into funnel-shaped chambers with ostia on either side. Haemolymph is pumped anteriorly to the sinuses again.'});
+  part('ostia', os, {name:'Ostia', lv:[2,2], anchor:V(0.08,0.12,-0.6),
+    info:'Openings on either side of each heart chamber. Blood from the sinuses enters the heart through the ostia.'});
+
+  var tr = new THREE.Group(), TR = '#cfd8dc';
+  [1,-1].forEach(function(s){
+    var trunk = [V(0.55*s,0.0,1.55),V(0.62*s,0.0,0.9),V(0.68*s,0.0,0.2),V(0.62*s,0.0,-0.6),V(0.45*s,0.0,-1.4),V(0.25*s,0.0,-2.0)];
+    tr.add(tube(trunk,0.028,TR,60));
+    [{z:1.4,w:0.88},{z:0.92,w:0.9}].concat(AB.slice(0,8)).forEach(function(q){
+      var tz = q.z, best = trunk[0], bd = 9;
+      trunk.forEach(function(p){ var d = Math.abs(p.z - tz); if (d < bd){ bd = d; best = p; } });
+      tr.add(tube([V(q.w*0.96*s,-0.02,tz), V((q.w*0.96+Math.abs(best.x))/2*s,0.0,tz), V(Math.abs(best.x)*0.97*s,0,tz)],0.016,TR,8));
+      for (var b=0;b<2;b++){ var e = V((0.15+0.2*rnd())*s, -0.05+0.12*rnd(), tz + (rnd()-0.5)*0.25);
+        tr.add(tube([V(Math.abs(best.x)*0.97*s,0,tz), V(s*(Math.abs(best.x)*0.6+Math.abs(e.x)*0.4), e.y*0.5, (tz+e.z)/2), e],0.008,TR,10)); }
+    });
+  });
+  [AB[1],AB[4],AB[7]].forEach(function(q){ tr.add(tube([V(0.62,0,q.z),V(0,-0.12,q.z),V(-0.62,0,q.z)],0.012,TR,12)); });
+  part('tracheae', tr, {name:'Tracheae & tracheoles', lv:[2,2], major:true, anchor:V(0.66,0.02,0.2),
+    info:'Network of tracheae opening through 10 pairs of spiracles. Thin branching tracheal tubes subdivide into tracheoles and carry oxygen from the air to all parts. Gaseous exchange at the tracheoles is by diffusion.'});
+
+  var fb = new THREE.Group();
+  for (var k=0;k<16;k++){ var s = k%2 ? 1 : -1, z = 0.6 - Math.floor(k/2)*0.32; fb.add(at(ell(0.16,0.04,0.12,'#f3ecd0',10),(0.35+0.1*rnd())*s,0.04,z)); }
+  part('fat', fb, {name:'Fat body', lv:[2,3], maxOp:0.6, anchor:V(0.4,0.06,-0.4),
+    info:'Fat body, along with nephrocytes and urecose glands, also helps in excretion.'});
+})();
+
+/* ================= LAYER 3: alimentary canal ================= */
+var gutPts;
+(function(){
+  var oe = [V(0,-0.42,2.7),V(0,-0.28,2.45),V(0,-0.12,2.1),V(0,-0.06,1.6)];
+  part('oesophagus', tube(oe,0.045,'#efc39a'), {name:'Pharynx & oesophagus', lv:[3,3], anchor:V(0,-0.04,1.9),
+    info:'Mouth opens into a short tubular pharynx leading to a narrow tubular passage – the oesophagus.'});
+  var crop = at(ell(0.32,0.2,0.6,'#f5d3ad',24),0,-0.06,0.98);
+  part('crop', crop, {name:'Crop', lv:[3,3], major:true, anchor:V(0.3,0.0,1.1), info:'Sac-like crop used for storing food (part of the foregut).'});
+  part('gizzard', at(ell(0.15,0.15,0.18,'#b07a4a',20),0,-0.07,0.28), {name:'Gizzard (proventriculus)', lv:[3,3], major:true, anchor:V(0.16,-0.04,0.32),
+    info:'Outer layer of thick circular muscles and thick inner cuticle forming six highly chitinous plates called teeth. Helps in grinding the food particles.'});
+  var ca = new THREE.Group();
+  for (var k=0;k<8;k++){ var a = k/8*Math.PI*2, c = Math.cos(a), s = Math.sin(a);
+    ca.add(tube([V(0.12*c,-0.07+0.1*s,0.12),V(0.2*c,-0.07+0.15*s,0.22),V(0.22*c,-0.07+0.14*s,0.42)],0.028,'#9fc46a',10)); }
+  part('caeca', ca, {name:'Hepatic (gastric) caecae', lv:[3,3], anchor:V(0.24,0.02,0.4),
+    info:'A ring of 6–8 blind tubules at the junction of foregut and midgut. They secrete digestive juice.'});
+  var mg = [V(0,-0.08,0.1),V(0.15,-0.08,-0.2),V(0,-0.1,-0.5),V(-0.15,-0.08,-0.75),V(0,-0.08,-0.95)];
+  part('midgut', tube(mg,0.07,'#f2c9a0'), {name:'Midgut', lv:[3,3], major:true, anchor:V(-0.18,-0.06,-0.6), info:'Middle part of the alimentary canal, between foregut and hindgut.'});
+  var mt = new THREE.Group();
+  for (var k=0;k<30;k++){ var a = k/30*Math.PI*2 + rnd()*0.2, c = Math.cos(a), s = Math.sin(a), L = 0.35 + rnd()*0.35, p = [V(0.06*c,-0.08+0.06*s,-0.95)];
+    for (var q=1;q<=4;q++){ var t = q/4; p.push(V((0.06+L*t)*c + (rnd()-0.5)*0.12, -0.08 + (0.04+0.12*t)*s*0.7, -0.95 + (rnd()-0.5)*0.4 + (k%3-1)*0.25*t)); }
+    mt.add(tube(p,0.009,'#ffd23f',14)); }
+  part('malpighian', mt, {name:'Malpighian tubules', lv:[3,3], major:true, anchor:V(0.55,0.0,-0.9),
+    info:'A ring of 100–150 yellow, thin filamentous tubules at the junction of midgut and hindgut (a few shown). Lined by glandular and ciliated cells; they absorb nitrogenous wastes and convert them into uric acid, excreted through the hindgut.'});
+  var il = [V(0,-0.08,-0.95),V(0.1,-0.08,-1.15)];
+  var co = [V(0.1,-0.08,-1.15),V(0.3,-0.05,-1.35),V(0.1,-0.1,-1.55),V(-0.25,-0.05,-1.5),V(-0.25,-0.08,-1.75),V(0,-0.06,-1.88)];
+  var re = [V(0,-0.06,-1.88),V(0,-0.04,-2.05),V(0,-0.03,-2.2)];
+  part('ileum', tube(il,0.05,'#e8b98c',10), {name:'Ileum', lv:[3,3], anchor:V(0.1,-0.04,-1.1), info:'First part of the hindgut.'});
+  part('colon', tube(co,0.07,'#e8b98c',40), {name:'Colon', lv:[3,3], anchor:V(-0.3,-0.02,-1.6), info:'Part of the hindgut between ileum and rectum.'});
+  part('rectum', tube(re,0.085,'#d9a77c',12), {name:'Rectum', lv:[3,3], anchor:V(0.1,-0.02,-2.1), info:'Last part of the hindgut; opens out through the anus.'});
+  part('anus', at(ell(0.03,0.03,0.03,'#2a1206',8),0,-0.03,-2.33), {name:'Anus', lv:[0,4], ctx:true, anchor:V(0,0.0,-2.35), info:'Opening of the rectum to the outside.'});
+  var sg = mirror(function(s){ var g = new THREE.Group(); for (var k=0;k<9;k++) g.add(at(ell(0.06,0.05,0.06,'#f0e1b8',8),(0.3+0.1*rnd())*s,-0.12+0.08*(rnd()-0.5),1.25+0.5*rnd()));
+    g.add(at(ell(0.07,0.06,0.13,'#dfeff5',12),0.17*s,-0.16,1.3)); g.add(tube([V(0.17*s,-0.16,1.42),V(0.08*s,-0.3,2.0),V(0.02*s,-0.45,2.62)],0.012,'#f0e1b8',12)); return g; });
+  part('salivary', sg, {name:'Salivary glands', lv:[3,3], anchor:V(0.38,-0.08,1.5), info:'Paired salivary glands with salivary reservoirs in the thorax (as shown in the NCERT figure of the alimentary canal).'});
+  gutPts = oe.concat([V(0,-0.06,1.3),V(0,-0.06,0.7)], mg, il.slice(1), co.slice(1), re.slice(1), [V(0,-0.03,-2.33)]);
+})();
+
+/* ================= REPRODUCTIVE ================= */
+(function(){
+  part('testes', mirror(function(s){ var g = new THREE.Group(); for (var k=0;k<4;k++) g.add(at(ell(0.1,0.07,0.12,'#f1e3c8',12),0.48*s,0.0,-0.35-0.2*k)); return g; }),
+    {name:'Testes', sex:'M', lv:[3,3], major:true, anchor:V(0.5,0.05,-0.6), info:'A pair of testes lying one on each lateral side in the 4th–6th abdominal segments.'});
+  part('vasdef', mirror(function(s){ return tube([V(0.48*s,0.0,-1.0),V(0.35*s,-0.08,-1.15),V(0.12*s,-0.12,-1.3)],0.016,'#efe6d2',14); }),
+    {name:'Vas deferens', sex:'M', lv:[3,3], anchor:V(0.36,-0.06,-1.15), info:'From each testis arises a thin vas deferens, which opens into the ejaculatory duct through the seminal vesicle.'});
+  var mg = new THREE.Group(); for (var k=0;k<34;k++){ var a = rnd()*Math.PI*2, r = 0.05+0.13*rnd(); var c = ell(0.025,0.025,0.07,'#eae7f7',8); c.position.set(Math.cos(a)*r,-0.12+Math.sin(a)*r*0.5,-1.3+(rnd()-0.5)*0.2); c.rotation.set(rnd()*3,rnd()*3,0); mg.add(c); }
+  part('mushroom', mg, {name:'Mushroom-shaped gland', sex:'M', lv:[3,3], major:true, anchor:V(0.12,-0.02,-1.3),
+    info:'Characteristic mushroom-shaped gland in the 6th–7th abdominal segments; functions as an accessory reproductive gland.'});
+  part('semves', mirror(function(s){ return at(ell(0.05,0.05,0.07,'#ffffff',10),0.06*s,-0.15,-1.4); }),
+    {name:'Seminal vesicles', sex:'M', lv:[3,3], anchor:V(0.06,-0.16,-1.42), info:'Sperms are stored in the seminal vesicles and glued together in bundles called spermatophores, discharged during copulation.'});
+  part('ejac', tube([V(0,-0.15,-1.45),V(0,-0.18,-1.9),V(0,-0.2,-2.3)],0.022,'#efe6d2',14), {name:'Ejaculatory duct', sex:'M', lv:[3,3], anchor:V(0.02,-0.18,-1.9),
+    info:'Ejaculatory duct opens into the male gonopore situated ventral to the anus.'});
+  part('phallomere', grp(at(ell(0.06,0.04,0.09,'#3a2210',10),0.07,-0.22,-2.35), at(ell(0.05,0.035,0.07,'#3a2210',10),-0.05,-0.23,-2.33), at(ell(0.03,0.04,0.06,'#3a2210',10),0.0,-0.2,-2.4)),
+    {name:'Phallomeres (gonapophysis)', sex:'M', lv:[3,3], anchor:V(0.08,-0.24,-2.4), info:'External genitalia of male: chitinous, asymmetrical structures surrounding the male gonopore.'});
+
+  part('ovaries', mirror(function(s){ var g = new THREE.Group();
+    for (var k=0;k<8;k++){ var tip = V((0.36+0.035*k)*s,0.04-0.01*k,0.25-0.02*k), end = V(0.26*s,-0.08,-1.05);
+      g.add(tube([tip, tip.clone().lerp(end,0.5).add(V(0.05*s,0,0)), end],0.012,'#f1e3c8',12));
+      for (var q=1;q<=5;q++){ var t = q/6, p = tip.clone().lerp(end,t); g.add(at(ell(0.02+0.025*t,0.02+0.025*t,0.03+0.03*t,'#fbe7b0',8),p.x,p.y,p.z)); } }
+    return g; }),
+    {name:'Ovaries (8 ovarioles each)', sex:'F', lv:[3,3], major:true, anchor:V(0.5,0.05,-0.3),
+     info:'Two large ovaries lying laterally in the 2nd–6th abdominal segments. Each ovary is formed of a group of eight ovarian tubules (ovarioles) containing a chain of developing ova.'});
+  part('oviduct', grp(mirror(function(s){ return tube([V(0.26*s,-0.08,-1.05),V(0.15*s,-0.12,-1.3),V(0,-0.14,-1.42)],0.022,'#efe6d2',12); }), tube([V(0,-0.14,-1.42),V(0,-0.18,-1.6),V(0,-0.2,-1.72)],0.03,'#efe6d2',10)),
+    {name:'Oviducts & vagina', sex:'F', lv:[3,3], anchor:V(0.15,-0.1,-1.3), info:'Oviducts of each ovary unite into a single median oviduct (vagina), which opens into the genital chamber.'});
+  part('spermatheca', mirror(function(s){ return grp(at(ell(0.05,0.05,0.06,'#cfe8ff',10),0.12*s,-0.08,-1.3), tube([V(0.12*s,-0.1,-1.34),V(0.05*s,-0.17,-1.55),V(0.0,-0.2,-1.7)],0.008,'#cfe8ff',8)); }),
+    {name:'Spermatheca', sex:'F', lv:[3,3], anchor:V(0.14,-0.06,-1.3), info:'A pair of spermatheca is present in the 6th segment and opens into the genital chamber.'});
+  part('collateral', mirror(function(s){ var g = new THREE.Group(); for (var k=0;k<6;k++){ g.add(tube([V(0.03*s,-0.18,-1.8),V((0.1+0.04*k)*s,-0.12+0.02*k,-1.9+0.04*k),V((0.18+0.05*k)*s,-0.06,-2.0+0.08*k)],0.012,'#ffffff',8)); } return g; }),
+    {name:'Collateral glands', sex:'F', lv:[3,3], anchor:V(0.3,-0.05,-1.8), info:'Collateral glands open into the anterior part of the genital (brood) pouch.'});
+})();
+
+/* ================= LAYER 4: nervous system ================= */
+var cordCurve;
+(function(){
+  var NC = '#f5f5ff', NV = '#ffe08a';
+  part('brain', grp(at(ell(0.09,0.08,0.08,NC,14),0.08,0.0,2.56), at(ell(0.09,0.08,0.08,NC,14),-0.08,0.0,2.56)),
+    {name:'Brain (supra-oesophageal ganglion)', lv:[4,4], major:true, anchor:V(0.1,0.06,2.56),
+     info:'In the head region, the brain is represented by the supra-oesophageal ganglion, which supplies nerves to the antennae and compound eyes.'});
+  part('subo', grp(at(ell(0.08,0.05,0.07,NC,12),0,-0.4,2.48), mirror(function(s){ return tube([V(0.07*s,-0.02,2.55),V(0.1*s,-0.2,2.53),V(0.04*s,-0.38,2.49)],0.015,NC,10); })),
+    {name:'Sub-oesophageal ganglion & connectives', lv:[4,4], anchor:V(0.1,-0.4,2.5),
+     info:'Connectives run around the oesophagus from the brain to the sub-oesophageal ganglion, from which the ventral nerve cord starts.'});
+  var gz = [2.0,1.4,0.92,0.4,0.0,-0.4,-0.8,-1.2,-1.75];
+  var gg = new THREE.Group();
+  gz.forEach(function(z,k){ var big = k === 8 ? 1.4 : 1; gg.add(at(ell(0.07*big,0.04,0.06*big,NC,12),0,-0.2,z)); });
+  part('ganglia', gg, {name:'Ganglia (3 thoracic + 6 abdominal)', lv:[4,4], major:true, anchor:V(0.08,-0.17,1.4),
+    info:'Series of fused, segmentally arranged ganglia: three in the thorax and six in the abdomen.'});
+  var cpts = [V(0,-0.4,2.45)].concat(gz.map(function(z){ return V(0,-0.2,z); }));
+  var cn = new THREE.Group(); [1,-1].forEach(function(s){ cn.add(tube(cpts.map(function(p,k){ return V(k?0.025*s:0.02*s,p.y,p.z); }),0.012,NC,80)); });
+  cordCurve = new THREE.CatmullRomCurve3(cpts);
+  part('connectives', cn, {name:'Paired longitudinal connectives', lv:[4,4], anchor:V(0.05,-0.18,-0.2),
+    info:'Ganglia are joined by paired longitudinal connectives on the ventral side – the nervous system lies mostly along the ventral (belly) side.'});
+  var nv = new THREE.Group();
+  gz.forEach(function(z,k){ [1,-1].forEach(function(s){ nv.add(tube([V(0.06*s,-0.2,z),V(0.35*s,-0.18,z-0.08),V(0.75*s,-0.15,z-0.15)],0.008,NV,8)); }); });
+  [1,-1].forEach(function(s){ nv.add(tube([V(0.06*s,0.02,2.6),V(0.12*s,0.02,2.75),V(0.14*s,0.0,2.86)],0.01,NV,8)); nv.add(tube([V(0.1*s,0.0,2.56),V(0.2*s,0.0,2.62),V(0.27*s,-0.02,2.66)],0.01,NV,8)); });
+  part('nerves', nv, {name:'Nerves', lv:[4,4], anchor:V(0.6,-0.15,0.3), info:'Nerves from the ganglia spread throughout the body; the brain sends nerves to the antennae and compound eyes.'});
+})();
+
+/* anchors */
+scene.updateMatrixWorld(true);
+partList.forEach(function(p){ var w = p.anchor ? p.anchor.clone() : new THREE.Box3().setFromObject(p.obj).getCenter(new THREE.Vector3()); p.anchorL = p.parent.worldToLocal(w.clone()); });
+
+/* ---------------- particles ---------------- */
+function particles(n, color, r){ var a = []; for (var i=0;i<n;i++){ var m = new THREE.Mesh(new THREE.SphereGeometry(r,8,6), new THREE.MeshBasicMaterial({color:color})); m.visible = false; bug.add(m); a.push(m); } return a; }
+var heartCurve = new THREE.CatmullRomCurve3(heartPts), gutCurve = new THREE.CatmullRomCurve3(gutPts);
+var bloodP = particles(10, '#ffd6dd', 0.035), foodP = particles(4, '#7c4a1e', 0.045), nerveP = particles(6, '#fff6a8', 0.035);
+
+/* ---------------- labels ---------------- */
+var labelLayer = document.getElementById('labels');
+partList.forEach(function(p){ var d = document.createElement('div'); d.className = 'lbl'; labelLayer.appendChild(d); p.lbl = d; });
+
+/* ---------------- content ---------------- */
+var CAM = {
+  iso:[[5.5,5,6],[0,0,0.3]], wings:[[3,7.5,-3.5],[0,0,0]], head:[[2.6,1.3,4.9],[0,-0.25,2.6]], mouth:[[1.5,-2.4,4.6],[0,-0.55,2.7]],
+  tail:[[2.4,-2.0,-5.2],[0,-0.1,-2.2]], dorsal:[[0,8.5,-2.0],[0,0,0.1]], dThorax:[[0,5.2,-0.4],[0,0,0.9]], dPost:[[0,5.2,-2.4],[0,0,-1.0]], dHead:[[0.4,3.2,1.4],[0,0,2.4]]
+};
+var STEPS = [
+ {t:'External morphology', lv:0, cam:'iso', focus:[],
+  pts:['<b>Periplaneta americana</b>; brown or black bodied; 1/4 to 3 inches (0.6–7.6 cm) long.','Nocturnal omnivores living in damp places.','Body segmented into <b>head, thorax and abdomen</b>.','Covered by a hard <b>chitinous exoskeleton</b> with sclerites: <b>tergites</b> (dorsal) and <b>sternites</b> (ventral), joined by a thin flexible <b>arthrodial membrane</b>.'],
+  key:'Sclerites = tergites (dorsal) + sternites (ventral), joined by arthrodial membrane.'},
+ {t:'Head – eyes & antennae', lv:0, cam:'head', focus:['eyes','antennae','pronotum'],
+  pts:['Head is triangular, lying anteriorly at <b>right angles</b> to the longitudinal body axis.','Formed by fusion of <b>six segments</b>; great mobility in all directions due to a <b>flexible neck</b>.','Bears a pair of <b>compound eyes</b>.','Thread-like <b>antennae</b> arise from membranous sockets in front of the eyes; have sensory receptors to monitor the environment.'],
+  key:'Head = fusion of <b>6 segments</b>; prothorax extension conceals the head from above.'},
+ {t:'Mouth parts', lv:0, cam:'mouth', focus:['labrum','mandibles','maxillae','labium','hypopharynx'],
+  pts:['Mouth parts are of <b>biting and chewing</b> type.','<b>Labrum</b> (upper lip), a pair of <b>mandibles</b>, a pair of <b>maxillae</b> and <b>labium</b> (lower lip).','<b>Hypopharynx</b>: median flexible lobe acting as tongue, within the cavity enclosed by the mouth parts.','Maxillary palps and labial palps are sense organs.'],
+  key:'Labrum + 2 mandibles + 2 maxillae + labium; hypopharynx = <b>tongue</b>.'},
+ {t:'Thorax – legs & wings', lv:1, cam:'wings', focus:['tegmina','hindwings','legs','pronotum'],
+  pts:['Thorax: <b>prothorax, mesothorax and metathorax</b>.','Each thoracic segment bears a pair of <b>walking legs</b>.','<b>Forewings (tegmina)</b> arise from the <b>mesothorax</b>: opaque, dark, leathery; cover hind wings at rest.','<b>Hind wings</b> arise from the <b>metathorax</b>: transparent, membranous; used in flight.'],
+  key:'Tegmina = <b>mesothoracic</b> wings; flight wings = <b>metathoracic</b>.'},
+ {t:'Abdomen – male', lv:0, sex:'M', cam:'tail', focus:['cerci','styles','anus','exo'],
+  pts:['Abdomen has <b>10 segments</b> in both males and females.','10th segment bears a pair of jointed filamentous <b>anal cerci</b> in both sexes.','Males bear a pair of short, thread-like <b>anal styles</b> – absent in females.','Male genital pouch at the hind end: bounded dorsally by 9th & 10th terga, ventrally by 9th sternum; contains dorsal anus, ventral male genital pore and gonapophysis.'],
+  key:'<b>Anal styles</b> = male only; <b>anal cerci</b> = both sexes.'},
+ {t:'Abdomen – female', lv:0, sex:'F', cam:'tail', focus:['broodpouch','cerci','anus','exo'],
+  pts:['In females the <b>7th sternum is boat-shaped</b>.','Together with the 8th and 9th sterna it forms the <b>brood or genital pouch</b>.','Anterior part of the pouch contains the female gonopore, spermathecal pores and collateral glands.','Anal styles are absent in females.'],
+  key:'Brood pouch = 7th (boat-shaped) + 8th + 9th sterna.'},
+ {t:'Layer 3 – Circulatory system', lv:2, cam:'dorsal', focus:['heart','ostia'],
+  pts:['Circulation is of <b>open type</b>: blood vessels poorly developed, open into the <b>haemocoel</b>.','Visceral organs are bathed in blood (<b>haemolymph</b>) = colourless plasma + haemocytes.','<b>Heart</b>: elongated muscular tube along the mid-dorsal line of thorax and abdomen, with funnel-shaped chambers.','Blood from sinuses enters the heart through <b>ostia</b> and is pumped anteriorly to the sinuses again.'],
+  key:'Cockroach: <b>open</b> circulation; haemolymph is <b>colourless</b>.'},
+ {t:'Respiratory system', lv:2, cam:'dThorax', focus:['tracheae','spiracles'],
+  pts:['Network of <b>trachea</b> opening through <b>10 pairs of spiracles</b> on the lateral side of the body.','Thin branching tracheal tubes, subdivided into <b>tracheoles</b>, carry oxygen to all parts.','Opening of spiracles is regulated by <b>sphincters</b>.','Exchange of gases takes place at the tracheoles by <b>diffusion</b>.'],
+  key:'Spiracles: <b>10 pairs</b> (2 thoracic + 8 abdominal).'},
+ {t:'Layer 4 – Foregut', lv:3, cam:'dThorax', focus:['oesophagus','crop','gizzard','salivary'],
+  pts:['Alimentary canal: <b>foregut, midgut and hindgut</b>.','Mouth → short tubular <b>pharynx</b> → narrow <b>oesophagus</b> → sac-like <b>crop</b> (stores food).','<b>Gizzard (proventriculus)</b>: thick circular muscles + thick inner cuticle forming <b>six chitinous teeth</b>; grinds food.','Entire foregut is lined by <b>cuticle</b>.'],
+  key:'Crop = <b>storage</b>; gizzard = <b>grinding</b> (6 teeth).'},
+ {t:'Midgut & hindgut', lv:3, cam:'dorsal', focus:['caeca','midgut','malpighian','ileum','colon','rectum','anus'],
+  pts:['Ring of <b>6–8 hepatic (gastric) caecae</b> at foregut–midgut junction; secrete digestive juice.','Ring of <b>100–150 yellow Malpighian tubules</b> at midgut–hindgut junction.','Hindgut is <b>broader</b> than midgut: <b>ileum, colon and rectum</b>.','Rectum opens out through the <b>anus</b>.'],
+  key:'Caecae: foregut/midgut junction · Malpighian: midgut/hindgut junction.'},
+ {t:'Excretory system', lv:3, cam:'dPost', focus:['malpighian','fat'],
+  pts:['Excretion by <b>Malpighian tubules</b>.','Each tubule is lined by <b>glandular and ciliated cells</b>.','They absorb nitrogenous wastes and convert them into <b>uric acid</b>, excreted through the hindgut.','<b>Fat body, nephrocytes and urecose glands</b> also help in excretion.'],
+  key:'Cockroach is <b>uricotelic</b>.'},
+ {t:'Male reproductive system', lv:3, sex:'M', cam:'dPost', focus:['testes','vasdef','mushroom','semves','ejac','phallomere'],
+  pts:['A pair of <b>testes</b>, one on each lateral side, in <b>4th–6th</b> abdominal segments.','Each testis → thin <b>vas deferens</b> → ejaculatory duct through the <b>seminal vesicle</b>.','<b>Ejaculatory duct</b> opens into the male gonopore, ventral to the anus.','<b>Mushroom-shaped gland</b> in <b>6th–7th</b> segments = accessory reproductive gland.'],
+  key:'External genitalia = <b>phallomere / gonapophysis</b>; sperms glued into <b>spermatophores</b>.'},
+ {t:'Female reproductive system', lv:3, sex:'F', cam:'dPost', focus:['ovaries','oviduct','spermatheca','collateral'],
+  pts:['Two large <b>ovaries</b>, lying laterally in <b>2nd–6th</b> abdominal segments.','Each ovary = group of <b>eight ovarioles</b> with a chain of developing ova.','Oviducts unite into a single median oviduct (<b>vagina</b>) opening into the genital chamber.','A pair of <b>spermatheca</b> in the <b>6th segment</b> opens into the genital chamber.'],
+  key:'Sperms are transferred through <b>spermatophores</b>.'},
+ {t:'Ootheca & development', lv:0, sex:'F', ooth:true, cam:'tail', focus:['ootheca','broodpouch'],
+  pts:['Fertilised eggs are encased in capsules called <b>oothecae</b>.','Ootheca: dark reddish to blackish brown, about <b>3/8 inch (8 mm)</b> long; glued to a crack or crevice of high humidity near food.','On average a female produces <b>9–10 oothecae</b>, each with <b>14–16 eggs</b>.','Development is <b>paurometabolous</b> – through a <b>nymphal stage</b>; nymphs look very much like adults.'],
+  key:'Nymph moults about <b>13 times</b>; next-to-last nymph has wing pads, only adults have wings.'},
+ {t:'Layer 5 – Nervous system', lv:4, cam:'dorsal', focus:['brain','subo','ganglia','connectives','nerves'],
+  pts:['Series of fused, segmentally arranged <b>ganglia</b> joined by <b>paired longitudinal connectives</b> on the ventral side.','<b>Three ganglia in the thorax</b> and <b>six in the abdomen</b>.','Head holds a bit of the nervous system; the rest lies along the <b>ventral</b> (belly) side.','Brain = <b>supra-oesophageal ganglion</b>; supplies nerves to antennae and compound eyes.'],
+  key:'Nerve cord in cockroach is <b>ventral</b> (in frog it is dorsal).'},
+ {t:'Sense organs & mosaic vision', lv:0, cam:'head', focus:['antennae','eyes','maxillae','labium','cerci'],
+  pts:['Sense organs: <b>antennae, eyes, maxillary palps, labial palps, anal cerci</b>.','Compound eyes are on the <b>dorsal surface</b> of the head.','Each eye has about <b>2000 hexagonal ommatidia</b>.','Several ommatidia give several images of an object – <b>mosaic vision</b>.'],
+  key:'Mosaic vision: <b>more sensitivity, less resolution</b> – nocturnal vision.'}
+];
+var LAYERS = ['Exoskeleton','Wings spread','Tergites removed','Heart removed (gut)','Gut removed (nerves)'];
+var LAYER_CAM = ['iso','wings','dorsal','dorsal','dorsal'];
+var REV = [
+ ['Name','Periplaneta americana'],['Size','0.6–7.6 cm (1/4 to 3 inches)'],['Habit','Nocturnal omnivore, damp places'],
+ ['Body','Head, thorax, abdomen; chitinous exoskeleton'],['Sclerites','Tergites dorsal, sternites ventral; arthrodial membrane'],
+ ['Head','6 fused segments; hypognathous (right angle to body axis)'],['Mouth parts','Biting & chewing: labrum, 2 mandibles, 2 maxillae, labium; hypopharynx = tongue'],
+ ['Wings','Tegmina (mesothorax) leathery; hind wings (metathorax) for flight'],['Abdomen','10 segments in both sexes'],
+ ['Male only','Anal styles'],['Female','7th sternum boat-shaped → brood pouch'],['Both sexes','Anal cerci on 10th segment'],
+ ['Gut','Crop (storage) → gizzard (6 chitinous teeth, grinding)'],['Caecae','6–8 hepatic caecae – digestive juice'],
+ ['Malpighian','100–150 yellow tubules; uric acid; uricotelic'],['Other excretory','Fat body, nephrocytes, urecose glands'],
+ ['Circulation','Open; haemocoel; colourless haemolymph (plasma + haemocytes)'],['Heart','Dorsal tube, funnel-shaped chambers with ostia (13 chambers – commonly asked)'],
+ ['Respiration','Tracheae; 10 pairs spiracles; sphincters; diffusion at tracheoles'],
+ ['Nervous','Ventral; 3 thoracic + 6 abdominal ganglia; brain = supra-oesophageal ganglion'],
+ ['Eye','~2000 ommatidia; mosaic vision (nocturnal)'],['Testes','4th–6th segments; mushroom gland 6th–7th'],
+ ['Ovaries','2nd–6th segments; 8 ovarioles each; spermatheca in 6th'],['Ootheca','~8 mm; 9–10 per female; 14–16 eggs each'],
+ ['Development','Paurometabolous; nymph moults ~13 times'],['Importance','Pests: destroy & contaminate food; can transmit bacterial diseases']
+];
+var QUIZ = [
+ {q:'Tap a <b>compound eye</b>.', a:'eyes', s:1},{q:'Tap an <b>antenna</b>.', a:'antennae', s:1},
+ {q:'Tap the <b>mandibles</b>.', a:'mandibles', s:2},{q:'Tap the <b>labrum</b> (upper lip).', a:'labrum', s:2},
+ {q:'Tap a <b>tegmen</b> (forewing).', a:'tegmina', s:3},{q:'Tap the <b>anal cerci</b>.', a:'cerci', s:4},
+ {q:'Tap the <b>anal styles</b> (male only).', a:'styles', s:4},{q:'Tap the <b>heart</b>.', a:'heart', s:6},
+ {q:'Tap the <b>crop</b>.', a:'crop', s:8},{q:'Tap the <b>gizzard</b>.', a:'gizzard', s:8},
+ {q:'Tap the <b>hepatic caecae</b>.', a:'caeca', s:9},{q:'Tap the <b>Malpighian tubules</b>.', a:'malpighian', s:9},
+ {q:'Tap the <b>mushroom-shaped gland</b>.', a:'mushroom', s:11},{q:'Tap a <b>testis</b>.', a:'testes', s:11},
+ {q:'Tap an <b>ovary</b>.', a:'ovaries', s:12},{q:'Tap the <b>ootheca</b>.', a:'ootheca', s:13},
+ {q:'Tap the <b>supra-oesophageal ganglion</b> (brain).', a:'brain', s:14}
+];
+
+/* ---------------- state ---------------- */
+var state = {level:0, sex:'M', ooth:false, focus:[], dim:0.15, ctx:1, labels:true, playing:true, step:0, sel:null, mode:'guided'};
+var quiz = {list:[], i:0, score:0, answered:false};
+var fly = null;
+function flyTo(key){ var c = CAM[key]; fly = {p0:camera.position.clone(), t0:controls.target.clone(), p1:V(c[0][0],c[0][1],c[0][2]), t1:V(c[1][0],c[1][1],c[1][2]), k:0}; }
+controls.addEventListener('start', function(){ fly = null; });
+
+/* ---------------- UI ---------------- */
+function $(id){ return document.getElementById(id); }
+var layerBtns = LAYERS.map(function(n,i){ var b = document.createElement('button'); b.className = 'chip'; b.textContent = (i+1) + '. ' + n; b.onclick = function(){ setLayer(i); }; $('layerChips').appendChild(b); return b; });
+var stepBtns = STEPS.map(function(s,i){ var b = document.createElement('button'); b.className = 'chip num'; b.textContent = i+1; b.title = s.t; b.onclick = function(){ applyStep(i); }; $('stepChips').appendChild(b); return b; });
+$('rev').innerHTML = REV.map(function(r){ return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>'; }).join('');
+function syncUI(){
+  layerBtns.forEach(function(b,i){ b.classList.toggle('on', i === state.level); });
+  stepBtns.forEach(function(b,i){ b.classList.toggle('on', state.mode === 'guided' && i === state.step); });
+  $('sexM').classList.toggle('on', state.sex === 'M'); $('sexF').classList.toggle('on', state.sex === 'F'); $('tgOoth').classList.toggle('on', state.ooth);
+  $('btnLabels').classList.toggle('on', state.labels);
+  $('btnPlay').textContent = state.playing ? '⏸ Pause' : '▶ Play'; $('btnPlay').classList.toggle('on', state.playing);
+}
+function setView(s){ state.level = s.lv; if (s.sex) state.sex = s.sex; state.ooth = !!s.ooth; state.focus = s.focus.slice(); state.dim = s.dim || 0.15; state.ctx = s.ctx || 1; state.sel = null; hideToast(); flyTo(s.cam); }
+function applyStep(i){
+  state.step = Math.max(0, Math.min(STEPS.length-1, i)); var s = STEPS[state.step]; setView(s);
+  $('stepTitle').innerHTML = s.t + ' <small>(' + (state.step+1) + '/' + STEPS.length + ')</small>';
+  $('stepPts').innerHTML = s.pts.map(function(p){ return '<li>'+p+'</li>'; }).join('');
+  $('stepKey').innerHTML = '🎯 <b>Exam line:</b> ' + s.key; syncUI();
+}
+function setLayer(L){ state.level = L; state.focus = []; state.dim = 0.15; state.ctx = 1; state.sel = null; state.step = -1; hideToast(); flyTo(LAYER_CAM[L]); syncUI(); }
+$('prev').onclick = function(){ applyStep(state.step - 1); };
+$('next').onclick = function(){ applyStep(state.step + 1); };
+$('sexM').onclick = function(){ state.sex = 'M'; state.ooth = false; syncUI(); };
+$('sexF').onclick = function(){ state.sex = 'F'; syncUI(); };
+$('tgOoth').onclick = function(){ state.ooth = !state.ooth; if (state.ooth) state.sex = 'F'; syncUI(); };
+$('btnLabels').onclick = function(){ state.labels = !state.labels; syncUI(); };
+$('btnPlay').onclick = function(){ state.playing = !state.playing; syncUI(); };
+$('btnReset').onclick = function(){ flyTo(state.mode === 'guided' && state.step >= 0 ? STEPS[state.step].cam : LAYER_CAM[state.level]); };
+function showToast(p){ $('toastName').textContent = p.name; $('toastInfo').textContent = p.info; $('toast').style.display = 'block'; }
+function hideToast(){ $('toast').style.display = 'none'; }
+$('toastX').onclick = function(){ hideToast(); state.sel = null; };
+
+function setMode(m){
+  state.mode = m; $('tabGuided').classList.toggle('on', m === 'guided'); $('tabQuiz').classList.toggle('on', m === 'quiz');
+  $('guided').style.display = m === 'guided' ? '' : 'none'; $('quiz').style.display = m === 'quiz' ? '' : 'none';
+  if (m === 'quiz') startQuiz(); else applyStep(Math.max(0, state.step));
+}
+$('tabGuided').onclick = function(){ setMode('guided'); };
+$('tabQuiz').onclick = function(){ setMode('quiz'); };
+function startQuiz(){ var l = QUIZ.slice(); for (var i=l.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)); var t = l[i]; l[i] = l[j]; l[j] = t; } quiz.list = l.slice(0,10); quiz.i = 0; quiz.score = 0; showQ(); }
+function showQ(){
+  if (quiz.i >= quiz.list.length){ $('quizQ').innerHTML = '🏁 Quiz complete!'; $('quizFb').className = 'fb ok'; $('quizFb').innerHTML = 'Score: <b>' + quiz.score + ' / ' + quiz.list.length + '</b>. Tap Restart to try a new set.'; $('quizScore').textContent = ''; $('quizNext').style.display = 'none'; return; }
+  var q = quiz.list[quiz.i]; quiz.answered = false; setView(STEPS[q.s]); state.step = q.s; syncUI();
+  $('quizScore').textContent = 'Question ' + (quiz.i+1) + ' of ' + quiz.list.length + ' · Score ' + quiz.score;
+  $('quizQ').innerHTML = q.q; $('quizFb').className = 'fb'; $('quizFb').textContent = 'Tap the correct part on the 3D model.';
+  $('quizNext').style.display = ''; $('quizNext').textContent = 'Skip →';
+}
+function answerQuiz(pid){
+  if (quiz.answered || quiz.i >= quiz.list.length) return;
+  var q = quiz.list[quiz.i], ok = pid === q.a; quiz.answered = true; if (ok) quiz.score++;
+  state.sel = q.a; showToast(parts[q.a]);
+  $('quizFb').className = 'fb ' + (ok ? 'ok' : 'no');
+  $('quizFb').innerHTML = ok ? '✅ Correct! ' + parts[q.a].info : '❌ That was the <b>' + parts[pid].name + '</b>. The correct part is now highlighted.';
+  $('quizScore').textContent = 'Question ' + (quiz.i+1) + ' of ' + quiz.list.length + ' · Score ' + quiz.score;
+  $('quizNext').textContent = 'Next →';
+}
+$('quizNext').onclick = function(){ quiz.i++; showQ(); };
+$('quizRestart').onclick = startQuiz;
+
+/* ---------------- picking ---------------- */
+var ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), downXY = null;
+renderer.domElement.addEventListener('pointerdown', function(e){ downXY = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', function(e){
+  if (!downXY || Math.hypot(e.clientX-downXY[0], e.clientY-downXY[1]) > 6) return;
+  var r = renderer.domElement.getBoundingClientRect();
+  mouse.set(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(mouse, camera);
+  var hits = ray.intersectObjects(pickables.filter(function(m){ var p = parts[m.userData.pid]; return p.obj.visible && p.op > 0.3; }), false);
+  for (var i=0;i<hits.length;i++){
+    var h = hits[i], cp = h.object.material.clippingPlanes;
+    if (cp && cp.some(function(pl){ return pl.distanceToPoint(h.point) < 0; })) continue;
+    var p = parts[h.object.userData.pid];
+    if (state.mode === 'quiz' && !quiz.answered){ answerQuiz(p.id); return; }
+    state.sel = p.id; showToast(p); return;
+  }
+});
+
+function resize(){ var w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); }
+window.addEventListener('resize', resize); resize();
+
+/* ---------------- loop ---------------- */
+var clock = new THREE.Clock(), T = 0, tmp = new THREE.Vector3(), cyan = new THREE.Color('#22d3ee'), wingK = 0;
+function targetOp(p){
+  if (p.sex && p.sex !== state.sex) return 0;
+  if (p.ooth && !state.ooth) return 0;
+  var L = state.level;
+  var o = (L >= p.lv[0] && L <= p.lv[1]) ? p.maxOp : 0;
+  if (o > 0 && state.focus.length && state.focus.indexOf(p.id) < 0 && p.id !== state.sel){
+    o = p.ctx ? Math.min(o, state.ctx < 1 ? state.ctx : (L <= 1 ? (p.special ? 1 : 0.45) : (p.special ? 1 : 0.35))) : Math.min(o, state.dim);
+  }
+  return o;
+}
+function tick(){
+  requestAnimationFrame(tick);
+  var dt = Math.min(clock.getDelta(), 0.05), now = clock.elapsedTime; if (state.playing) T += dt;
+  if (fly){ fly.k = Math.min(1, fly.k + dt*1.4); var e = fly.k < 0.5 ? 2*fly.k*fly.k : 1 - Math.pow(-2*fly.k+2, 2)/2;
+    camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.t0, fly.t1, e); if (fly.k >= 1) fly = null; }
+  controls.update();
+
+  var tc = state.level >= 2 ? 0.12 : 10; exoPlane.constant += (tc - exoPlane.constant) * Math.min(1, dt*4);
+  if (state.level >= 2 && exoPlane.constant > 2) exoPlane.constant = 2;
+  var pc = state.level >= 2 ? -0.3 : 10; pronPlane.constant += (pc - pronPlane.constant) * Math.min(1, dt*4); if (state.level >= 2 && pronPlane.constant > 2) pronPlane.constant = 2;
+
+  wingK += ((state.level === 1 ? 1 : 0) - wingK) * Math.min(1, dt*3);
+  parts.tegmina.obj.children.forEach(function(pv){ pv.rotation.y = -pv.userData.s * 0.95 * wingK; pv.rotation.z = pv.userData.s * 0.12 * wingK; });
+  parts.hindwings.obj.children.forEach(function(pv){ pv.rotation.y = -pv.userData.s * 1.35 * wingK; pv.userData.w.scale.x = 0.75 * (0.3 + 0.7*wingK); });
+
+  partList.forEach(function(p){
+    var t = targetOp(p); p.op += (t - p.op) * Math.min(1, dt*5);
+    var vis = p.op > 0.012; p.obj.visible = vis; if (!vis) return;
+    var foc = state.focus.indexOf(p.id) >= 0 && !p.special, sel = state.sel === p.id;
+    p.mats.forEach(function(m){
+      m.opacity = p.op; m.depthWrite = p.op > 0.9;
+      if (sel) m.emissive.copy(cyan).multiplyScalar(0.35 + 0.15*Math.sin(now*5));
+      else if (foc) m.emissive.copy(m.userData.base).multiplyScalar(0.18 + 0.1*Math.sin(now*3));
+      else m.emissive.setRGB(0,0,0);
+    });
+  });
+
+  var showB = state.playing && parts.heart.op > 0.6;
+  bloodP.forEach(function(m,i){ m.visible = showB; if (showB) m.position.copy(heartCurve.getPoint(((T*0.12) + i/bloodP.length) % 1)); });
+  var showF = state.playing && parts.crop.op > 0.6 && (!state.focus.length || state.focus.indexOf('midgut') >= 0 || state.focus.indexOf('crop') >= 0);
+  foodP.forEach(function(m,i){ m.visible = showF; if (showF) m.position.copy(gutCurve.getPoint(((T*0.05) + i/foodP.length) % 1)); });
+  var showN = state.playing && parts.ganglia.op > 0.6;
+  nerveP.forEach(function(m,i){ m.visible = showN; if (showN) m.position.copy(cordCurve.getPoint(((T*0.35) + i/nerveP.length) % 1)); });
+  if (parts.spiracles.op > 0.1) parts.spiracles.obj.children.forEach(function(g){ g.children.forEach(function(sp,k){ var b = state.playing ? 1 + 0.35*Math.max(0, Math.sin(T*2 - k*0.4)) : 1; sp.scale.setScalar(0.035*b); }); });
+
+  var w = stage.clientWidth, h = stage.clientHeight, quizHide = state.mode === 'quiz' && !quiz.answered;
+  partList.forEach(function(p){
+    var show = p.op > 0.5 && (state.sel === p.id || (state.labels && !quizHide && (state.focus.length ? state.focus.indexOf(p.id) >= 0 : p.major)));
+    if (p.id === 'pronotum') show = state.labels && !quizHide && state.focus.indexOf('pronotum') >= 0 && state.level <= 1;
+    if (!show){ p.lbl.style.display = 'none'; return; }
+    tmp.copy(p.anchorL); p.parent.localToWorld(tmp); tmp.project(camera);
+    if (tmp.z > 1 || Math.abs(tmp.x) > 1.05 || Math.abs(tmp.y) > 1.05){ p.lbl.style.display = 'none'; return; }
+    p.lbl.style.display = 'block'; if (p.lbl.textContent !== p.name) p.lbl.textContent = p.name; p.lbl.classList.toggle('sel', state.sel === p.id);
+    p.lbl.style.transform = 'translate(' + ((tmp.x*0.5+0.5)*w) + 'px,' + ((-tmp.y*0.5+0.5)*h) + 'px) translate(-50%,-130%)';
+  });
+  renderer.render(scene, camera);
+}
+applyStep(0);
+tick();
+})();
+</script>
+</body>
+</html>

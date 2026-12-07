@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Countercurrent Mechanism – 3D Nephron Model</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1020;--panel:#121a30;--line:#24304f;--text:#e6ebf5;--muted:#9aa6c2;--acc:#38bdf8}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{display:flex;flex-direction:column;min-height:100vh}
+header{padding:12px 16px 10px;border-bottom:1px solid var(--line)}
+header h1{font-size:17px;font-weight:700;letter-spacing:-.01em}
+header p{font-size:12.5px;color:var(--muted);margin-top:2px}
+main{display:flex;flex-direction:column;flex:1}
+#stage{position:relative;height:58vh;min-height:340px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#16203d 0%,#0b1020 70%)}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lab{position:absolute;left:0;top:0;will-change:transform;transition:opacity .3s}
+.lab>span{position:absolute;white-space:nowrap;font-size:11px;font-weight:600;padding:2px 6px;border-radius:5px;background:rgba(11,16,32,.78);border:1px solid rgba(148,163,184,.25);color:#e6ebf5}
+.lab.dot::before{content:"";position:absolute;width:6px;height:6px;left:-3px;top:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.4)}
+.a-l>span{right:8px;transform:translateY(-50%)}
+.a-r>span{left:8px;transform:translateY(-50%)}
+.a-u>span{bottom:8px;transform:translateX(-50%)}
+.a-d>span{top:8px;transform:translateX(-50%)}
+.lab.chip>span{background:#fff;color:#0b1020;border:none;font-weight:700}
+.lab.tick>span{background:none;border:none;color:#9aa6c2;font-weight:500;font-size:10.5px;padding:0}
+.lab.zone>span{background:none;border:none;color:#cbd5e1;font-weight:700;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase}
+.lab.dim{opacity:.25}
+.legend{position:absolute;left:10px;top:10px;background:rgba(11,16,32,.82);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:10.5px;color:var(--muted);max-width:210px}
+.legend b{color:var(--text);font-weight:600}
+.bar{height:8px;border-radius:4px;margin:5px 0 2px;background:linear-gradient(to right,#7dd3fc 0%,#fde68a 18.2%,#fb923c 45.5%,#e11d48 72.7%,#c026d3 100%)}
+.ticks{display:flex;justify-content:space-between;font-size:9.5px}
+.keys{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap}
+.keys i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.hint{position:absolute;right:10px;bottom:10px;font-size:10.5px;color:var(--muted);background:rgba(11,16,32,.7);padding:4px 8px;border-radius:6px}
+#panel{background:var(--panel);border-top:1px solid var(--line);padding:14px 16px 24px}
+.nav{display:flex;align-items:center;gap:8px}
+.nav button.arrow{flex:0 0 38px;height:38px;border-radius:10px;border:1px solid var(--line);background:#1a2442;color:var(--text);font-size:18px;cursor:pointer}
+.chips{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none;padding:2px 0}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--muted);font:600 12px Inter,sans-serif;padding:8px 11px;border-radius:999px;cursor:pointer}
+.chips button.on{background:var(--acc);border-color:var(--acc);color:#04121f}
+.step{margin-top:14px}
+.step .num{font-size:11px;color:var(--acc);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.step h2{font-size:18px;margin:3px 0 8px;letter-spacing:-.01em}
+.step ul{padding-left:18px}
+.step li{font-size:14px;line-height:1.5;margin:5px 0;color:#d5dcec}
+.step li b{color:#fff}
+.key{margin-top:10px;font-size:13px;line-height:1.45;background:#0e2a3a;border:1px solid #1f4d66;color:#cdeafe;padding:9px 11px;border-radius:9px}
+.toggles{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.toggles button{border:1px solid var(--line);background:#1a2442;color:var(--text);font:600 12.5px Inter,sans-serif;padding:8px 12px;border-radius:9px;cursor:pointer}
+.toggles button[aria-pressed="true"]{background:#14324a;border-color:var(--acc);color:#bfe9ff}
+.facts{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.facts h3{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.4}
+td:first-child{color:var(--muted);width:38%}
+#err{display:none;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--muted);font-size:14px}
+@media (min-width:900px){
+  body{height:100vh;overflow:hidden}
+  main{flex-direction:row;min-height:0}
+  #stage{flex:1;height:auto}
+  #panel{width:400px;border-top:none;border-left:1px solid var(--line);overflow-y:auto}
+}
+@media (max-width:480px){.legend{max-width:170px;padding:6px 8px}.keys{gap:7px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Countercurrent Mechanism in the Nephron</h1>
+  <p>Interactive 3D model · Loop of Henle, vasa recta &amp; collecting duct (juxtamedullary nephron)</p>
+</header>
+<main>
+  <div id="stage">
+    <div id="labels"></div>
+    <div class="legend">
+      <b>Osmolarity</b> (mOsmol/L)
+      <div class="bar"></div>
+      <div class="ticks"><span>100</span><span>300</span><span>600</span><span>900</span><span>1200</span></div>
+      <div class="keys"><span><i style="background:#60a5fa"></i>H₂O</span><span><i style="background:#fde047"></i>NaCl</span><span><i style="background:#c084fc"></i>Urea</span></div>
+    </div>
+    <div class="hint">Drag to rotate · pinch/scroll to zoom</div>
+    <div id="err">The 3D view could not load. Please check your internet connection and reopen the link.</div>
+  </div>
+  <aside id="panel">
+    <div class="nav">
+      <button class="arrow" id="prev" aria-label="Previous step">‹</button>
+      <div class="chips" id="chips"></div>
+      <button class="arrow" id="next" aria-label="Next step">›</button>
+    </div>
+    <div class="step" id="step"></div>
+    <div class="toggles">
+      <button id="tPlay" aria-pressed="true">⏸ Pause</button>
+      <button id="tLabels" aria-pressed="true">Labels</button>
+      <button id="tVR" aria-pressed="true">Vasa recta</button>
+      <button id="tADH" aria-pressed="true">ADH: ON</button>
+      <button id="tReset">Reset view</button>
+    </div>
+    <div class="facts">
+      <h3>Quick revision</h3>
+      <table>
+        <tr><td>Descending limb</td><td>Permeable to water, almost impermeable to electrolytes → filtrate becomes <b>hypertonic</b></td></tr>
+        <tr><td>Ascending limb</td><td>Impermeable to water, electrolytes move out → filtrate becomes <b>hypotonic</b></td></tr>
+        <tr><td>Medullary gradient</td><td>~300 mOsmol/L (cortex) → ~1200 mOsmol/L (inner medulla)</td></tr>
+        <tr><td>Solutes making the gradient</td><td>Mainly <b>NaCl</b> and <b>urea</b></td></tr>
+        <tr><td>Countercurrent multiplier</td><td>Loop of Henle</td></tr>
+        <tr><td>Countercurrent exchanger</td><td>Vasa recta</td></tr>
+        <tr><td>Hormone</td><td>ADH (vasopressin) increases water reabsorption in DCT &amp; collecting duct</td></tr>
+        <tr><td>Result</td><td>Urine up to ~4× as concentrated as the initial filtrate</td></tr>
+      </table>
+    </div>
+  </aside>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+if(!window.THREE||!THREE.OrbitControls){document.getElementById('err').style.display='flex';return;}
+
+/* ---------- state ---------- */
+let playing=true, labelsOn=true, vrOn=true, adh=true, step=0, camAnim=null;
+
+/* ---------- osmolarity model ---------- */
+const Y_MED=2.0, Y_BOT=-5.6;
+const interOsm=y=> y>=Y_MED?300:300+900*Math.min(1,(Y_MED-y)/(Y_MED-Y_BOT));
+const yAt=o=> Y_MED-(o-300)/900*(Y_MED-Y_BOT);
+const STOPS=[[100,'#7dd3fc'],[300,'#fde68a'],[600,'#fb923c'],[900,'#e11d48'],[1200,'#c026d3']].map(([o,h])=>[o,new THREE.Color(h)]);
+function osmColor(o,out){o=Math.max(100,Math.min(1200,o));
+  for(let i=0;i<STOPS.length-1;i++){const[a,ca]=STOPS[i],[b,cb]=STOPS[i+1];if(o<=b)return out.copy(ca).lerp(cb,(o-a)/(b-a));}
+  return out.copy(STOPS[STOPS.length-1][1]);}
+
+/* ---------- renderer ---------- */
+const stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+stage.insertBefore(renderer.domElement,stage.firstChild);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(40,1,0.1,100);
+camera.position.set(4.5,0.5,12.5);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.target.set(0,-0.8,0);controls.enableDamping=true;controls.dampingFactor=.08;
+controls.minDistance=3.5;controls.maxDistance=26;controls.screenSpacePanning=true;
+controls.addEventListener('start',()=>camAnim=null);
+scene.add(new THREE.AmbientLight(0xffffff,.6));
+const dl=new THREE.DirectionalLight(0xffffff,.85);dl.position.set(5,8,10);scene.add(dl);
+const dl2=new THREE.DirectionalLight(0x99bbff,.3);dl2.position.set(-6,-4,-6);scene.add(dl2);
+
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const tmpC=new THREE.Color();
+function colorByY(g){const p=g.attributes.position,c=new Float32Array(p.count*3);
+  for(let i=0;i<p.count;i++){osmColor(interOsm(p.getY(i)),tmpC);c[i*3]=tmpC.r;c[i*3+1]=tmpC.g;c[i*3+2]=tmpC.b;}
+  g.setAttribute('color',new THREE.BufferAttribute(c,3));}
+
+/* ---------- interstitium (gradient) ---------- */
+const BX0=-3.2,BX1=2.8,BZ=1.2,BY0=-6.2,BY1=4.6;
+{const g=new THREE.BoxGeometry(BX1-BX0,BY1-BY0,BZ*2,1,40,1);g.translate((BX0+BX1)/2,(BY0+BY1)/2,0);colorByY(g);
+ scene.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.1,depthWrite:false,side:THREE.DoubleSide})));
+ const w=new THREE.PlaneGeometry(BX1-BX0,BY1-BY0,1,40);w.translate((BX0+BX1)/2,(BY0+BY1)/2,-BZ);colorByY(w);
+ scene.add(new THREE.Mesh(w,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.42,depthWrite:false})));
+ scene.add(new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:0x94a3b8,transparent:true,opacity:.25})));
+ [300,600,900,1200].forEach(o=>{const y=yAt(o);
+   const lg=new THREE.BufferGeometry().setFromPoints([V(BX0,y,BZ),V(BX0,y,-BZ),V(BX1,y,-BZ)]);
+   scene.add(new THREE.Line(lg,new THREE.LineBasicMaterial({color:o===300?0xffffff:0xcbd5e1,transparent:true,opacity:o===300?.55:.3})));});
+}
+
+/* ---------- structures ---------- */
+const meshes={};      // key -> [mesh]
+function addMesh(key,m){(meshes[key]=meshes[key]||[]).push(m);m.userData.base=m.material.opacity;scene.add(m);return m;}
+function curveOf(pts){return new THREE.CatmullRomCurve3(pts,false,'centripetal');}
+function tube(curve,r,color,key,op){const g=new THREE.TubeGeometry(curve,Math.max(24,Math.round(curve.getLength()*16)),r,14,false);
+  return addMesh(key,new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,transparent:true,opacity:op||.45,roughness:.35,metalness:.05,depthWrite:false})));}
+
+const P={
+ pct:[V(-2.55,3.45,0),V(-2.2,3.95,.35),V(-1.85,3.35,-.35),V(-1.55,3.95,.3),V(-1.25,3.3,0),V(-1.2,2.6,0)],
+ desc:[V(-1.2,2.6,0),V(-1.2,1,0),V(-1.2,-1.5,0),V(-1.2,-4,0),V(-1.2,-5,0)],
+ bend:[V(-1.2,-5,0),V(-1.12,-5.45,0),V(-.8,-5.65,0),V(-.48,-5.45,0),V(-.4,-5,0)],
+ ascThin:[V(-.4,-5,0),V(-.4,-3,0),V(-.4,-1,0)],
+ ascThick:[V(-.4,-1,0),V(-.4,1,0),V(-.4,2.8,0)],
+ dct:[V(-.4,2.8,0),V(-.35,3.4,.2),V(.1,3.75,-.3),V(.5,3.2,.3),V(.95,3.75,-.2),V(1.3,3.3,0),V(1.6,3.0,0)],
+ cd:[V(1.6,4.5,0),V(1.6,3,0),V(1.6,0,0),V(1.6,-3,0),V(1.6,-6.1,0)],
+ vrD:[V(-2.7,3.25,.35),V(-2.15,2.7,.6),V(-1.8,2.0,.6),V(-1.8,-1,.6),V(-1.8,-4.6,.6),V(-1.7,-5.55,.6),V(-1.3,-5.95,.6),V(-.8,-6.02,.6)],
+ vrA:[V(-.8,-6.02,.6),V(-.3,-5.95,.6),V(.1,-5.55,.6),V(.2,-4.6,.6),V(.2,-1,.6),V(.2,2.0,.6),V(.55,2.8,.4),V(.95,3.15,.2)]
+};
+const C={};Object.keys(P).forEach(k=>C[k]=curveOf(P[k]));
+
+tube(C.pct,.12,0xcbd5e1,'pct');
+tube(C.desc,.12,0x38bdf8,'desc');
+tube(C.bend,.12,0x38bdf8,'bend');
+tube(C.ascThin,.12,0xa3e635,'ascThin');
+tube(C.ascThick,.19,0xfacc15,'ascThick');
+tube(C.dct,.12,0xf0abfc,'dct');
+tube(C.cd,.21,0xe2e8f0,'cd',.4);
+
+// glomerulus + Bowman's capsule + afferent arteriole
+const GL=V(-2.95,3.65,0);
+{const g=addMesh('glom',new THREE.Mesh(new THREE.TorusKnotGeometry(.17,.055,80,8,2,3),new THREE.MeshStandardMaterial({color:0xef4444,roughness:.4,transparent:true,opacity:1})));g.position.copy(GL);
+ const b=addMesh('glom',new THREE.Mesh(new THREE.SphereGeometry(.45,28,18,0,Math.PI*2,.75,Math.PI-.75),new THREE.MeshStandardMaterial({color:0xe2e8f0,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false})));
+ b.position.copy(GL);b.rotation.z=.6;
+ tube(curveOf([V(-3.7,4.5,0),V(-3.35,4.15,0),V(-3.08,3.82,0)]),.07,0xef4444,'glom',.85);}
+
+// vasa recta (red → blue)
+const vrGroup=new THREE.Group();scene.add(vrGroup);
+{const curve=curveOf(P.vrD.concat(P.vrA.slice(1)));const T=260,R=12;
+ const g=new THREE.TubeGeometry(curve,T,.075,R,false);const n=g.attributes.position.count,c=new Float32Array(n*3);
+ const red=new THREE.Color(0xef4444),blue=new THREE.Color(0x3b82f6);
+ for(let i=0;i<n;i++){const u=Math.floor(i/(R+1))/T;tmpC.copy(red).lerp(blue,Math.min(1,Math.max(0,(u-.35)/.3)));c[i*3]=tmpC.r;c[i*3+1]=tmpC.g;c[i*3+2]=tmpC.b;}
+ g.setAttribute('color',new THREE.BufferAttribute(c,3));
+ const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,transparent:true,opacity:.6,roughness:.4,depthWrite:false}));
+ m.userData.base=.6;(meshes.vr=[]).push(m);vrGroup.add(m);}
+
+/* ---------- highlight ---------- */
+const HI=[null,['desc','bend'],['ascThin','ascThick'],['desc','bend','ascThin','ascThick'],['vr'],['cd','ascThin'],['cd']];
+const isHi=k=>!HI[step]||HI[step].includes(k);
+function applyHighlight(){for(const k in meshes)meshes[k].forEach(m=>m.material.opacity=isHi(k)?m.userData.base:Math.min(.1,m.userData.base));
+  labels.forEach(L=>L.el.classList.toggle('dim',!!L.key&&!isHi(L.key)));}
+
+/* ---------- flowing fluid ---------- */
+const sph=new THREE.SphereGeometry(1,12,10);
+const ascThickOsm=(y,u)=>Math.max(100,interOsm(y)-100-450*u);
+const paths=[
+ {speed:.85,r:.065,n:48,segs:[
+   {key:'pct',curve:C.pct,osm:()=>300},
+   {key:'desc',curve:C.desc,osm:y=>interOsm(y)},
+   {key:'bend',curve:C.bend,osm:y=>interOsm(y)},
+   {key:'ascThin',curve:C.ascThin,osm:y=>Math.max(100,interOsm(y)-100)},
+   {key:'ascThick',curve:C.ascThick,osm:ascThickOsm},
+   {key:'dct',curve:C.dct,osm:(y,u)=>100+(adh?150*u:0)}]},
+ {speed:.85,r:.09,n:22,segs:[{key:'cd',curve:C.cd,osm:y=>adh?Math.max(250,interOsm(y)):100}]},
+ {speed:.85,r:.05,n:34,vr:true,segs:[
+   {key:'vr',curve:C.vrD,osm:y=>interOsm(y)},
+   {key:'vr',curve:C.vrA,osm:y=>interOsm(y)+30}]}
+];
+paths.forEach(p=>{let t=0;p.segs.forEach(s=>{s.len=s.curve.getLength();s.start=t;t+=s.len;});p.total=t;
+  p.parts=[];for(let i=0;i<p.n;i++){const m=new THREE.Mesh(sph,new THREE.MeshBasicMaterial({transparent:true}));m.scale.setScalar(p.r);scene.add(m);p.parts.push({m,s:t*i/p.n});}});
+function updFlow(dt){paths.forEach(p=>{const vis=!p.vr||vrOn;
+  p.parts.forEach(q=>{q.m.visible=vis;if(!vis)return;if(playing)q.s=(q.s+p.speed*dt)%p.total;
+    let seg=p.segs[0];for(let i=p.segs.length-1;i>=0;i--)if(q.s>=p.segs[i].start){seg=p.segs[i];break;}
+    const u=Math.min(1,Math.max(0,(q.s-seg.start)/seg.len));seg.curve.getPointAt(u,q.m.position);
+    osmColor(seg.osm(q.m.position.y,u),q.m.material.color);q.m.material.opacity=isHi(seg.key)?1:.12;});});}
+
+/* ---------- exchange particles (H2O / NaCl / urea) ---------- */
+const TYPES={w:{c:0x60a5fa,r:.05},n:{c:0xfde047,r:.05},u:{c:0xc084fc,r:.055}};
+const pool=[];for(let i=0;i<220;i++){const m=new THREE.Mesh(sph,new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));m.visible=false;scene.add(m);pool.push({m,on:false});}
+function spawn(type,o,inward,tubeR){const q=pool.find(x=>!x.on);if(!q)return;const T=TYPES[type];
+  const a=Math.random()*Math.PI*2,d=V(Math.cos(a),(Math.random()-.5)*.25,Math.sin(a));
+  const near=o.clone().addScaledVector(d,tubeR),far=o.clone().addScaledVector(d,tubeR+.6+Math.random()*.3);
+  q.a=inward?far:near;q.b=inward?near:far;q.t=0;q.dur=1.3+Math.random()*.5;q.on=true;
+  q.m.material.color.setHex(T.c);q.m.scale.setScalar(T.r);q.m.visible=true;q.m.position.copy(q.a);}
+function randPt(curve,maxY,minY){for(let i=0;i<10;i++){const p=curve.getPointAt(Math.random());if(p.y<=maxY&&p.y>=minY)return p;}return null;}
+const EM=[
+ {t:'w',c:C.desc,max:2,min:-6,r:.12,rate:7,steps:[0,1,3]},
+ {t:'n',c:C.ascThin,max:2,min:-6,r:.12,rate:5,steps:[0,2,3]},
+ {t:'n',c:C.ascThick,max:2,min:-6,r:.19,rate:6,steps:[0,2,3]},
+ {t:'w',c:C.cd,max:2.5,min:-6.1,r:.21,rate:6,steps:[0,6],cond:()=>adh},
+ {t:'u',c:C.cd,max:-2.6,min:-6.1,r:.21,rate:3,steps:[0,5]},
+ {t:'u',c:C.ascThin,max:-2.6,min:-6,r:.12,rate:2,in:true,steps:[0,5]},
+ {t:'n',c:C.vrD,max:2,min:-6.1,r:.075,rate:3.5,in:true,steps:[0,4],vr:true},
+ {t:'w',c:C.vrD,max:2,min:-6.1,r:.075,rate:3,steps:[4],vr:true},
+ {t:'n',c:C.vrA,max:2,min:-6.1,r:.075,rate:3.5,steps:[0,4],vr:true},
+ {t:'w',c:C.vrA,max:2,min:-6.1,r:.075,rate:3,in:true,steps:[4],vr:true}
+];
+EM.forEach(e=>e.acc=Math.random());
+function updEx(dt){
+  if(playing)EM.forEach(e=>{if(!e.steps.includes(step)||(e.vr&&!vrOn)||(e.cond&&!e.cond()))return;
+    e.acc+=e.rate*(step===0?.6:1.3)*dt;while(e.acc>=1){e.acc--;const p=randPt(e.c,e.max,e.min);if(p)spawn(e.t,p,e.in,e.r);}});
+  pool.forEach(q=>{if(!q.on)return;if(playing)q.t+=dt/q.dur;
+    if(q.t>=1||(!vrOn&&false)){q.on=false;q.m.visible=false;return;}
+    const k=1-Math.pow(1-q.t,2);q.m.position.lerpVectors(q.a,q.b,k);q.m.material.opacity=Math.sin(Math.PI*q.t);});}
+
+/* ---------- labels ---------- */
+const labelsEl=document.getElementById('labels');const labels=[];
+function L(text,p,a,cls,key,extra){const el=document.createElement('div');el.className='lab a-'+a+' '+(cls||'dot');
+  const s=document.createElement('span');s.textContent=text;el.appendChild(s);labelsEl.appendChild(el);
+  const o=Object.assign({el,s,p,key},extra||{});labels.push(o);return o;}
+L('Glomerulus',V(-2.95,3.65,0),'l','dot','glom');
+L('PCT',V(-1.85,3.95,.3),'u','dot','pct');
+L('DCT',V(.5,3.3,.3),'u','dot','dct');
+L('Descending limb',V(-1.2,-.4,0),'l','dot','desc');
+L('Thin ascending limb',V(-.4,-3.6,0),'r','dot','ascThin');
+L('Thick ascending limb',V(-.4,.4,0),'r','dot','ascThick');
+L('Collecting duct',V(1.6,-1.6,0),'r','dot','cd');
+L('Vasa recta',V(-1.8,-3.3,.6),'l','dot','vr',{vr:true});
+L('300',V(-1.2,2.25,0),'l','chip','desc');
+L('≈1200',V(-.8,-5.65,0),'d','chip','bend');
+L('≈100',V(-.4,2.55,0),'r','chip','ascThick');
+const cdChip=L('',V(1.6,-5.9,0),'r','chip','cd');
+[300,600,900,1200].forEach(o=>L(String(o),V(BX0,yAt(o),-BZ),'l','tick'));
+L('Cortex',V(BX1,3.4,-BZ),'r','zone');
+L('Medulla',V(BX1,-1.6,-BZ),'r','zone');
+function setCdChip(){cdChip.s.textContent=adh?'≈1200 · concentrated urine':'≈100 · dilute urine';}
+setCdChip();
+const pv=new THREE.Vector3();
+function updLabels(){const w=stage.clientWidth,h=stage.clientHeight;
+  labels.forEach(o=>{if(!labelsOn||(o.vr&&!vrOn)){o.el.style.display='none';return;}
+    pv.copy(o.p).project(camera);if(pv.z>1||pv.z<-1){o.el.style.display='none';return;}
+    o.el.style.display='';o.el.style.transform='translate('+((pv.x+1)/2*w).toFixed(1)+'px,'+((1-pv.y)/2*h).toFixed(1)+'px)';});}
+
+/* ---------- steps ---------- */
+const STEPS=[
+ {chip:'Overview',title:'How urine gets concentrated',view:[V(0,-.8,0),V(4.5,.5,12.5)],
+  pts:['Mammals can make urine up to <b>~4 times more concentrated</b> than the initial filtrate.',
+       'Two hairpin structures carry fluid in <b>opposite (counter) directions</b> in the medulla: the <b>loop of Henle</b> (filtrate) and the <b>vasa recta</b> (blood).',
+       'Together they keep the medullary interstitium at an osmolarity that rises from <b>~300 mOsmol/L in the cortex to ~1200 mOsmol/L in the inner medulla</b>.',
+       'This gradient is made mainly by <b>NaCl and urea</b>. The model shows a juxtamedullary nephron, whose long loop dips deep into the medulla.'],
+  key:'Loop of Henle = countercurrent <b>multiplier</b> · Vasa recta = countercurrent <b>exchanger</b>.'},
+ {chip:'Descending',title:'Descending limb of Henle\'s loop',view:[V(-1.2,-1.5,0),V(-4.5,-.8,7.5)],
+  pts:['<b>Permeable to water</b> but almost <b>impermeable to electrolytes</b>.',
+       'As it passes through ever saltier interstitium, water leaves by <b>osmosis</b> (blue particles).',
+       'Filtrate becomes progressively concentrated: <b>~300 → ~1200 mOsmol/L</b> at the hairpin bend (watch the fluid colour change).'],
+  key:'Filtrate in the descending limb becomes <b>hypertonic</b>.'},
+ {chip:'Ascending',title:'Ascending limb of Henle\'s loop',view:[V(-.4,-1.5,0),V(3.5,-.8,7.5)],
+  pts:['<b>Impermeable to water</b>, so water cannot follow the salt.',
+       '<b>Thin segment:</b> NaCl moves out passively (by diffusion). <b>Thick segment:</b> NaCl is pumped out by <b>active transport</b> (yellow particles).',
+       'Salt leaves but water stays, so the filtrate is diluted to about <b>100 mOsmol/L</b> by the time it reaches the DCT.'],
+  key:'Filtrate in the ascending limb becomes <b>hypotonic</b>, while salt is added to the interstitium.'},
+ {chip:'Multiplier',title:'Countercurrent multiplier',view:[V(-.8,-2.4,0),V(2.5,-1,9.5)],
+  pts:['Flow is <b>down</b> one limb and <b>up</b> the other, and the two limbs have <b>opposite permeabilities</b>.',
+       'Salt pumped out of the ascending limb raises interstitial osmolarity, which pulls more water out of the descending limb.',
+       'The more concentrated fluid then turns the bend and supplies more salt to pump. A small difference at each level is <b>multiplied along the length</b> of the loop.',
+       'Result: a vertical gradient from <b>300 to 1200 mOsmol/L</b>. Longer loops build steeper gradients.'],
+  key:'Remember: "descending loses water, ascending loses salt".'},
+ {chip:'Vasa recta',title:'Vasa recta: countercurrent exchanger',view:[V(-.8,-2.6,.5),V(-4,-1.8,8)],
+  pts:['A capillary loop from the efferent arteriole runs <b>parallel to Henle\'s loop</b>, with blood flowing in the <b>opposite direction</b>.',
+       '<b>Descending vasa recta:</b> blood picks up NaCl (and urea) and loses water, so it becomes concentrated.',
+       '<b>Ascending vasa recta:</b> blood returns NaCl to the interstitium and takes up water.',
+       'Blood can carry away reabsorbed water <b>without washing out the gradient</b>. The slow blood flow helps.'],
+  key:'NaCl that the ascending limb adds is exchanged with the descending vasa recta and returned by the ascending vasa recta.'},
+ {chip:'Urea',title:'Urea recycling',view:[V(.6,-4,0),V(4.5,-3,7)],
+  pts:['The inner medullary part of the <b>collecting duct</b> is permeable to urea, so urea diffuses into the interstitium (purple particles).',
+       'A small amount of urea enters the <b>thin ascending limb</b> and is carried back to the collecting duct.',
+       'This recycling keeps urea in the inner medulla, where it supplies a large part of the high osmolarity.'],
+  key:'Small amounts of urea enter the thin ascending limb and are transported back to the interstitium by the collecting tubule.'},
+ {chip:'ADH',title:'Collecting duct & ADH',view:[V(1.6,-1,0),V(6,.2,7.5)],
+  pts:['The collecting duct runs down through the whole medullary gradient.',
+       '<b>With ADH (vasopressin)</b>, the duct becomes permeable to water. Water leaves by osmosis and urine becomes concentrated, up to <b>~1200 mOsmol/L</b>.',
+       '<b>Without ADH</b>, little water leaves and a large volume of <b>dilute urine</b> is passed (diuresis).',
+       'Tap <b>ADH: ON / OFF</b> below to compare.'],
+  key:'The gradient built by the countercurrent mechanism is what lets ADH concentrate urine.'}
+];
+const chipsEl=document.getElementById('chips'),stepEl=document.getElementById('step');
+STEPS.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.chip;b.onclick=()=>go(i);chipsEl.appendChild(b);});
+function fitK(){const a=camera.aspect;return a<1?1+(1-a)*.95:1;}
+function goView(i){const[t,p]=STEPS[i].view;camAnim={t:t.clone(),p:t.clone().add(p.clone().sub(t).multiplyScalar(fitK()))};}
+function go(i){step=Math.max(0,Math.min(STEPS.length-1,i));const s=STEPS[step];
+  stepEl.innerHTML='<div class="num">Step '+step+' of '+(STEPS.length-1)+'</div><h2>'+s.title+'</h2><ul>'+s.pts.map(x=>'<li>'+x+'</li>').join('')+'</ul><div class="key">'+s.key+'</div>';
+  [...chipsEl.children].forEach((b,j)=>b.classList.toggle('on',j===step));chipsEl.children[step].scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
+  if(step===4&&!vrOn)setVR(true);
+  applyHighlight();goView(step);}
+document.getElementById('prev').onclick=()=>go(step-1);
+document.getElementById('next').onclick=()=>go(step+1);
+
+/* ---------- toggles ---------- */
+const $=id=>document.getElementById(id);
+$('tPlay').onclick=()=>{playing=!playing;$('tPlay').setAttribute('aria-pressed',playing);$('tPlay').textContent=playing?'⏸ Pause':'▶ Play';};
+$('tLabels').onclick=()=>{labelsOn=!labelsOn;$('tLabels').setAttribute('aria-pressed',labelsOn);};
+function setVR(v){vrOn=v;vrGroup.visible=v;$('tVR').setAttribute('aria-pressed',v);}
+$('tVR').onclick=()=>setVR(!vrOn);
+$('tADH').onclick=()=>{adh=!adh;$('tADH').setAttribute('aria-pressed',adh);$('tADH').textContent='ADH: '+(adh?'ON':'OFF');setCdChip();};
+$('tReset').onclick=()=>goView(step);
+
+/* ---------- loop ---------- */
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(stage);resize();
+go(0);camera.position.copy(camAnim.p);controls.target.copy(camAnim.t);camAnim=null;
+const clock=new THREE.Clock();
+(function tick(){requestAnimationFrame(tick);const dt=Math.min(.05,clock.getDelta());
+  if(camAnim){controls.target.lerp(camAnim.t,.07);camera.position.lerp(camAnim.p,.07);if(camera.position.distanceTo(camAnim.p)<.02)camAnim=null;}
+  controls.update();updFlow(dt);updEx(dt);renderer.render(scene,camera);updLabels();})();
+})();
+</script>
+<script src="vedya-float.js" defer></script>
+</body>
+</html>

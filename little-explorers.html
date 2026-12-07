@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VEDYA Little Explorers | Online Classes 1–6</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="images/brand/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="images/brand/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="images/brand/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#1D4ED8">
+<meta name="description" content="VEDYA Little Explorers: playful, activity-based live online classes for Classes 1 to 6 with Vedu and the VEDYA Squad. Maths, English, EVS, Science and Olympiad readiness.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, safe; a picture book that parents trust
+   IDEA: Vedu's floating learning island; each small island is a subject
+   PICTURE: a 3D-tilting island in the sky with Vedu at the centre
+   COLOUR and TYPE: sky #E0F2FE to lilac #EDE9FE, VEDYA blue #1D4ED8, mango #F59E0B, leaf #22C55E; Baloo 2 + Inter
+   LAYOUT: header, island hero, 60-second game, day-in-class strip, grow with Vedu, parents, CTA */
+:root{--ink:#0B1B4D;--mut:#4A5878;--b:#1D4ED8;--v:#7C3AED;--c:#06B6D4;--o:#F59E0B;--g:linear-gradient(120deg,#1D4ED8,#06B6D4 55%,#7C3AED)}
+*{box-sizing:border-box;min-width:0}
+img{max-width:100%;height:auto}
+body{margin:0;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;background:#F8FAFF;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.in{max-width:1180px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 16px Inter,sans-serif;text-decoration:none;border:0;border-radius:999px;padding:14px 22px;min-height:48px;cursor:pointer;color:#fff;background:var(--g);box-shadow:0 10px 22px rgba(29,78,216,.28)}
+.btn.gh{background:#fff;color:var(--b);border:2px solid #C7D7FE;box-shadow:none}
+.btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #F59E0B;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>.lx-lg{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 14px;border-radius:999px;font-weight:700;font-size:14px;color:#1D4ED8;background:#F2F6FF;border:1.5px solid #BFD3FB;text-decoration:none}@media(min-width:760px){.top .l{display:inline-block}}@media(max-width:400px){.lx-lg svg{display:none}.top img{height:34px}.top nav .btn{white-space:nowrap;font-size:13px!important;padding:9px 12px!important}}</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(5vw,16px);background:#fff;border-bottom:1px solid #E2E8F5;position:sticky;top:0;z-index:20}
+.top img{height:42px;width:auto}
+.top nav{display:flex;gap:8px;align-items:center}
+.top nav a.l{font-weight:600;color:var(--ink);text-decoration:none;padding:8px 12px}
+@media(max-width:560px){.top nav a.l{display:none}}
+</style>
+<header class="top"><a href="index.html"><img src="images/vedya-logo.png" alt="VEDYA – We Don't Just Teach! We Do Care!"></a><nav><a class="l" href="index.html">Home</a><a class="l" href="index.html#courses">Courses</a><a class="lx-lg" href="portal/index.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Log In</a><a class="btn" href="index.html#contact" style="padding:10px 16px;min-height:42px;font-size:14px">Book a Free Demo</a></nav></header>
+
+<style>
+.sky{position:relative;overflow:hidden;background:radial-gradient(900px 420px at 70% 10%,#FFFFFF 0%,transparent 60%),linear-gradient(180deg,#DBEAFE 0%,#EDE9FE 70%,#F8FAFF 100%)}
+.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;align-items:center}
+.pill{display:inline-block;font-weight:700;font-size:13px;color:var(--v);background:#fff;border-radius:999px;padding:6px 12px;box-shadow:0 4px 12px rgba(124,58,237,.15)}
+.hero h1{font-size:clamp(38px,5.4vw,60px);margin:14px 0 10px}
+.hero h1 span{color:var(--b)}
+.hero p{margin:0 0 18px;color:var(--mut);font-size:17px;max-width:520px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.hero{position:relative;z-index:1}
+.cloud{z-index:0;pointer-events:none;position:absolute;background:#fff;border-radius:999px;opacity:.85;filter:blur(.3px);animation:drift 40s linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:50%;height:160%;left:15%;top:-60%}.cloud::after{width:40%;height:130%;left:48%;top:-40%}
+@keyframes drift{from{transform:translateX(-10vw)}to{transform:translateX(110vw)}}
+.world{position:relative;aspect-ratio:1.15;perspective:1100px}
+.isl{position:absolute;inset:8% 6% 6%;transform-style:preserve-3d;transform:rotateX(14deg) rotateY(var(--ry,0deg));transition:transform .4s ease}
+.main{position:absolute;left:22%;right:22%;top:40%;height:38%}
+.land{position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#86EFAC 0%,#22C55E 55%,#15803D 100%);box-shadow:0 18px 0 #A16207,0 30px 0 #854D0E,0 46px 40px rgba(30,27,75,.25)}
+.land::after{content:"";position:absolute;left:12%;right:12%;top:12%;height:30%;border-radius:50%;background:rgba(255,255,255,.25)}
+.vedu{position:absolute;left:50%;bottom:44%;width:34%;transform:translateX(-50%);transition:left .8s cubic-bezier(.3,.8,.3,1),bottom .8s cubic-bezier(.3,.8,.3,1);z-index:5;filter:drop-shadow(0 14px 10px rgba(30,27,75,.25))}
+.vedu img{width:100%;display:block;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.sub{position:absolute;width:24%;aspect-ratio:1.2;border:0;padding:0;background:none;cursor:pointer;animation:float 5s ease-in-out infinite}
+.sub .pad{position:absolute;inset:38% 0 0;border-radius:50%;box-shadow:0 10px 0 #92400E,0 20px 20px rgba(30,27,75,.22)}
+.sub .ico{position:absolute;left:50%;top:0;transform:translateX(-50%);width:58%;aspect-ratio:1;border-radius:22px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 20px rgba(30,27,75,.18);transition:transform .25s}
+.sub:hover .ico,.sub.on .ico{transform:translateX(-50%) translateY(-6px) scale(1.06)}
+.sub b{position:absolute;left:50%;bottom:-26px;transform:translateX(-50%);white-space:nowrap;font:700 14px Inter,sans-serif;color:var(--ink);background:#fff;border-radius:999px;padding:4px 10px;box-shadow:0 4px 10px rgba(30,27,75,.12)}
+.sub.on b{background:var(--b);color:#fff}
+@keyframes float{50%{transform:translateY(-10px)}}
+.s1{left:0;top:6%}.s2{right:0;top:2%;animation-delay:.8s}.s3{left:2%;bottom:6%;animation-delay:1.6s}.s4{right:2%;bottom:10%;animation-delay:2.4s}
+.info{position:relative;margin:4px auto 0;width:min(92%,440px);background:#fff;border-radius:20px;padding:14px 16px;box-shadow:0 18px 40px rgba(30,27,75,.18);z-index:8}
+.info h3{font-size:22px;color:var(--b)}
+.info p{margin:4px 0 0;color:var(--mut);font-size:14.5px}
+.tap{font-size:12.5px;font-weight:700;color:var(--v)}
+@media(max-width:860px){.hero{grid-template-columns:1fr}.world{aspect-ratio:.95;max-width:560px;margin:70px auto 0;width:100%}}
+.deco{position:absolute;bottom:58%;z-index:3;pointer-events:none}.deco svg{display:block;width:100%;height:auto}
+.d1{left:28%;width:10%}.d2{right:27%;width:13%}.d3{left:44%;width:12%;bottom:60%;opacity:0;transition:opacity .4s}.isl.away .d3{opacity:1}
+</style>
+<section class="band sky">
+ <span class="cloud" style="width:140px;height:40px;top:12%;animation-duration:55s"></span><span class="cloud" style="width:90px;height:28px;top:30%;animation-duration:38s;animation-delay:-14s"></span><span class="cloud" style="width:120px;height:34px;top:62%;animation-duration:48s;animation-delay:-30s"></span>
+ <div class="in hero">
+  <div>
+   <span class="pill">Little Explorers · Classes 1–6</span>
+   <h1>Learning that feels like <span>play</span>.</h1>
+   <p>Live online classes with a real teacher, short activities and Vedu, our baby peacock guide, who cheers every small win. Built for young minds who learn best by doing.</p>
+   <div class="row"><a class="btn" href="#play">Try a 60-second class</a><a class="btn gh" href="#games">Play 5 more games</a><a class="btn gh" href="index.html#contact">Book a free demo</a></div>
+  </div>
+  <div class="wcol"><div class="world" id="world">
+   <div class="isl" id="isl">
+    <div class="main"><div class="land"></div></div><span class="deco d1"><svg viewBox="0 0 40 60" aria-hidden="true"><rect x="17" y="34" width="6" height="24" rx="2" fill="#92400E"/><circle cx="20" cy="22" r="18" fill="#16A34A"/><circle cx="14" cy="16" r="7" fill="#4ADE80" opacity=".7"/></svg></span><span class="deco d2"><svg viewBox="0 0 60 56" aria-hidden="true"><path d="M6 26 30 6l24 20v28H6z" fill="#fff"/><path d="M2 28 30 4l28 24" stroke="#1D4ED8" stroke-width="5" fill="none" stroke-linejoin="round"/><rect x="24" y="34" width="12" height="20" rx="2" fill="#7C3AED"/><rect x="10" y="32" width="9" height="8" rx="1.5" fill="#BFDBFE"/><rect x="41" y="32" width="9" height="8" rx="1.5" fill="#BFDBFE"/></svg></span><span class="deco d3"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4l4.5 9.3 10.2 1.5-7.4 7.2 1.8 10.2L20 27.4l-9.1 4.8 1.8-10.2-7.4-7.2 10.2-1.5z" fill="#F59E0B"/></svg></span>
+    <button class="sub s1" data-k="maths" style="--c1:#FDE68A"><span class="pad" style="background:radial-gradient(ellipse at 50% 30%,#FDE68A,#F59E0B)"></span><span class="ico"><svg width="54%" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/><path d="M4 4h4M16 18h4M18 16v4" stroke-width="2"/></svg></span><b>Maths</b></button>
+    <button class="sub s2" data-k="english"><span class="pad" style="background:radial-gradient(ellipse at 50% 30%,#BFDBFE,#3B82F6)"></span><span class="ico"><svg width="54%" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V6a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2"/><path d="M9 9h5M9 12h4"/></svg></span><b>English</b></button>
+    <button class="sub s3" data-k="evs"><span class="pad" style="background:radial-gradient(ellipse at 50% 30%,#BBF7D0,#16A34A)"></span><span class="ico"><svg width="54%" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V12"/><path d="M12 12C12 7 8 4 4 4c0 5 3 8 8 8z"/><path d="M12 14c0-4 3-7 8-7 0 4-3 7-8 7z"/></svg></span><b>EVS &amp; Science</b></button>
+    <button class="sub s4" data-k="olympiad"><span class="pad" style="background:radial-gradient(ellipse at 50% 30%,#DDD6FE,#7C3AED)"></span><span class="ico"><svg width="54%" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span><b>Olympiad &amp; Activity</b></button>
+    <div class="vedu" id="vedu"><img src="images/squad/vedu0.webp" alt="Vedu, VEDYA's baby peacock guide" width="300" height="360"></div>
+   </div>
+  </div>
+  <div class="info" id="info" aria-live="polite"><span class="tap">Tap an island</span><h3>Hi, I'm Vedu!</h3><p>Tap a floating island and I'll fly there to show you what we learn.</p></div></div>
+ </div>
+</section>
+
+<style>
+.play{background:#FFFBEB}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.ph h2{font-size:clamp(30px,4vw,44px)}
+.ph p{margin:6px 0 0;color:var(--mut);max-width:560px}
+.game{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:18px;align-items:stretch}
+.board{position:relative;background:#fff;border-radius:28px;padding:22px;box-shadow:0 18px 40px rgba(146,64,14,.12);border:2px solid #FDE68A;min-height:360px;display:flex;flex-direction:column}
+.gtop{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:#92400E}
+.tm{font-variant-numeric:tabular-nums;background:#FEF3C7;border-radius:999px;padding:4px 12px}
+.q{font-family:"Baloo 2",sans-serif;font-size:clamp(22px,3vw,30px);margin:10px 0}
+.mangos{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:14px;border-radius:20px;background:#FFFBEB;min-height:110px;align-items:center}
+.mangos svg{width:52px;height:52px;animation:pop .35s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{from{transform:scale(.2);opacity:0}}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.opt{font:800 26px "Baloo 2",sans-serif;color:var(--ink);background:#fff;border:3px solid #FDE68A;border-radius:18px;min-height:64px;cursor:pointer;transition:transform .15s}
+.opt:hover{transform:translateY(-2px)}
+.opt.ok{background:#DCFCE7;border-color:#16A34A}.opt.no{background:#FEE2E2;border-color:#DC2626}
+.start{margin:auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.start img{width:120px}
+.buddy{background:linear-gradient(160deg,#EEF4FF,#F5F3FF);border-radius:28px;padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.buddy img{width:min(180px,70%);transition:transform .3s}
+.buddy img.jump{animation:jump .6s}
+@keyframes jump{30%{transform:translateY(-20px) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}}
+.say{background:#fff;border-radius:16px;padding:10px 14px;font-weight:600;box-shadow:0 6px 16px rgba(30,27,75,.1);min-height:48px}
+.stars{display:flex;gap:4px;justify-content:center}
+.stars svg{width:30px;height:30px;color:#E2E8F0;transition:color .3s,transform .3s}.stars svg.on{color:#F59E0B;transform:scale(1.15)}
+@media(max-width:820px){.game{grid-template-columns:1fr}.buddy{flex-direction:row;text-align:left;padding:14px}.buddy img{width:88px;flex:none}}
+</style>
+<section class="band play" id="play">
+ <div class="in">
+  <div class="ph"><div><h2>Try a 60-second class</h2><p>This is how a Class 1–2 Maths activity feels. Help Vedu count the mangoes. Joshu cheers right answers and Ulju gives a hint when you slip.</p></div><span class="pill" style="color:#92400E">Sample activity</span></div>
+  <div class="game">
+   <div class="board" id="board"></div>
+   <div class="buddy"><img id="bimg" src="images/squad/jiggu0.webp" alt="" width="300" height="360"><div><div class="say" id="say">Ready? Let's count together!</div><div class="stars" id="stars" aria-label="Stars earned"></div></div></div>
+  </div>
+ </div>
+</section>
+<style>
+.gz{background:linear-gradient(180deg,#EEF2FF,#F8FAFF)}
+.gz .ph p{max-width:640px}
+.gzf{width:100%;height:900px;border:0;display:block;background:transparent}
+</style>
+<section class="band gz" id="games"><div class="in"><div class="ph"><div><h2>Game Zone: play, learn and grow</h2><p>Five more quick games beyond counting: spelling, science sorting, patterns, memory and mental maths. Vedu and the Squad cheer every right answer.</p></div><span class="pill" style="color:#7C3AED">5 games · Classes 1–6</span></div>
+<iframe class="gzf" id="gzf" src="little-explorers-games.html" title="VEDYA Little Explorers Game Zone" loading="lazy"></iframe></div></section>
+<script>addEventListener('message',function(e){if(e.data&&e.data.vedyaGames){var f=document.getElementById('gzf');if(f)f.style.height=(e.data.vedyaGames+6)+'px';}});</script>
+
+
+<style>
+.day h2,.grow h2,.par h2{font-size:clamp(30px,4vw,44px);margin-bottom:6px}
+.lead{margin:0 0 20px;color:var(--mut);max-width:640px}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 14px}
+.step{scroll-snap-align:start;background:#fff;border-radius:24px;padding:16px;box-shadow:0 10px 26px rgba(30,27,75,.08);border:1px solid #E2E8F5;display:flex;flex-direction:column;gap:6px}
+.step .pic{height:140px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:var(--bg)}
+.step .pic img{height:120px;width:auto}
+.step .n{font:800 14px Inter,sans-serif;color:var(--b)}
+.step b{font-family:"Baloo 2",sans-serif;font-size:21px}
+.step span{color:var(--mut);font-size:14.5px}
+</style>
+<section class="band day">
+ <div class="in">
+  <h2>A day in a VEDYA Little Explorers class</h2>
+  <p class="lead">Every live class follows the same happy rhythm, so children know what comes next and stay curious.</p>
+  <div class="strip" id="strip"></div>
+ </div>
+</section>
+
+<style>
+.grow{background:linear-gradient(180deg,#EEF2FF,#F8FAFF)}
+.evo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end}
+.ev{background:#fff;border-radius:24px;padding:18px;text-align:center;box-shadow:0 10px 26px rgba(30,27,75,.08)}
+.ev img{width:min(170px,80%);height:auto}
+.ev b{display:block;font-family:"Baloo 2",sans-serif;font-size:24px;color:var(--b)}
+.ev span{color:var(--mut);font-size:14.5px}
+.ev.big{outline:3px solid #C4B5FD}
+@media(max-width:700px){.evo{grid-template-columns:1fr}}
+</style>
+<section class="band grow">
+ <div class="in">
+  <h2>Grow with Vedu</h2>
+  <p class="lead">Every child starts with Vedu. Finish chapters and Vedu evolves, so progress is something children can see and want.</p>
+  <div class="evo">
+   <div class="ev"><img src="images/squad/vedu0.webp" alt="Vedu" width="300" height="360" loading="lazy"><b>Vedu</b><span>Every explorer starts here</span></div>
+   <div class="ev"><img src="images/squad/vedu1.webp" alt="Vedix" width="300" height="360" loading="lazy"><b>Vedix</b><span>Unlocked after finishing a chapter</span></div>
+   <div class="ev big"><img src="images/squad/vedu2.webp" alt="Vedyaraj" width="300" height="360" loading="lazy"><b>Vedyaraj</b><span>Unlocked after a full subject</span></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.pc{background:#fff;border-radius:22px;padding:18px;border:1px solid #E2E8F5;display:flex;gap:12px;align-items:flex-start}
+.pc i{flex:none;width:46px;height:46px;border-radius:14px;background:#EAF0FF;color:var(--b);display:flex;align-items:center;justify-content:center;font-style:normal}
+.pc b{display:block;font-size:16px}.pc span{color:var(--mut);font-size:14.5px}
+.cta{margin-top:26px;border-radius:28px;padding:26px;background:var(--g);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.cta h3{font-size:clamp(24px,3vw,32px)}
+.cta .btn{background:#fff;color:var(--b)}
+footer{padding:20px;text-align:center;color:var(--mut);font-size:13.5px}
+</style>
+<section class="band par">
+ <div class="in">
+  <h2>What parents get</h2>
+  <p class="lead">Young learners need a teacher who knows them, and parents need to know what is happening.</p>
+  <div class="pg" id="pg"></div>
+  <div class="cta"><div><h3>See it live with your child</h3><p style="margin:4px 0 0;opacity:.95">Free demo class, any day between 4 PM and 10 PM.</p></div><div class="row"><a class="btn" href="index.html#contact">Book a free demo</a><a class="btn gh" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.7)" href="https://wa.me/918010996985?text=Hi%20VEDYA!%20I%20want%20to%20know%20about%20Little%20Explorers%20classes." target="_blank" rel="noopener">Chat on WhatsApp</a></div></div>
+ </div>
+</section>
+<footer>VEDYA Little Explorers · Classes 1–6 · Part of VEDYA Rise</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+/* ---------- island ---------- */
+const INFO={maths:['Maths','Numbers, shapes, patterns and mental maths through games, counting objects and puzzles. Classes 1–6.'],
+english:['English','Phonics, reading, grammar and speaking with stories, picture talk and short writing tasks. Classes 1–6.'],
+evs:['EVS & Science','Plants, animals, our body, water and the world around us, with simple experiments at home. Classes 1–5 EVS, Class 6 Science.'],
+olympiad:['Olympiad & Activity','Logic, reasoning and Olympiad practice, plus life skills and creative activities that build confidence.']};
+const POS={maths:['14%','56%'],english:['86%','58%'],evs:['16%','10%'],olympiad:['84%','12%']};
+const vedu=$('vedu'),info=$('info'),isl=$('isl');
+document.querySelectorAll('.sub').forEach(b=>b.onclick=()=>{document.querySelectorAll('.sub').forEach(x=>x.classList.remove('on'));b.classList.add('on');const k=b.dataset.k;
+ vedu.style.left=POS[k][0];vedu.style.bottom=POS[k][1];isl.classList.add('away');
+ info.innerHTML='<span class="tap">'+(k==='olympiad'?'For curious minds':'Little Explorers')+'</span><h3>'+INFO[k][0]+'</h3><p>'+INFO[k][1]+'</p>';});
+const world=$('world');
+world.addEventListener('pointermove',e=>{const r=world.getBoundingClientRect();isl.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*14+'deg');});
+world.addEventListener('pointerleave',()=>isl.style.setProperty('--ry','0deg'));
+/* ---------- 60-second game ---------- */
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 17.2 6.4 20.1l1.1-6.3L2.9 9.4l6.3-.9z"/></svg>';
+const MANGO='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M40 10c-4 0-8 3-9 7 8-1 14 2 16 6 1-6-2-13-7-13z" fill="#22C55E"/><path d="M32 18c-14 0-24 10-24 22 0 10 8 16 18 16 16 0 30-10 30-24 0-8-10-14-24-14z" fill="#F59E0B"/><path d="M18 30c2-4 7-7 12-7" stroke="#FDE68A" stroke-width="4" stroke-linecap="round" fill="none"/></svg>';
+const board=$('board'),say=$('say'),bimg=$('bimg'),stars=$('stars');
+let round=0,score=0,left=60,tick=null,ans=0;
+function setBuddy(img,txt){bimg.src='images/squad/'+img+'.webp';bimg.classList.remove('jump');void bimg.offsetWidth;bimg.classList.add('jump');say.textContent=txt;}
+function drawStars(){stars.innerHTML=[0,1,2,3,4].map(i=>STAR.replace('<svg','<svg class="'+(i<score?'on':'')+'"')).join('');}
+function startScreen(){board.innerHTML='<div class="start"><img src="images/squad/vedu0.webp" alt="" width="300" height="360"><h3 style="font-size:28px">Vedu found a mango tree!</h3><p style="margin:0;color:var(--mut)">5 quick rounds · 60 seconds</p><button class="btn" id="go">Start the class</button></div>';$('go').onclick=begin;drawStars();}
+function begin(){round=0;score=0;left=60;drawStars();setBuddy('jiggu0','How many mangoes can you see?');clearInterval(tick);tick=setInterval(()=>{left--;const t=$('tm');if(t)t.textContent='0:'+String(Math.max(0,left)).padStart(2,'0');if(left<=0)end();},1000);next();}
+function next(){if(round>=5){end();return;}round++;ans=2+Math.floor(Math.random()*(round<3?5:8));const set=new Set([ans]);while(set.size<3){const d=ans+[-2,-1,1,2][Math.floor(Math.random()*4)];if(d>0)set.add(d);}
+ const o=[...set].sort(()=>Math.random()-.5);
+ board.innerHTML='<div class="gtop"><span>Round '+round+' of 5</span><span class="tm" id="tm">0:'+String(left).padStart(2,'0')+'</span></div><p class="q">How many mangoes did Vedu pick?</p><div class="mangos">'+Array.from({length:ans},(_,i)=>MANGO.replace('<svg','<svg style="animation-delay:'+i*0.06+'s"')).join('')+'</div><div class="opts">'+o.map(n=>'<button class="opt" data-n="'+n+'">'+n+'</button>').join('')+'</div>';
+ board.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;board.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+  if(n===ans){b.classList.add('ok');score++;drawStars();setBuddy('joshu0',['Yay! Super counting!','Correct! You got a star!','Wow, so fast!'][round%3]);setTimeout(next,900);}
+  else{b.classList.add('no');board.querySelector('.opt[data-n="'+ans+'"]').classList.add('ok');setBuddy('ulju0','Oops! Touch each mango and count slowly: 1, 2, 3…');setTimeout(next,1500);}});}
+function end(){clearInterval(tick);setBuddy(score>=4?'garvu0':'dhyanu0',score>=4?'You are a counting champion!':'Good try! Practice makes you stronger.');
+ board.innerHTML='<div class="start"><img src="images/squad/'+(score>=4?'vedu1':'vedu0')+'.webp" alt="" width="300" height="360"><h3 style="font-size:28px">'+score+' of 5 stars!</h3><p style="margin:0;color:var(--mut)">'+(score>=4?'Vedu evolved into Vedix! In real classes, this happens when a chapter is finished.':'In a real class, the teacher would now show a counting trick and try again.')+'</p><div class="row" style="justify-content:center"><button class="btn gh" id="again">Play again</button><a class="btn" href="index.html#contact">Book a free demo</a></div></div>';$('again').onclick=begin;}
+startScreen();
+/* ---------- day strip ---------- */
+const DAY=[['jiggu0','#FFF7ED','1 · Curious start','Jiggu asks a fun question that hooks the class.'],['vedu0','#EEF4FF','2 · Live teaching','A real VEDYA teacher explains with pictures, stories and objects.'],['dhyanu0','#F0FDF4','3 · Do it yourself','A short activity or worksheet, so every child tries it.'],['joshu0','#FFFBEB','4 · Stars and cheers','Right answers win stars; mistakes get gentle hints from Ulju.'],['garvu0','#FDF2F8','5 · Parent update','Parents hear what was learnt, plus the weekly PTM.']];
+$('strip').innerHTML=DAY.map(d=>'<div class="step"><div class="pic" style="--bg:'+d[1]+'"><img src="images/squad/'+d[0]+'.webp" alt="" width="300" height="360" loading="lazy"></div><span class="n">'+d[2].split(' · ')[0]+'</span><b>'+d[2].split(' · ')[1]+'</b><span>'+d[3]+'</span></div>').join('');
+/* ---------- parents ---------- */
+const I=d=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const PG=[[I('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),'One-to-one attention','Small groups of 4–5 or one-to-one, so your child is never lost in a crowd.'],
+[I('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'),'Weekly PTM','A short call every week to talk about progress and next steps.'],
+[I('<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>'),'Progress you can see','Class updates, homework and test results, shared regularly.'],
+[I('<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>'),'A student success manager','One person who tracks your child every week and keeps you informed.']];
+$('pg').innerHTML=PG.map(p=>'<div class="pc"><i>'+p[0]+'</i><div><b>'+p[1]+'</b><span>'+p[2]+'</span></div></div>').join('');
+}
+</script>
+<script src="vedya-float.js" defer></script>
+</body>
+</html>

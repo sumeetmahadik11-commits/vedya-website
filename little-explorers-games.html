@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VEDYA Little Explorers | Game Zone</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="images/vedya-logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0B1B4D;--mut:#4A5878;--b:#1D4ED8;--v:#7C3AED;--c:#06B6D4;--o:#F59E0B;--gr:#16A34A}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:transparent}
+h1,h2,h3,b.t{font-family:"Baloo 2",Poppins,sans-serif}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 22px;background:#fff;border-bottom:1px solid #E2E8F5;position:sticky;top:0;z-index:5}
+.top img{height:40px}.top a{color:var(--b);font-weight:600;text-decoration:none}
+.hero{padding:34px 22px 10px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#E0E7FF,transparent 70%)}
+.hero .pill{display:inline-block;font:700 12px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--v);background:#EDE9FE;padding:6px 12px;border-radius:999px}
+.hero h1{margin:10px 0 4px;font-size:clamp(34px,5vw,52px);line-height:1.05}
+.hero h1 span{background:linear-gradient(90deg,#1D4ED8,#06B6D4 55%,#7C3AED);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0 auto;max-width:620px;color:var(--mut)}
+.wrap{max-width:1180px;margin:0 auto;padding:4px 4px 10px}
+.picks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:10px 0 18px}
+.pk{all:unset;cursor:pointer;background:#fff;border:2px solid #E2E8F5;border-radius:22px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;transition:transform .2s,border-color .2s,box-shadow .2s}
+.pk:hover{transform:translateY(-3px)}.pk.on{border-color:var(--a);box-shadow:0 14px 30px -12px var(--a)}
+.pk i{width:58px;height:58px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:var(--a)}
+.pk i svg{width:34px;height:34px}
+.pk b{font:800 18px "Baloo 2",sans-serif;line-height:1.1}.pk small{font-size:12px;color:var(--mut);font-weight:600}
+.game{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);gap:18px}
+.board{position:relative;background:#fff;border-radius:28px;padding:22px;box-shadow:0 18px 40px rgba(30,27,75,.1);border:2px solid #E0E7FF;min-height:440px;display:flex;flex-direction:column;overflow:hidden}
+.gt{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;color:var(--mut);font-size:14px}
+.gt .tg{color:#fff;background:var(--a,#1D4ED8);padding:5px 12px;border-radius:999px}
+.prog{display:flex;gap:6px}.prog i{width:12px;height:12px;border-radius:50%;background:#E2E8F5}.prog i.d{background:var(--gr)}
+.q{font:800 clamp(22px,3vw,30px) "Baloo 2",sans-serif;margin:10px 0 6px;text-align:center}
+.buddy{background:linear-gradient(180deg,#EEF2FF,#fff);border-radius:28px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;border:2px solid #E0E7FF}
+.buddy img{width:min(200px,70%);transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.buddy img.hop{transform:translateY(-14px) scale(1.06)}
+.say{background:#fff;border-radius:20px;padding:12px 16px;font:700 18px "Baloo 2",sans-serif;box-shadow:0 8px 20px rgba(30,27,75,.08);min-height:56px;display:flex;align-items:center;justify-content:center}
+.stars{display:flex;gap:4px;justify-content:center;min-height:30px}.stars svg{width:28px;height:28px;animation:pop .4s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{from{transform:scale(.2);opacity:0}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.shake{animation:shake .35s}
+.btn{all:unset;cursor:pointer;font:800 18px "Baloo 2",sans-serif;color:#fff;background:linear-gradient(90deg,#1D4ED8,#7C3AED);padding:12px 26px;border-radius:999px;box-shadow:0 10px 20px rgba(29,78,216,.3)}
+.done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.done h3{margin:0;font-size:34px}
+/* word builder */
+.pic{width:150px;height:150px;margin:6px auto;border-radius:30px;background:#FFF7ED;display:flex;align-items:center;justify-content:center}
+.pic svg{width:110px;height:110px}
+.slots,.tiles{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.slot{width:64px;height:72px;border-radius:16px;border:3px dashed #C7D2FE;display:flex;align-items:center;justify-content:center;font:800 36px "Baloo 2",sans-serif;color:var(--b)}
+.slot.f{border-style:solid;border-color:var(--b);background:#EEF2FF;animation:pop .3s both}
+.tile{all:unset;cursor:pointer;width:64px;height:72px;border-radius:16px;background:linear-gradient(180deg,#FDE68A,#F59E0B);box-shadow:0 6px 0 #B45309;display:flex;align-items:center;justify-content:center;font:800 36px "Baloo 2",sans-serif;color:#78350F;transition:transform .15s}
+.tile:active{transform:translateY(4px);box-shadow:0 2px 0 #B45309}.tile.u{visibility:hidden}
+/* sort */
+.item{width:170px;height:170px;margin:4px auto;border-radius:34px;background:#F0F9FF;display:flex;align-items:center;justify-content:center;animation:pop .35s both}
+.item svg{width:120px;height:120px}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:auto}
+.bin{all:unset;cursor:pointer;border-radius:24px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;font:800 22px "Baloo 2",sans-serif;transition:transform .15s;box-shadow:0 8px 0 rgba(0,0,0,.15)}
+.bin:active{transform:translateY(4px)}.bin svg{width:44px;height:44px}
+.bin.l{background:linear-gradient(180deg,#4ADE80,#16A34A)}.bin.n{background:linear-gradient(180deg,#60A5FA,#1D4ED8)}
+.cnt{font:600 13px Inter;opacity:.9}
+/* pattern train */
+.train{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin:22px 0 10px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}
+.wag{flex:none;width:74px;height:70px;border-radius:12px 12px 6px 6px;background:#fff;border:3px solid #CBD5E1;display:flex;align-items:center;justify-content:center;position:relative}
+.wag::after{content:"";position:absolute;bottom:-12px;left:10px;width:16px;height:16px;border-radius:50%;background:#334155;box-shadow:36px 0 0 #334155}
+.wag svg{width:44px;height:44px}.wag.qm{border-style:dashed;border-color:var(--v);font:800 38px "Baloo 2";color:var(--v)}
+.eng{flex:none;width:90px;height:84px}
+.rail{height:6px;border-radius:3px;background:#94A3B8;margin:0 0 18px}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:auto}
+.opt{all:unset;cursor:pointer;height:90px;border-radius:20px;background:#fff;border:3px solid #E0E7FF;display:flex;align-items:center;justify-content:center;font:800 34px "Baloo 2";transition:transform .15s}
+.opt:hover{transform:translateY(-3px)}.opt svg{width:52px;height:52px}.opt.ok{background:#DCFCE7;border-color:#16A34A}.opt.no{background:#FEE2E2;border-color:#EF4444}
+/* memory */
+.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:10px}
+.card{all:unset;display:block;cursor:pointer;aspect-ratio:1/1.1;perspective:800px}
+.card .in{display:block;position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.card.fl .in,.card.m .in{transform:rotateY(180deg)}
+.card .fr,.card .bk{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center}
+.card .fr{background:linear-gradient(135deg,#7C3AED,#1D4ED8);box-shadow:0 6px 0 #4C1D95}
+.card .fr img{width:55%;opacity:.95}
+.card .bk{transform:rotateY(180deg);background:#fff;border:3px solid #E0E7FF;flex-direction:column;gap:2px}
+.card .bk svg{width:62%;height:62%}.card .bk small{font:700 12px Inter;color:var(--mut)}
+.card.m .bk{border-color:#16A34A;background:#F0FDF4}
+/* balloons */
+.sky{position:relative;flex:1;min-height:300px;border-radius:22px;background:linear-gradient(180deg,#E0F2FE,#F0F9FF 70%,#DCFCE7);overflow:hidden;margin-top:6px}
+.bal{all:unset;cursor:pointer;position:absolute;bottom:-130px;width:84px;height:104px;display:flex;align-items:flex-start;justify-content:center}
+.bal svg{position:absolute;inset:0;width:100%;height:130px}
+.bal span{position:relative;margin-top:26px;font:800 32px "Baloo 2";color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.bal.pop{animation:bp .3s forwards}@keyframes bp{to{transform:scale(1.6);opacity:0}}
+.score{font:700 14px Inter;color:var(--mut)}
+@media(max-width:900px){.picks{grid-template-columns:repeat(3,minmax(0,1fr))}.game{grid-template-columns:1fr}.buddy{flex-direction:row;text-align:left}.buddy img{width:100px}}
+@media(max-width:520px){.picks{grid-template-columns:repeat(2,minmax(0,1fr))}.slot,.tile{width:52px;height:60px;font-size:30px}.mem{gap:8px}.wag{width:60px;height:58px}.wag svg{width:36px;height:36px}}
+</style></head><body>
+
+
+<main class="wrap"><div class="picks" id="picks"></div>
+<div class="game"><div class="board" id="board"></div><div class="buddy"><img id="bimg" src="images/squad/vedu0.webp" alt="" width="300" height="360"><div style="display:flex;flex-direction:column;gap:8px;flex:1"><div class="say" id="say">Pick a game!</div><div class="stars" id="stars"></div></div></div></div></main>
+<script>
+/* ---------- icon art (flat, premium, no emoji) ---------- */
+const O='stroke="#1E293B" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"';
+const ART={
+sun:`<svg viewBox="0 0 64 64"><g ${O}><g stroke="#F59E0B" stroke-width="4">${[0,45,90,135,180,225,270,315].map(a=>`<line x1="32" y1="6" x2="32" y2="13" transform="rotate(${a} 32 32)"/>`).join('')}</g><circle cx="32" cy="32" r="14" fill="#FCD34D"/><circle cx="27" cy="30" r="1.8" fill="#1E293B" stroke="none"/><circle cx="37" cy="30" r="1.8" fill="#1E293B" stroke="none"/><path d="M27 36q5 4 10 0" fill="none"/></g></svg>`,
+cat:`<svg viewBox="0 0 64 64"><g ${O}><path d="M14 20 18 6l9 9h10l9-9 4 14v14c0 12-8 20-18 20S14 46 14 34z" fill="#FB923C"/><path d="M22 44c3 4 17 4 20 0" fill="#FFEDD5"/><circle cx="25" cy="28" r="2.4" fill="#1E293B"/><circle cx="39" cy="28" r="2.4" fill="#1E293B"/><path d="M30 34h4l-2 2.5z" fill="#F472B6"/><path d="M8 32h9M8 37h9M47 32h9M47 37h9"/></g></svg>`,
+fish:`<svg viewBox="0 0 64 64"><g ${O}><path d="M8 32c8-12 30-14 40 0-10 14-32 12-40 0z" fill="#38BDF8"/><path d="M48 32l10-9v18z" fill="#0EA5E9"/><circle cx="20" cy="29" r="2.4" fill="#1E293B"/><path d="M28 26c3 4 3 8 0 12" fill="none"/></g></svg>`,
+tree:`<svg viewBox="0 0 64 64"><g ${O}><rect x="28" y="38" width="8" height="20" rx="2" fill="#92400E"/><circle cx="32" cy="24" r="16" fill="#22C55E"/><circle cx="20" cy="32" r="9" fill="#16A34A"/><circle cx="44" cy="32" r="9" fill="#16A34A"/></g></svg>`,
+ball:`<svg viewBox="0 0 64 64"><g ${O}><circle cx="32" cy="32" r="22" fill="#F43F5E"/><path d="M10 32h44" stroke="#fff" stroke-width="4"/><path d="M32 10c-8 8-8 36 0 44" fill="none" stroke="#FDE68A" stroke-width="4"/></g></svg>`,
+rock:`<svg viewBox="0 0 64 64"><g ${O}><path d="M8 48 16 28l14-10 16 6 10 24z" fill="#94A3B8"/><path d="M20 34l8-4M36 28l6 6" stroke="#64748B"/></g></svg>`,
+chair:`<svg viewBox="0 0 64 64"><g ${O}><rect x="18" y="6" width="28" height="26" rx="4" fill="#A16207"/><rect x="14" y="32" width="36" height="8" rx="3" fill="#CA8A04"/><path d="M18 40v18M46 40v18" stroke-width="4"/></g></svg>`,
+pencil:`<svg viewBox="0 0 64 64"><g ${O}><path d="M14 50 44 14l8 6-30 36-10 2z" fill="#FACC15"/><path d="M44 14l4-5 8 6-4 5z" fill="#F472B6"/><path d="M14 50l-2 6 8-2z" fill="#1E293B"/></g></svg>`,
+bird:`<svg viewBox="0 0 64 64"><g ${O}><ellipse cx="30" cy="36" rx="18" ry="14" fill="#60A5FA"/><circle cx="44" cy="24" r="9" fill="#60A5FA"/><path d="M52 24l8 3-8 3z" fill="#F59E0B"/><circle cx="46" cy="22" r="2" fill="#1E293B"/><path d="M18 34c6-8 14-6 18 2" fill="#3B82F6"/><path d="M24 50v6M32 50v6"/></g></svg>`,
+nest:`<svg viewBox="0 0 64 64"><g ${O}><ellipse cx="32" cy="30" rx="8" ry="6" fill="#E0F2FE"/><ellipse cx="22" cy="32" rx="7" ry="5" fill="#E0F2FE"/><path d="M6 32c4 18 48 18 52 0z" fill="#A16207"/><path d="M10 38c10 4 34 4 44 0M14 44c10 3 26 3 36 0" stroke="#713F12"/></g></svg>`,
+bee:`<svg viewBox="0 0 64 64"><g ${O}><ellipse cx="22" cy="20" rx="9" ry="12" fill="#E0F2FE" transform="rotate(-25 22 20)"/><ellipse cx="40" cy="20" rx="9" ry="12" fill="#E0F2FE" transform="rotate(25 40 20)"/><ellipse cx="31" cy="38" rx="18" ry="14" fill="#FACC15"/><path d="M25 25v26M35 25v26" stroke-width="5"/><circle cx="46" cy="34" r="2" fill="#1E293B"/></g></svg>`,
+hive:`<svg viewBox="0 0 64 64"><g ${O}><path d="M32 6v6" /><path d="M20 14h24l6 10H14z" fill="#F59E0B"/><path d="M14 24h36l4 12H10z" fill="#FBBF24"/><path d="M10 36h44l-4 14H14z" fill="#F59E0B"/><ellipse cx="32" cy="44" rx="5" ry="4" fill="#1E293B"/></g></svg>`,
+dog:`<svg viewBox="0 0 64 64"><g ${O}><path d="M16 14c-8 0-10 14-4 20l6-4z" fill="#92400E"/><path d="M48 14c8 0 10 14 4 20l-6-4z" fill="#92400E"/><circle cx="32" cy="32" r="18" fill="#D97706"/><ellipse cx="32" cy="40" rx="9" ry="7" fill="#FDE68A"/><circle cx="25" cy="28" r="2.4" fill="#1E293B"/><circle cx="39" cy="28" r="2.4" fill="#1E293B"/><ellipse cx="32" cy="36" rx="3.4" ry="2.4" fill="#1E293B"/></g></svg>`,
+kennel:`<svg viewBox="0 0 64 64"><g ${O}><path d="M6 30 32 8l26 22" fill="none" stroke="#B91C1C" stroke-width="5"/><path d="M12 28h40v28H12z" fill="#F87171"/><path d="M24 56V44a8 8 0 0 1 16 0v12z" fill="#1E293B"/></g></svg>`,
+bowl:`<svg viewBox="0 0 64 64"><g ${O}><path d="M8 26h48c0 18-10 28-24 28S8 44 8 26z" fill="#BAE6FD" fill-opacity=".7"/><path d="M10 32h44" stroke="#38BDF8"/><path d="M24 40c4-5 12-5 16 0-4 5-12 5-16 0z" fill="#FB923C"/></g></svg>`,
+star:`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" fill="#F59E0B" stroke="#B45309" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
+leaf:`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V11"/><path d="M12 11C12 6 8 3 4 3c0 5 3 8 8 8z"/><path d="M12 13c0-4 3-7 8-7 0 4-3 7-8 7z"/></svg>`,
+cube:`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>`,
+};
+const SH=(k,c)=>({circle:`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="${c}" stroke="#1E293B" stroke-width="2"/></svg>`,tri:`<svg viewBox="0 0 40 40"><path d="M20 5 36 34H4z" fill="${c}" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/></svg>`,sq:`<svg viewBox="0 0 40 40"><rect x="6" y="6" width="28" height="28" rx="5" fill="${c}" stroke="#1E293B" stroke-width="2"/></svg>`,star:`<svg viewBox="0 0 40 40"><path d="M20 4l4.6 9.6 10.4 1.4-7.6 7.2 1.9 10.3L20 27.6l-9.3 4.9 1.9-10.3L5 15l10.4-1.4z" fill="${c}" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/></svg>`})[k];
+/* ---------- shared ---------- */
+const $=id=>document.getElementById(id),board=$('board'),say=$('say'),bimg=$('bimg'),starsEl=$('stars');
+let TOK=0;const later=(f,ms)=>{const t=TOK;setTimeout(()=>{if(t===TOK)f();},ms);};const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+let AC=null;function tone(f,d=.12,t='sine',g=.08,delay=0){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),v=AC.createGain(),s=AC.currentTime+delay;o.type=t;o.frequency.value=f;v.gain.setValueAtTime(g,s);v.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(v).connect(AC.destination);o.start(s);o.stop(s+d+.02);}catch(e){}}
+const good=()=>{tone(660);tone(880,.16,'sine',.08,.09)},bad=()=>{tone(220,.2,'triangle',.07)},win=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,'sine',.08,i*.1));
+function buddy(img,text,hop){bimg.src='images/squad/'+img+'.webp';say.textContent=text;if(hop){bimg.classList.remove('hop');void bimg.offsetWidth;bimg.classList.add('hop');setTimeout(()=>bimg.classList.remove('hop'),450);}}
+function cheer(){buddy('joshu0',['Super!','Well done!','You got it!','Shabaash!','Amazing!'][Math.floor(Math.random()*5)],true);good();}
+function oops(hint){buddy('ulju0',hint||'Oops! Try once more.',true);bad();}
+function addStar(){starsEl.insertAdjacentHTML('beforeend',ART.star);}
+function head(tag,n,i){return `<div class="gt"><span class="tg">${tag}</span><div class="prog">${Array.from({length:n},(_,k)=>`<i class="${k<i?'d':''}"></i>`).join('')}</div></div>`;}
+function finish(title,again){win();buddy('vedu1','Vedu is proud of you!',true);board.innerHTML=`<div class="done"><img src="images/squad/vedu1.webp" alt="" style="width:160px"><h3>${title}</h3><p class="score">${starsEl.children.length} stars earned</p><button class="btn" id="again">Play again</button></div>`;$('again').onclick=again;}
+/* ---------- 1. Word Builder (English) ---------- */
+function wordGame(){const W=shuf([['SUN','sun'],['CAT','cat'],['FISH','fish'],['TREE','tree'],['BALL','ball']]);let i=0;starsEl.innerHTML='';buddy('vedu0','Tap the letters to spell the word!');
+ function round(){if(i>=W.length)return finish('Spelling star!',wordGame);const [w,k]=W[i];let pos=0;
+  board.innerHTML=head('English · Class 1–3',W.length,i)+`<p class="q">Spell the picture</p><div class="pic">${ART[k]}</div><div class="slots">${[...w].map(()=>'<span class="slot"></span>').join('')}</div><div class="tiles">${shuf([...w]).map(c=>`<button class="tile" aria-label="${c}">${c}</button>`).join('')}</div>`;
+  const slots=board.querySelectorAll('.slot');
+  board.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{if(t.textContent===w[pos]){slots[pos].textContent=w[pos];slots[pos].classList.add('f');t.classList.add('u');pos++;tone(520+pos*80,.1);
+   if(pos===w.length){cheer();addStar();i++;later(round,900);}}else{t.classList.add('shake');setTimeout(()=>t.classList.remove('shake'),400);oops('Hmm, which letter comes next? Say the word slowly: '+w.toLowerCase()+'.');}});}
+ round();}
+/* ---------- 2. Living or Non-living (EVS) ---------- */
+function sortGame(){const I=shuf([['cat',1,'A cat'],['tree',1,'A tree'],['fish',1,'A fish'],['bird',1,'A bird'],['ball',0,'A ball'],['rock',0,'A rock'],['chair',0,'A chair'],['pencil',0,'A pencil']]);let i=0,L=0,N=0;starsEl.innerHTML='';buddy('vedu0','Is it living or non-living?');
+ function round(){if(i>=I.length)return finish('Science sorter!',sortGame);const [k,liv,name]=I[i];
+  board.innerHTML=head('EVS · Class 1–4',I.length,i)+`<p class="q">${name}: living or non-living?</p><div class="item">${ART[k]}</div><div class="bins"><button class="bin l" data-v="1">${ART.leaf}Living<span class="cnt">${L} sorted</span></button><button class="bin n" data-v="0">${ART.cube}Non-living<span class="cnt">${N} sorted</span></button></div>`;
+  board.querySelectorAll('.bin').forEach(b=>b.onclick=()=>{if(+b.dataset.v===liv){liv?L++:N++;cheer();addStar();i++;later(round,700);}else{b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);oops(liv?'Living things grow, eat and breathe. Does '+name.toLowerCase()+' grow?':'Non-living things do not grow or breathe. Think again!');}});}
+ round();}
+/* ---------- 3. Pattern Train (Maths / logic) ---------- */
+function patternGame(){const C={r:'#EF4444',b:'#3B82F6',g:'#22C55E',y:'#FACC15',p:'#A855F7'};
+ const P=[{seq:[['circle','r'],['tri','b'],['circle','r'],['tri','b'],['circle','r']],ans:['tri','b'],opts:[['tri','b'],['circle','r'],['sq','g']]},
+  {seq:[['star','y'],['star','y'],['sq','p'],['star','y'],['star','y']],ans:['sq','p'],opts:[['star','y'],['sq','p'],['tri','r']]},
+  {seq:[['circle','r'],['circle','b'],['circle','g'],['circle','r'],['circle','b']],ans:['circle','g'],opts:[['circle','r'],['circle','g'],['circle','y']]},
+  {num:[2,4,6,8],ans:10,opts:[9,10,12]},{num:[5,10,15,20],ans:25,opts:[21,25,30]}];let i=0;starsEl.innerHTML='';buddy('vedu0','What comes next on the train?');
+ const ENG=`<svg class="eng" viewBox="0 0 90 84"><g stroke="#1E293B" stroke-width="2.4" stroke-linejoin="round"><rect x="30" y="10" width="14" height="16" fill="#334155"/><rect x="6" y="26" width="76" height="42" rx="8" fill="#1D4ED8"/><rect x="50" y="10" width="32" height="30" rx="5" fill="#2563EB"/><rect x="56" y="16" width="20" height="14" rx="3" fill="#BFDBFE"/><circle cx="22" cy="72" r="9" fill="#334155"/><circle cx="62" cy="72" r="9" fill="#334155"/></g></svg>`;
+ const show=x=>typeof x==='number'?x:SH(x[0],C[x[1]]);const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ function round(){if(i>=P.length)return finish('Pattern master!',patternGame);const p=P[i],seq=p.seq||p.num;
+  board.innerHTML=head('Maths · Patterns · Class 1–4',P.length,i)+`<p class="q">${p.num?'Which number comes next?':'Which wagon comes next?'}</p><div class="train">${ENG}${seq.map(x=>`<div class="wag" style="${p.num?'font:800 30px Baloo\\ 2,sans-serif;color:#1D4ED8':''}">${show(x)}</div>`).join('')}<div class="wag qm">?</div></div><div class="rail"></div><div class="opts">${shuf(p.opts).map(o=>`<button class="opt" data-o='${JSON.stringify(o)}'>${show(o)}</button>`).join('')}</div>`;
+  board.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const o=JSON.parse(b.dataset.o);if(same(o,p.ans)){b.classList.add('ok');board.querySelector('.qm').innerHTML=show(o);board.querySelector('.qm').classList.remove('qm');cheer();addStar();i++;later(round,1000);}else{b.classList.add('no');oops(p.num?'Count how much it jumps each time.':'Look at the pattern: it repeats. Say it aloud!');}});}
+ round();}
+/* ---------- 4. Memory Match: Animal & Home (EVS) ---------- */
+function memGame(){const PAIRS=[['bird','nest','Bird','Nest'],['bee','hive','Bee','Hive'],['dog','kennel','Dog','Kennel'],['fish','bowl','Fish','Bowl']];
+ let cards=shuf(PAIRS.flatMap((p,i)=>[[p[0],p[2],i],[p[1],p[3],i]])),open=[],lock=false,found=0,moves=0;starsEl.innerHTML='';buddy('vedu0','Match each animal with its home!');
+ board.innerHTML=head('EVS · Animals & homes · Class 1–3',PAIRS.length,0)+`<p class="q">Find the pairs: who lives where?</p><div class="mem">${cards.map((c,j)=>`<button class="card" data-j="${j}" aria-label="Card"><span class="in"><span class="fr"><img src="images/squad/vedu0.webp" alt=""></span><span class="bk">${ART[c[0]]}<small>${c[1]}</small></span></span></button>`).join('')}</div><p class="score" id="mv" style="text-align:center;margin-top:10px">Moves: 0</p>`;
+ board.querySelectorAll('.card').forEach(el=>el.onclick=()=>{if(lock||el.classList.contains('fl')||el.classList.contains('m'))return;el.classList.add('fl');tone(500,.06);open.push(el);
+  if(open.length===2){moves++;$('mv').textContent='Moves: '+moves;const [a,b]=open.map(e=>cards[+e.dataset.j]);lock=true;
+   if(a[2]===b[2]){later(()=>{open.forEach(e=>{e.classList.remove('fl');e.classList.add('m')});open=[];lock=false;found++;cheer();addStar();board.querySelectorAll('.prog i').forEach((d,k)=>d.classList.toggle('d',k<found));if(found===PAIRS.length)later(()=>finish('Memory champion!',memGame),900);},450);}
+   else{later(()=>{open.forEach(e=>e.classList.remove('fl'));open=[];lock=false;oops('Not a pair. Remember where they were!');},900);}}});}
+/* ---------- 5. Balloon Pop Maths ---------- */
+function balloonGame(){const Q=shuf([[3,4],[5,2],[6,3],[2,7],[8,1],[4,4]]).slice(0,5),COL=['#EF4444','#3B82F6','#22C55E','#A855F7','#F59E0B','#06B6D4'];let i=0,timers=[];starsEl.innerHTML='';buddy('vedu0','Pop the balloon with the right answer!');
+ const clear=()=>{timers.forEach(clearInterval);timers=[];};
+ function round(){clear();if(i>=Q.length)return finish('Maths popper!',balloonGame);const [a,b]=Q[i],ans=a+b;let set=new Set([ans]);while(set.size<4)set.add(Math.max(1,ans+Math.floor(Math.random()*7)-3));
+  board.innerHTML=head('Maths · Addition · Class 1–2',Q.length,i)+`<p class="q">${a} + ${b} = ?</p><div class="sky" id="sky"></div>`;
+  const sky=$('sky');shuf([...set]).forEach((n,k)=>{const c=COL[(k+i)%COL.length],el=document.createElement('button');el.className='bal';el.setAttribute('aria-label','Balloon '+n);
+   el.innerHTML=`<svg viewBox="0 0 84 130"><path d="M42 4C20 4 6 22 6 42c0 24 20 46 36 50 16-4 36-26 36-50C78 22 64 4 42 4z" fill="${c}" stroke="#1E293B" stroke-width="2"/><ellipse cx="28" cy="28" rx="8" ry="12" fill="#fff" opacity=".35"/><path d="M38 92h8l-4 6z" fill="${c}" stroke="#1E293B" stroke-width="2"/><path d="M42 98c-6 10 6 16 0 30" fill="none" stroke="#64748B" stroke-width="1.6"/></svg><span>${n}</span>`;
+   el.style.left=(8+k*23)+'%';sky.appendChild(el);let y=10+k*45,sp=.55+Math.random()*.35;const H=()=>sky.clientHeight;
+   timers.push(setInterval(()=>{y+=sp;if(y>H()+20)y=-130;el.style.bottom=y+'px';el.style.transform='translateX('+(Math.sin(y/30+k)*8)+'px)';},16));
+   el.onclick=()=>{if(n===ans){el.classList.add('pop');tone(900,.08,'square',.05);cheer();addStar();i++;later(round,700);}else{el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),400);oops('Count on from '+Math.max(a,b)+': hold up '+Math.min(a,b)+' fingers.');}};});}
+ round();window._clearBal=clear;}
+/* ---------- picker ---------- */
+const G=[['word','Word Builder','English','#F59E0B',`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 9 4h2l5 16M6 14h8"/><path d="M17 8h4M19 6v4"/></svg>`,wordGame],
+ ['sort','Living or Not?','EVS & Science','#16A34A',`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V11"/><path d="M12 11C12 6 8 3 4 3c0 5 3 8 8 8z"/><path d="M12 13c0-4 3-7 8-7 0 4-3 7-8 7z"/></svg>`,sortGame],
+ ['pattern','Pattern Train','Maths · Logic','#1D4ED8',`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="6" width="8" height="9" rx="2"/><rect x="13" y="6" width="8" height="9" rx="2"/><circle cx="6" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg>`,patternGame],
+ ['mem','Animal Homes','Memory · EVS','#7C3AED',`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="4" width="8" height="11" rx="2"/><rect x="13" y="9" width="8" height="11" rx="2"/></svg>`,memGame],
+ ['bal','Balloon Pop','Maths · Addition','#DB2777',`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-4 0-6 3-6 6 0 4 3 7 6 8 3-1 6-4 6-8 0-3-2-6-6-6z"/><path d="M12 17v4"/></svg>`,balloonGame]];
+$('picks').innerHTML=G.map(g=>`<button class="pk" data-g="${g[0]}" style="--a:${g[3]}"><i>${g[4]}</i><b>${g[1]}</b><small>${g[2]}</small></button>`).join('');
+function pick(id){TOK++;starsEl.innerHTML='';if(window._clearBal)window._clearBal();document.querySelectorAll('.pk').forEach(p=>p.classList.toggle('on',p.dataset.g===id));const g=G.find(x=>x[0]===id);board.style.setProperty('--a',g[3]);g[5]();}
+document.querySelectorAll('.pk').forEach(p=>p.onclick=()=>pick(p.dataset.g));
+pick((location.hash.slice(1))||'word');
+(function(){let last=0;function send(){const h=document.documentElement.scrollHeight;if(Math.abs(h-last)>2){last=h;try{parent.postMessage({vedyaGames:h},'*')}catch(e){}}}new ResizeObserver(send).observe(document.body);setInterval(send,800);send();})();
+</script></body></html>
