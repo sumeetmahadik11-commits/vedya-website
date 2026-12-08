@@ -213,7 +213,7 @@ const LBL=[
 ['cond','SA node',V(-1.2,1.02,0.42),'l'],['cond','AV node',V(-0.42,0.14,0.22),'l'],['cond','Bundle of His',V(-0.05,-0.15,0.2),'r'],['cond','Purkinje fibres',V(0.55,-1.6,0.0),'r'],
 ['sep','Interventricular septum',V(0.05,-0.75,0.35),'d']];
 const labWrap=document.getElementById('labels');
-const labs=LBL.map(([key,text,p,a])=>{const d=document.createElement('div');d.className='lab a-'+a;d.innerHTML='<span>'+text+'</span>';labWrap.appendChild(d);return {key,p,d};});
+const labs=LBL.map(([key,text,p,a])=>{const d=document.createElement('div');d.className='lab a-'+a;d.style.display='none';d.innerHTML='<span>'+text+'</span>';labWrap.appendChild(d);return {key,p,d};});
 
 /* steps */
 const STEPS=[
@@ -248,14 +248,15 @@ $('bLab').onclick=()=>{showLabels=!showLabels;$('bLab').classList.toggle('on',sh
 $('bReset').onclick=()=>fly([HOME.pos.x,HOME.pos.y,HOME.pos.z]);
 $('bPrev').onclick=()=>go(cur-1);$('bNext').onclick=()=>go(cur+1);
 
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
-window.addEventListener('resize',resize);resize();
+let sw=0,sh=0;function resize(){const r=stage.getBoundingClientRect();const w=Math.round(r.width)||stage.clientWidth,h=Math.round(r.height)||stage.clientHeight;if(!w||!h||(w===sw&&h===sh))return;sw=w;sh=h;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+window.addEventListener('resize',resize);window.addEventListener('orientationchange',()=>setTimeout(resize,200));if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);resize();
 
 const T=0.8;let ph=0.45,last=performance.now(),prevPh=ph;
 const snd=$('snd'),phName=$('phName'),phTime=$('phTime'),curEl=$('cur');let sndT=0;
 function ease(x){return 0.5-0.5*Math.cos(Math.PI*Math.min(1,Math.max(0,x)));}
 const tmp=new THREE.Vector3();
 function tick(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
+ resize();if(!sw||!sh){requestAnimationFrame(tick);return;}
  if(playing){prevPh=ph;ph=(ph+dt/(slow?4:1))%T;
   if(prevPh<0.1&&ph>=0.1){snd.textContent='LUB';sndT=slow?0.9:0.25;}
   if(prevPh<0.4&&ph>=0.4){snd.textContent='DUB';sndT=slow?0.9:0.25;}}
@@ -274,7 +275,7 @@ function tick(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
  if(playing){const sp=(0.06+0.12*(aC*0.5+vC))*dt/(slow?4:1)*4;flows.forEach(f=>{f.t=(f.t+sp)%1;f.path.getPointAt(f.t,f.s.position);});}
  if(camT<1){camT=Math.min(1,camT+dt/1.1);const e=ease(camT);camera.position.lerpVectors(camFrom,camTo,e);controls.target.lerpVectors(tgtFrom,HOME.tgt,e);}
  controls.update();renderer.render(scene,camera);
- if(showLabels){const w=stage.clientWidth,h=stage.clientHeight;labs.forEach(l=>{if(l.d.classList.contains('off'))return;tmp.copy(l.p).applyMatrix4(heart.matrixWorld).project(camera);const vis=tmp.z<1&&Math.abs(tmp.x)<1.1&&Math.abs(tmp.y)<1.1;l.d.style.display=vis?'':'none';l.d.style.transform='translate('+((tmp.x+1)/2*w).toFixed(1)+'px,'+((1-tmp.y)/2*h).toFixed(1)+'px)';});}
+ if(showLabels){const w=sw,h=sh;labs.forEach(l=>{if(l.d.classList.contains('off'))return;tmp.copy(l.p).applyMatrix4(heart.matrixWorld).project(camera);const vis=isFinite(tmp.x)&&isFinite(tmp.y)&&tmp.z<1&&Math.abs(tmp.x)<1.1&&Math.abs(tmp.y)<1.1;l.d.style.display=vis?'':'none';l.d.style.transform='translate('+((tmp.x+1)/2*w).toFixed(1)+'px,'+((1-tmp.y)/2*h).toFixed(1)+'px)';});}
  requestAnimationFrame(tick);}
 flows.forEach(f=>f.path.getPointAt(f.t,f.s.position));
 go(0);requestAnimationFrame(tick);
