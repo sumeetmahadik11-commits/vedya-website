@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VEDYA Test Zone · Online Test</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../images/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0B1B4D;--mut:#5B6B8C;--b:#1D4ED8;--v:#7C3AED;--c:#06B6D4;--line:#DFE6F5;--bg:#F5F8FF;--ok:#15803D;--bad:#B91C1C;--warn:#B45309}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Poppins,sans-serif;margin:0}
+button{font:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.top-in{max-width:1180px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px}
+.top img{height:40px;width:auto;display:block}
+.top .tt{flex:1;min-width:0}
+.top .tt b{display:block;font:700 15px Poppins,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .tt span{font-size:12.5px;color:var(--mut)}
+.timer{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:#EAF0FF;color:var(--b);font:800 18px Poppins,sans-serif;font-variant-numeric:tabular-nums}
+.timer[hidden]{display:none}
+.timer.low{background:#FEE2E2;color:var(--bad);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.6}}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 14px 34px -26px rgba(11,27,77,.4)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:0;font-weight:700;font-size:15.5px;text-decoration:none}
+.b1{color:#fff;background:linear-gradient(90deg,var(--b),var(--v));box-shadow:0 12px 22px -12px rgba(29,78,216,.7)}
+.b2{color:var(--ink);background:#fff;border:1.5px solid var(--line)}
+.b3{color:#fff;background:var(--ok)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,.opt:focus-visible,.pal button:focus-visible{outline:3px solid #F59E0B;outline-offset:2px}
+input{width:100%;min-height:48px;border:1.5px solid #C9D4EE;border-radius:12px;padding:0 14px;font-size:16px;font-family:inherit}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin-top:8px}
+/* start */
+.st{display:grid;grid-template-columns:1.1fr 1fr;gap:20px}
+.hero{background:radial-gradient(80% 100% at 100% 0%,rgba(124,58,237,.4),transparent 60%),linear-gradient(135deg,#0B1B4D,#1E2A78);color:#fff;border:0}
+.hero .eb{font:700 12.5px Inter;letter-spacing:.14em;text-transform:uppercase;color:#67E8F9}
+.hero h1{font-size:clamp(26px,3.6vw,38px);line-height:1.12;margin:10px 0 8px}
+.hero p{color:#DCE3FF;margin:0}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+.kp div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px}
+.kp b{display:block;font:800 22px Poppins}.kp span{font-size:12.5px;color:#C7D2FE}
+.ins{margin:16px 0 0;padding-left:18px;color:#DCE3FF;font-size:14.5px;line-height:1.6}
+/* test */
+.tg{display:grid;grid-template-columns:1fr 300px;gap:18px;align-items:start}
+.qh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.qn{font:700 14px Inter;color:var(--b);background:#EAF0FF;padding:6px 12px;border-radius:999px}
+.qtp{font-size:12.5px;color:var(--mut)}
+.qt{font-size:18px;line-height:1.55;font-weight:600;margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:flex-start;gap:12px;text-align:left;width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-size:16px;line-height:1.45;color:var(--ink)}
+.opt i{flex:none;font-style:normal;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;background:#EEF2FB;color:var(--mut)}
+.opt:hover{border-color:#A5B8F0}
+.opt.sel{border-color:var(--b);background:#EEF3FF}.opt.sel i{background:var(--b);color:#fff}
+.opt.right{border-color:var(--ok);background:#ECFDF3}.opt.right i{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:#FEF2F2}.opt.wrong i{background:var(--bad);color:#fff}
+.nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:18px}
+.nav .l{display:flex;gap:8px;flex-wrap:wrap}
+.side{position:sticky;top:84px}
+.pal{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:12px 0}
+.pal button{aspect-ratio:1;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:13.5px;color:var(--ink)}
+.pal button.a{background:var(--ok);border-color:var(--ok);color:#fff}
+.pal button.m{background:#F3E8FF;border-color:var(--v);color:var(--v)}
+.pal button.a.m{background:var(--v);color:#fff}
+.pal button.cur{box-shadow:0 0 0 3px #93C5FD}
+.lg{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12.5px;color:var(--mut)}
+.lg span{display:flex;align-items:center;gap:6px}.lg i{width:12px;height:12px;border-radius:4px;display:inline-block;border:1.5px solid var(--line)}
+.sum{display:flex;justify-content:space-between;font-size:13.5px;margin-top:10px;color:var(--mut)}
+/* result */
+.res-top{text-align:center}
+.score{font:800 clamp(44px,8vw,64px) Poppins;background:linear-gradient(90deg,var(--b),var(--v));-webkit-background-clip:text;background-clip:text;color:transparent;margin:6px 0}
+.rk{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.rk div{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}
+.rk b{display:block;font:800 22px Poppins}.rk span{font-size:12.5px;color:var(--mut)}
+.sol{font-size:14.5px;line-height:1.55;color:#3A4A6B;background:#F6F8FF;border-radius:12px;padding:12px 14px;margin-top:12px}
+.banner{padding:12px 14px;border-radius:12px;font-size:14px;margin-top:14px}
+.bok{background:#ECFDF3;color:#14532D}.bwarn{background:#FFF7ED;color:#7C2D12}
+.modal{position:fixed;inset:0;background:rgba(11,27,77,.5);display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
+.modal .card{max-width:440px;width:100%}
+@media(max-width:900px){.st,.tg{grid-template-columns:1fr}.side{position:static}.kp,.rk{grid-template-columns:repeat(2,1fr)}.pal{grid-template-columns:repeat(8,1fr)}}
+@media(max-width:480px){.top img{height:34px}.timer{font-size:16px;padding:6px 10px}.qt{font-size:16.5px}.pal{grid-template-columns:repeat(6,1fr)}.card{padding:18px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><a href="../index.html" aria-label="VEDYA home"><img src="../images/vedya-logo.png" alt="VEDYA"></a><div class="tt"><b id="hT">VEDYA Test Zone</b><span id="hS">Online test</span></div><div class="timer" id="tm" hidden aria-live="off"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg><span id="tmv">00:00</span></div></div></header>
+<main class="wrap" id="app"><div class="card">Loading your test…</div></main>
+<form name="test-results" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+<input name="bot-field"><input name="code"><input name="title"><input name="student_name"><input name="vedya_id"><input name="score"><input name="max"><input name="correct"><input name="wrong"><input name="skipped"><input name="time_taken"><input name="tab_switches"><input name="answers"><input name="submitted_at">
+</form>
+<script>
+(function(){
+const $=s=>document.querySelector(s),app=$('#app');
+const P=new URLSearchParams(location.search);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const code=(P.get('code')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+let T=null,R=null,clock=null;
+const KEY=c=>'vedya.test.'+c;
+function ans(q,k){for(let i=0;i<q.o.length;i++)if((i*7+k*3+11)%97===q.k)return i;return -1;}
+function fmt(s){s=Math.max(0,s|0);const m=Math.floor(s/60),x=s%60;return String(m).padStart(2,'0')+':'+String(x).padStart(2,'0');}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function save(){try{localStorage.setItem(KEY(T.code),JSON.stringify(R));}catch(e){}}
+function noCode(msg){app.innerHTML='<div class="card" style="max-width:520px;margin:30px auto;text-align:center"><h2>'+esc(msg)+'</h2><p style="color:var(--mut)">Check the 6-character code VEDYA shared with you, then try again.</p><a class="btn b1" href="../index.html#tests">Back to Test Zone</a></div>';}
+if(!code){noCode('Enter your test code');return;}
+fetch('../tests/'+code+'.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json();}).then(t=>{T=t;T.qs=T.questions.map((q,k)=>({...q,a:ans(q,k)}));
+ $('#hT').textContent=T.title;$('#hS').textContent=[T.cls,T.subject,T.board].filter(Boolean).join(' · ');document.title='VEDYA Test · '+T.title;
+ let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY(T.code))||'null');}catch(e){}
+ if(saved&&saved.done){R=saved;result();return;}
+ if(saved&&!saved.done&&saved.end>Date.now()){R=saved;run();return;}
+ if(saved&&!saved.done&&saved.end<=Date.now()){R=saved;submit(true);return;}
+ start();}).catch(()=>noCode('No test found for code '+code));
+
+function start(){
+ const n=T.qs.length,max=n*T.pos;
+ app.innerHTML='<div class="st"><div class="card hero"><span class="eb">VEDYA Test Zone · Code '+esc(T.code)+'</span><h1>'+esc(T.title)+'</h1><p>'+esc([T.cls,T.subject,T.board].filter(Boolean).join(' · '))+'</p>'+
+ '<div class="kp"><div><b>'+n+'</b><span>Questions</span></div><div><b>'+T.durationMin+'</b><span>Minutes</span></div><div><b>'+max+'</b><span>Max marks</span></div><div><b>+'+T.pos+'/−'+T.neg+'</b><span>Marking</span></div></div>'+
+ '<ul class="ins"><li>The timer starts when you tap <b>Start test</b> and the test submits automatically when time ends.</li><li>Tap an option to answer. Use <b>Mark for review</b> to come back later.</li><li>'+(T.neg?'Each wrong answer deducts '+T.neg+' mark. Leave a question blank if you are unsure.':'There is no negative marking.')+'</li><li>Stay on this screen. Switching apps or tabs is recorded.</li></ul></div>'+
+ '<div class="card"><h2 style="font-size:22px">Your details</h2><label for="nm">Full name</label><input id="nm" autocomplete="name" value="'+esc(P.get('name')||'')+'"><label for="sid">VEDYA ID <span style="font-weight:400;color:var(--mut)">(optional)</span></label><input id="sid" placeholder="e.g. VED-1009 or VED-T1001" style="text-transform:uppercase" value="'+esc((P.get('sid')||'').toUpperCase())+'"><div class="err" id="er"></div><button class="btn b1" id="go" style="width:100%;margin-top:6px">Start test</button></div></div>';
+ $('#go').onclick=()=>{const nm=$('#nm').value.trim().replace(/\s+/g,' '),sid=$('#sid').value.trim().toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,16);
+  if(nm.length<2){$('#er').textContent='Enter your full name.';return;}
+  const order=T.shuffle?shuffle(T.qs.map((_,i)=>i)):T.qs.map((_,i)=>i);
+  R={code:T.code,name:nm,sid,order,i:0,ans:{},mark:{},tabs:0,start:Date.now(),end:Date.now()+T.durationMin*60000,done:false};save();run();};
+}
+function run(){
+ $('#tm').hidden=false;
+ app.innerHTML='<div class="tg"><div class="card" id="qc"></div><aside class="card side"><h3 style="font-size:16px">Question palette</h3><div class="pal" id="pal"></div><div class="lg"><span><i style="background:var(--ok);border-color:var(--ok)"></i>Answered</span><span><i></i>Not answered</span><span><i style="background:#F3E8FF;border-color:var(--v)"></i>Marked</span><span><i style="box-shadow:0 0 0 2px #93C5FD"></i>Current</span></div><div class="sum" id="sm"></div><button class="btn b3" id="sb" style="width:100%;margin-top:14px">Submit test</button></aside></div>';
+ $('#sb').onclick=ask;draw();tick();clearInterval(clock);clock=setInterval(tick,1000);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&R&&!R.done){R.tabs++;save();}});
+ window.onbeforeunload=e=>{if(R&&!R.done){e.preventDefault();e.returnValue='';}};
+}
+function tick(){const left=Math.round((R.end-Date.now())/1000);$('#tmv').textContent=fmt(left);$('#tm').classList.toggle('low',left<=60);if(left<=0)submit(true);}
+function draw(){const qi=R.order[R.i],q=T.qs[qi],n=R.order.length,sel=R.ans[q.id];
+ $('#qc').innerHTML='<div class="qh"><span class="qn">Question '+(R.i+1)+' of '+n+'</span><span class="qtp">'+esc(q.tp||'')+'</span></div><p class="qt">'+esc(q.t)+'</p><div class="opts">'+q.o.map((o,j)=>'<button class="opt'+(sel===j?' sel':'')+'" data-j="'+j+'"><i>'+'ABCD'[j]+'</i><span>'+esc(o)+'</span></button>').join('')+'</div>'+
+ '<div class="nav"><div class="l"><button class="btn b2" id="pv"'+(R.i?'':' disabled')+'>Previous</button><button class="btn b2" id="mk">'+(R.mark[q.id]?'Unmark':'Mark for review')+'</button><button class="btn b2" id="cl"'+(sel==null?' disabled':'')+'>Clear</button></div><button class="btn b1" id="nx">'+(R.i<n-1?'Save &amp; next':'Review &amp; submit')+'</button></div>';
+ $('#qc').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{R.ans[q.id]=+b.dataset.j;save();draw();});
+ $('#pv').onclick=()=>{R.i--;save();draw();};
+ $('#mk').onclick=()=>{R.mark[q.id]=!R.mark[q.id];save();draw();};
+ $('#cl').onclick=()=>{delete R.ans[q.id];save();draw();};
+ $('#nx').onclick=()=>{if(R.i<n-1){R.i++;save();draw();scrollTo(0,0);}else ask();};
+ $('#pal').innerHTML=R.order.map((qi2,k)=>{const qq=T.qs[qi2];return '<button class="'+(R.ans[qq.id]!=null?'a ':'')+(R.mark[qq.id]?'m ':'')+(k===R.i?'cur':'')+'" data-k="'+k+'" aria-label="Question '+(k+1)+'">'+(k+1)+'</button>';}).join('');
+ $('#pal').querySelectorAll('button').forEach(b=>b.onclick=()=>{R.i=+b.dataset.k;save();draw();});
+ const a=Object.keys(R.ans).length;$('#sm').innerHTML='<span>Answered <b>'+a+'</b></span><span>Left <b>'+(n-a)+'</b></span>';
+}
+function ask(){const n=R.order.length,a=Object.keys(R.ans).length;const m=document.createElement('div');m.className='modal';m.innerHTML='<div class="card" role="dialog" aria-modal="true"><h2 style="font-size:20px">Submit your test?</h2><p style="color:var(--mut)">You answered <b>'+a+'</b> of '+n+' questions.'+(n-a?' '+(n-a)+' are not answered.':'')+' You cannot change answers after submitting.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn b3" id="y">Submit now</button><button class="btn b2" id="n">Go back</button></div></div>';document.body.appendChild(m);m.querySelector('#n').onclick=()=>m.remove();m.querySelector('#y').onclick=()=>{m.remove();submit(false);};m.querySelector('#y').focus();}
+function score(){let c=0,w=0,s=0;T.qs.forEach(q=>{const x=R.ans[q.id];if(x==null)s++;else if(x===q.a)c++;else w++;});return {c,w,s,score:c*T.pos-w*T.neg,max:T.qs.length*T.pos};}
+function submit(auto){if(R.done&&R.sent!==undefined){result();return;}clearInterval(clock);window.onbeforeunload=null;R.done=true;R.auto=!!auto;R.sub=Math.min(Date.now(),R.end);const sc=score();Object.assign(R,sc);save();
+ const f={'form-name':'test-results',code:T.code,title:T.title,student_name:R.name,vedya_id:R.sid||'-',score:sc.score,max:sc.max,correct:sc.c,wrong:sc.w,skipped:sc.s,time_taken:fmt((R.sub-R.start)/1000),tab_switches:R.tabs,answers:T.qs.map((q,k)=>(k+1)+':'+(R.ans[q.id]==null?'-':'ABCD'[R.ans[q.id]])).join(' '),submitted_at:new Date(R.sub).toLocaleString('en-IN')};
+ fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(f).toString()}).then(r=>{R.sent=r.ok;save();result();}).catch(()=>{R.sent=false;save();result();});
+ result();}
+function result(){$('#tm').hidden=true;const pct=R.max?Math.max(0,Math.round(R.score/R.max*100)):0;
+ const wa='https://wa.me/918010996985?text='+encodeURIComponent('VEDYA test result\nTest: '+T.title+' ('+T.code+')\nName: '+R.name+'\nVEDYA ID: '+(R.sid||'-')+'\nScore: '+R.score+'/'+R.max+'\nCorrect '+R.c+' · Wrong '+R.w+' · Skipped '+R.s);
+ app.innerHTML='<div class="card res-top"><span class="qn">'+(R.auto?'Time is up · test submitted':'Test submitted')+'</span><h1 style="font-size:22px;margin-top:12px">Well done, '+esc(R.name.split(' ')[0])+'!</h1><div class="score">'+R.score+' / '+R.max+'</div><p style="color:var(--mut);margin:0">'+esc(T.title)+'</p>'+
+ '<div class="rk"><div><b style="color:var(--ok)">'+R.c+'</b><span>Correct</span></div><div><b style="color:var(--bad)">'+R.w+'</b><span>Wrong</span></div><div><b>'+R.s+'</b><span>Not attempted</span></div><div><b>'+pct+'%</b><span>Score</span></div></div>'+
+ (R.sent===true?'<div class="banner bok">Your result has been sent to VEDYA.</div>':R.sent===false?'<div class="banner bwarn">We could not send your result automatically. Tap the button below to send it on WhatsApp.</div>':'<div class="banner bok">Sending your result to VEDYA…</div>')+
+ '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px"><a class="btn b3" href="'+wa+'" target="_blank" rel="noopener">Send result on WhatsApp</a><a class="btn b2" href="../index.html#tests">Back to Test Zone</a></div></div>'+
+ '<h2 style="margin:26px 0 12px;font-size:22px">Answers and solutions</h2><div style="display:grid;gap:12px">'+R.order.map((qi,k)=>{const q=T.qs[qi],x=R.ans[q.id];return '<div class="card"><div class="qh"><span class="qn">Q'+(k+1)+'</span><span class="qtp">'+(x==null?'Not attempted':x===q.a?'Correct · +'+T.pos:'Wrong · −'+T.neg)+'</span></div><p class="qt" style="font-size:16.5px">'+esc(q.t)+'</p><div class="opts">'+q.o.map((o,j)=>'<div class="opt'+(j===q.a?' right':(j===x?' wrong':''))+'"><i>'+'ABCD'[j]+'</i><span>'+esc(o)+'</span></div>').join('')+'</div>'+(q.s?'<div class="sol"><b>Solution:</b> '+esc(q.s)+'</div>':'')+'</div>';}).join('')+'</div>';
+ scrollTo(0,0);}
+})();
+</script>
+</body>
+</html>
