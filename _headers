@@ -1,0 +1,6 @@
+/portal/*
+  Cache-Control: no-cache, no-store, must-revalidate
+/test/*
+  Cache-Control: no-cache
+/studio/*
+  Cache-Control: no-cache
