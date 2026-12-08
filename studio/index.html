@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VEDYA Test Studio</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0B1B4D;--mut:#5B6B8C;--b:#1D4ED8;--v:#7C3AED;--c:#06B6D4;--line:#DFE6F5;--bg:#F5F8FF;--ok:#15803D;--bad:#B91C1C;--warn:#B45309}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Poppins,sans-serif;margin:0}
+button,select,textarea,input{font:inherit}
+button{cursor:pointer}
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.top-in{max-width:1180px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top img{height:40px;width:auto;display:block}
+.top .tt{flex:1;min-width:150px}
+.top .tt b{display:block;font:700 15px Poppins,sans-serif}
+.top .tt span{font-size:12.5px;color:var(--mut)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;padding:9px 14px;border-radius:999px;font-weight:600;color:var(--mut)}
+.tabs button.on{background:#EAF0FF;color:var(--b)}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 70px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 14px 34px -26px rgba(11,27,77,.4)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:0;font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap}
+.b1{color:#fff;background:linear-gradient(90deg,var(--b),var(--v));box-shadow:0 12px 22px -12px rgba(29,78,216,.7)}
+.b2{color:var(--ink);background:#fff;border:1.5px solid var(--line)}
+.b3{color:#fff;background:var(--ok)}
+.bx{color:var(--bad);background:#fff;border:1.5px solid #F3C4C4}
+.sm{min-height:36px;padding:0 14px;font-size:13.5px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,.tabs button:focus-visible{outline:3px solid #F59E0B;outline-offset:2px}
+input,select,textarea{width:100%;border:1.5px solid #C9D4EE;border-radius:12px;padding:10px 14px;font-size:15.5px;background:#fff;color:var(--ink)}
+input,select{min-height:46px}
+textarea{min-height:340px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.55;resize:vertical}
+label{display:block;font-weight:600;font-size:13.5px;margin:12px 0 6px}
+.g{display:grid;gap:14px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.cr{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:start}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin-top:8px}
+.note{color:var(--mut);font-size:13.5px;line-height:1.55}
+.hero{background:radial-gradient(80% 100% at 100% 0%,rgba(124,58,237,.4),transparent 60%),linear-gradient(135deg,#0B1B4D,#1E2A78);color:#fff;border:0}
+.hero .eb{font:700 12px Inter;letter-spacing:.14em;text-transform:uppercase;color:#67E8F9}
+.hero h1{font-size:clamp(24px,3.4vw,34px);margin:8px 0 6px}
+.hero p{color:#DCE3FF;margin:0}
+.login{max-width:440px;margin:40px auto}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:700;background:#EAF0FF;color:var(--b)}
+.chip.g{background:#ECFDF3;color:var(--ok)}.chip.r{background:#FEE2E2;color:var(--bad)}.chip.y{background:#FEF3C7;color:var(--warn)}
+pre.fmt{background:#F5F8FF;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12.5px;line-height:1.5;white-space:pre-wrap;margin:8px 0 0}
+.pv{max-height:520px;overflow:auto;display:grid;gap:10px;margin-top:12px}
+.pq{border:1px solid var(--line);border-radius:14px;padding:12px;font-size:14px}
+.pq b{font-size:12px;color:var(--b)}
+.pq p{margin:6px 0;white-space:pre-line;font-weight:600}
+.pq ol{margin:0;padding-left:20px;white-space:pre-line}
+.pq li.k{color:var(--ok);font-weight:700}
+.pq.bad{border-color:#F3C4C4;background:#FFF7F7}
+.list{display:grid;gap:12px}
+.ti{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}
+.ti h3{font-size:17px}
+.code{font:800 18px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;color:var(--v)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.tw{overflow-x:auto}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:600;z-index:50;box-shadow:0 12px 30px -10px rgba(0,0,0,.5)}
+.done{border:2px solid #BBF7D0;background:#F0FDF4}
+.linkbox{font:600 14px ui-monospace,Menlo,Consolas,monospace;background:#F5F8FF;border:1px solid var(--line);border-radius:12px;padding:12px;word-break:break-all;margin:8px 0}
+.stat{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.stat div{background:#F5F8FF;border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font:800 22px Poppins}.stat span{font-size:12.5px;color:var(--mut)}
+@media(max-width:860px){.cr,.g2,.g3,.g4,.stat{grid-template-columns:1fr 1fr}.cr{grid-template-columns:1fr}}
+@media(max-width:520px){.g2,.g3,.g4{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><a href="../index.html" aria-label="VEDYA home"><img src="../images/vedya-logo.png" alt="VEDYA"></a><div class="tt"><b>VEDYA Test Studio</b><span id="who">Founder access</span></div><nav class="tabs" id="tabs" hidden><button data-v="new" class="on">Create test</button><button data-v="tests">My tests</button><button data-v="res">Results</button><button data-v="out">Sign out</button></nav></div></header>
+<main class="wrap" id="app"><div class="card">Loading…</div></main>
+<script src="../firebase-config.js"></script>
+<script type="module">
+const V='10.12.2',B='https://www.gstatic.com/firebasejs/'+V+'/';
+const app=document.getElementById('app'),tabs=document.getElementById('tabs');
+const FOUNDER='u8fa4fOsLFSCVA3cHywqnasYZpE3';
+const SITE='https://vedya.live';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>app.querySelector(s);
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600);};
+const copy=async t=>{try{await navigator.clipboard.writeText(t);toast('Copied');}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Copied');}catch(_){toast('Select the text and copy it');}a.remove();}};
+let A,F,auth,db,user=null,view='new',editing=null;
+try{
+ const [mA,mAu,mF]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+ const fapp=mA.initializeApp(window.VEDYA_FB);A=mAu;F=mF;auth=A.getAuth(fapp);db=F.getFirestore(fapp);
+}catch(e){app.innerHTML='<div class="card login"><h2>Could not connect</h2><p class="note">Check your internet connection and refresh the page.</p></div>';throw e;}
+
+/* ---------- login ---------- */
+A.onAuthStateChanged(auth,u=>{user=u;
+ if(!u){tabs.hidden=true;document.getElementById('who').textContent='Founder access';return loginView();}
+ if(u.uid!==FOUNDER){tabs.hidden=true;app.innerHTML='<div class="card login"><h2>No access</h2><p class="note">This account cannot create tests. Sign in with the founder account.</p><button class="btn b2" id="so">Sign out</button></div>';$('#so').onclick=()=>A.signOut(auth);return;}
+ document.getElementById('who').textContent=u.email;tabs.hidden=false;go(view);
+});
+function loginView(){
+ app.innerHTML='<div class="card login"><span class="chip">Founder login</span><h2 style="margin:12px 0 4px">Sign in to Test Studio</h2><p class="note">Create online tests, share codes and see every result.</p><form id="lf"><label for="em">Email</label><input id="em" type="email" autocomplete="username" required><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required><div class="err" id="er"></div><button class="btn b1" style="width:100%">Sign in</button></form><p class="note" style="margin-top:12px"><a href="#" id="fp">Forgot password?</a></p></div>';
+ $('#lf').onsubmit=async e=>{e.preventDefault();$('#er').textContent='';try{await A.signInWithEmailAndPassword(auth,$('#em').value.trim(),$('#pw').value);}catch(x){$('#er').textContent='Email or password is not correct.';}};
+ $('#fp').onclick=async e=>{e.preventDefault();const em=$('#em').value.trim();if(!em){$('#er').textContent='Type your email first, then tap Forgot password.';return;}try{await A.sendPasswordResetEmail(auth,em);$('#er').style.color='var(--ok)';$('#er').textContent='Reset link sent to '+em+'.';}catch(x){$('#er').textContent='Could not send the reset email.';}};
+}
+tabs.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='out'){A.signOut(auth);return;}if(b.dataset.v==='new')editing=null;go(b.dataset.v);};
+function go(v){view=v;tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));scrollTo(0,0);({new:newView,tests:testsView,res:resView})[v]();}
+
+/* ---------- question parser ---------- */
+function parse(txt){
+ const lines=txt.replace(/\r/g,'').split('\n');const qs=[];let sec='',q=null,mode='q';
+ const optRe=/^\s*(?:\(?([A-Da-d])[\).:]|\(([1-4])\)|([1-4])[\)])\s*(.*)$/;
+ const qRe=/^\s*(?:Q\.?\s*)?(\d{1,3})\s*[\.\):]\s+(.*)$/i;
+ const ansRe=/^\s*(?:Answer|Ans|Correct answer|Key)\s*[:\-–.]?\s*\(?\s*([A-Da-d1-4])\s*\)?\s*\.?\s*$/i;
+ const solRe=/^\s*(?:Solution|Sol|Explanation|Exp)\s*[:\-–.]\s*(.*)$/i;
+ const secRe=/^\s*(?:##+\s*|Section\s*[:\-–]?\s*)(.+?)\s*$/i;
+ const push=()=>{if(q){q.t=q.t.trim();q.s=q.s.trim();q.o=q.o.map(o=>o.trim());qs.push(q);}q=null;};
+ let key='';for(let li=0;li<lines.length;li++){const raw=lines[li];const l=raw.trimEnd();if(!l.trim()){continue;}
+  if(/^\s*(answer\s*key|answers|key)\s*[:\-–]?\s*$/i.test(l)){key=lines.slice(li+1).join('\n');break;}
+  let m;
+  if((m=l.match(secRe))&&!l.match(qRe)){push();sec=m[1].replace(/[:\-–]+$/,'').trim();continue;}
+  if(q&&(m=l.match(ansRe))){const c=m[1].toUpperCase();q.a='ABCD1234'.indexOf(c)%4;mode='a';continue;}
+  if(q&&(m=l.match(solRe))){q.s=m[1];mode='s';continue;}
+  if(q&&mode==='q'&&q.o.length<4&&(m=l.match(optRe))){const lt=(m[1]||'').toUpperCase(),dg=m[2]||m[3];const idx=lt?'ABCD'.indexOf(lt):(+dg-1);if(idx===q.o.length){q.o.push(m[4]);continue;}}
+  if((m=l.match(qRe))&&(!q||q.o.length>0||mode!=='q')){push();q={n:+m[1],sec,t:m[2],o:[],a:-1,s:''};mode='q';continue;}
+  if(!q)continue;
+  if(mode==='s'){q.s+=(q.s?'\n':'')+l.trim();}
+  else if(mode==='q'){if(q.o.length)q.o[q.o.length-1]+='\n'+l.trim();else q.t+='\n'+l.trim();}
+ }
+ push();qs.key=key;
+ // answer key block: lines like "1-B 2-C" or "1. B" after questions
+ return qs;
+}
+function applyKey(qs,txt){const m=[...String(txt||'').matchAll(/(\d{1,3})\s*[\-\.\):]\s*\(?([A-Da-d])\)?/g)];if(!m.length)return 0;let n=0;m.forEach(x=>{const q=qs.find(z=>z.n===+x[1]);if(q){q.a='ABCD'.indexOf(x[2].toUpperCase());n++;}});return n;}
+function problems(q){const p=[];if(!q.t)p.push('no question text');if(q.o.length!==4)p.push(q.o.length+' options (needs 4)');if(q.a<0)p.push('no answer');return p;}
+const enc=(a,k)=>(a*7+k*3+11)%97;
+const dec=(q,k)=>{for(let i=0;i<q.o.length;i++)if(enc(i,k)===q.k)return i;return -1;};
+function toText(t){let out='',sec=null;t.questions.forEach((q,k)=>{const s=q.sec||'';if(s!==sec&&s){out+='## '+s+'\n\n';}sec=s;out+=(k+1)+'. '+q.t+'\n'+q.o.map((o,j)=>'ABCD'[j]+') '+o).join('\n')+'\nAnswer: '+'ABCD'[dec(q,k)]+'\n'+(q.s?'Solution: '+q.s+'\n':'')+'\n';});return out;}
+
+/* ---------- create ---------- */
+const PRESETS={NEET:{d:180,p:4,n:1,sh:false},'JEE Main':{d:180,p:4,n:1,sh:false},'MHT-CET':{d:180,p:1,n:0,sh:false},'Chapter test':{d:30,p:4,n:1,sh:true},'Board (MCQ)':{d:60,p:1,n:0,sh:true},Other:{d:60,p:4,n:1,sh:true}};
+const SAMPLE='## Physics\n1. The SI unit of electric charge is\nA) Volt\nB) Coulomb\nC) Ampere\nD) Ohm\nAnswer: B\nSolution: Charge is measured in coulomb (C).\n\n## Biology\n2. The powerhouse of the cell is\nA) Nucleus\nB) Ribosome\nC) Mitochondrion\nD) Golgi body\nAnswer: C\n';
+function newView(){
+ const t=editing;
+ app.innerHTML='<div class="card hero" style="margin-bottom:18px"><span class="eb">VEDYA Test Studio</span><h1>'+(t?'Edit test '+esc(t.code):'Create an online test')+'</h1><p>Paste your questions, check the preview and publish. Students open it on vedya.live with the code.</p></div>'+
+ '<div class="cr"><div class="card"><div class="g g2"><div><label for="ex">Exam type</label><select id="ex">'+Object.keys(PRESETS).map(k=>'<option>'+k+'</option>').join('')+'</select></div><div><label for="ti">Test title</label><input id="ti" placeholder="e.g. NEET Series · Full Syllabus Test 03"></div></div>'+
+ '<div class="g g3"><div><label for="cl">Class</label><select id="cl"><option>Class 12</option><option>Class 11</option><option>Class 11–12</option><option>Dropper</option><option>Class 10</option><option>Class 9</option><option>Class 8</option><option>Class 7</option><option>Class 6</option></select></div><div><label for="su">Subject</label><input id="su" placeholder="e.g. PCB or Biology"></div><div><label for="bo">Board / exam</label><input id="bo" placeholder="e.g. NEET, CBSE"></div></div>'+
+ '<div class="g g4"><div><label for="du">Time (minutes)</label><input id="du" type="number" min="1" max="600"></div><div><label for="po">Marks correct (+)</label><input id="po" type="number" min="0" max="20" step="0.5"></div><div><label for="ne">Marks wrong (−)</label><input id="ne" type="number" min="0" max="20" step="0.25"></div><div><label for="sh">Question order</label><select id="sh"><option value="0">Same for all</option><option value="1">Shuffle per student</option></select></div></div>'+
+ '<label for="qs">Questions <span class="note" style="font-weight:400">(paste from Word, PDF or QuickPrep)</span></label><textarea id="qs" spellcheck="false" placeholder="Paste questions here"></textarea>'+
+ '<label for="ky">Answer key at the end of the paper? <span class="note" style="font-weight:400">(optional, e.g. 1-B 2-C 3-A …)</span></label><input id="ky" placeholder="Leave empty if each question has its own Answer: line">'+
+ '<div class="acts" style="margin-top:14px"><button class="btn b2" id="ck">Check questions</button><button class="btn b1" id="pb">'+(t?'Save changes':'Publish test')+'</button><button class="btn b2" id="smp" type="button">Insert example</button><label class="btn b2" style="margin:0">Import file<input id="fi" type="file" accept=".txt,.json" hidden></label></div><div class="err" id="er"></div></div>'+
+ '<div class="card"><h3 style="font-size:17px">How to paste</h3><p class="note">Number each question, put options A to D on their own lines, then the answer. Section lines (## Physics) are optional.</p><pre class="fmt">## Physics\n1. Question text\nA) option\nB) option\nC) option\nD) option\nAnswer: B\nSolution: optional\n\n2. Next question …</pre><p class="note">Also works: (a) option, a. option, (1) option, "Ans: (b)". Diagrams and images are not supported yet, so describe them in words.</p><div id="sum"></div><div class="pv" id="pv"></div></div></div>';
+ const ex=$('#ex'),setP=()=>{const p=PRESETS[ex.value];$('#du').value=p.d;$('#po').value=p.p;$('#ne').value=p.n;$('#sh').value=p.sh?'1':'0';if(!$('#bo').value&&ex.value!=='Other'&&ex.value!=='Chapter test')$('#bo').value=ex.value;};
+ ex.onchange=setP;setP();
+ if(t){ex.value=t.exam||'Other';$('#ti').value=t.title;$('#cl').value=t.cls||'Class 12';$('#su').value=t.subject||'';$('#bo').value=t.board||'';$('#du').value=t.durationMin;$('#po').value=t.pos;$('#ne').value=t.neg;$('#sh').value=t.shuffle?'1':'0';$('#qs').value=toText(t);check();}
+ $('#smp').onclick=()=>{$('#qs').value=SAMPLE;check();};
+ $('#fi').onchange=async e=>{const f=e.target.files[0];if(!f)return;const txt=await f.text();
+  if(/\.json$/i.test(f.name)){try{const j=JSON.parse(txt);const arr=Array.isArray(j)?j:(j.questions||[]);$('#qs').value=arr.map((q,k)=>{const o=q.o||q.options||[];const a=Number.isInteger(q.answer)?q.answer:(q.k!=null?dec({o,k:q.k},k):-1);return (k+1)+'. '+(q.t||q.text||'')+'\n'+o.map((x,j)=>'ABCD'[j]+') '+x).join('\n')+'\nAnswer: '+(a>=0?'ABCD'[a]:'')+'\n'+((q.s||q.solution)?'Solution: '+(q.s||q.solution)+'\n':'');}).join('\n');if(j.title&&!$('#ti').value)$('#ti').value=j.title;}catch(x){$('#er').textContent='This JSON file could not be read.';return;}}
+  else $('#qs').value=txt;check();};
+ $('#ck').onclick=check;
+ $('#pb').onclick=publish;
+}
+let parsed=[];
+function check(){const qs=parse($('#qs').value);const kn=applyKey(qs,qs.key)+applyKey(qs,$('#ky').value);parsed=qs;
+ const bad=qs.filter(q=>problems(q).length),secs=[...new Set(qs.map(q=>q.sec).filter(Boolean))];
+ $('#sum').innerHTML=qs.length?'<div class="stat" style="grid-template-columns:repeat(3,1fr)"><div><b>'+qs.length+'</b><span>Questions</span></div><div><b style="color:'+(bad.length?'var(--bad)':'var(--ok)')+'">'+bad.length+'</b><span>Need fixing</span></div><div><b>'+(qs.length*(+$('#po').value||0))+'</b><span>Max marks</span></div></div>'+(secs.length?'<p class="note">Sections: '+secs.map(s=>esc(s)+' ('+qs.filter(q=>q.sec===s).length+')').join(', ')+'</p>':'')+(kn?'<p class="note">Answer key applied to '+kn+' questions.</p>':''):'<p class="note">No questions found yet.</p>';
+ $('#pv').innerHTML=qs.map((q,i)=>{const p=problems(q);return '<div class="pq'+(p.length?' bad':'')+'"><b>Q'+(i+1)+(q.sec?' · '+esc(q.sec):'')+(p.length?' · <span style="color:var(--bad)">'+esc(p.join(', '))+'</span>':'')+'</b><p>'+esc(q.t)+'</p><ol type="A">'+q.o.map((o,j)=>'<li'+(j===q.a?' class="k"':'')+'>'+esc(o)+'</li>').join('')+'</ol></div>';}).join('');
+ return qs;}
+const ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const mkCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>ALPH[b%ALPH.length]).join('');
+async function publish(){const er=$('#er');er.style.color='';er.textContent='';
+ const qs=check(),title=$('#ti').value.trim(),du=+$('#du').value,po=+$('#po').value,ne=+$('#ne').value;
+ if(!title){er.textContent='Give the test a title.';return;}
+ if(!qs.length){er.textContent='Paste at least one question.';return;}
+ const bad=qs.findIndex(q=>problems(q).length);if(bad>=0){er.textContent='Question '+(bad+1)+' needs fixing: '+problems(qs[bad]).join(', ')+'.';$('#pv').children[bad]?.scrollIntoView({block:'center'});return;}
+ if(!(du>0)){er.textContent='Enter the time in minutes.';return;}
+ const btn=$('#pb');btn.disabled=true;btn.textContent='Publishing…';
+ try{let code=editing?editing.code:'';
+  if(!code){for(let i=0;i<6;i++){const c=mkCode();const s=await F.getDoc(F.doc(db,'tests',c));if(!s.exists()){code=c;break;}}}
+  if(!code)throw new Error('code');
+  const doc={code,title,exam:$('#ex').value,cls:$('#cl').value,subject:$('#su').value.trim(),board:$('#bo').value.trim(),durationMin:du,pos:po,neg:ne,shuffle:$('#sh').value==='1',active:true,
+   questions:qs.map((q,k)=>{const o={id:'q'+(k+1),t:q.t,o:q.o,k:enc(q.a,k)};if(q.s)o.s=q.s;if(q.sec){o.sec=q.sec;o.tp=q.sec;}return o;}),
+   createdAt:editing?.createdAt||Date.now(),updatedAt:Date.now(),by:user.email};
+  await F.setDoc(F.doc(db,'tests',code),doc);
+  editing=null;doneView(doc);
+ }catch(x){console.error(x);btn.disabled=false;btn.textContent='Publish test';er.textContent='Could not publish. Check your internet and try again.';}
+}
+const link=c=>SITE+'/test/?code='+c;
+const invite=t=>'VEDYA Online Test\n'+t.title+'\n'+t.questions.length+' questions · '+t.durationMin+' minutes · '+(t.questions.length*t.pos)+' marks\n\nOpen: '+link(t.code)+'\nTest code: '+t.code+'\n\nKeep your phone charged and stay on the test screen until you submit.\n— Team VEDYA';
+function doneView(t){
+ app.innerHTML='<div class="card done" style="max-width:720px;margin:0 auto"><span class="chip g">Published</span><h2 style="margin:12px 0 4px">'+esc(t.title)+'</h2><p class="note">'+t.questions.length+' questions · '+t.durationMin+' minutes · +'+t.pos+'/−'+t.neg+'</p><p style="margin:16px 0 4px;font-weight:600">Test code</p><div class="code" style="font-size:30px">'+t.code+'</div><p style="margin:16px 0 0;font-weight:600">Student link</p><div class="linkbox">'+esc(link(t.code))+'</div><div class="acts"><button class="btn b1" id="wa">Copy WhatsApp invite</button><button class="btn b2" id="cp">Copy link</button><a class="btn b2" href="'+esc(link(t.code))+'" target="_blank" rel="noopener">Open test</a><button class="btn b2" id="nw">Create another</button></div><p class="note" style="margin-top:14px">The code works right away on vedya.live → Test Zone.</p></div>';
+ $('#wa').onclick=()=>copy(invite(t));$('#cp').onclick=()=>copy(link(t.code));$('#nw').onclick=()=>{editing=null;go('new');};
+}
+
+/* ---------- my tests ---------- */
+async function testsView(){app.innerHTML='<div class="card">Loading tests…</div>';
+ try{const [ts,rs]=await Promise.all([F.getDocs(F.collection(db,'tests')),F.getDocs(F.collection(db,'results'))]);
+  const cnt={};rs.forEach(d=>{const c=d.data().code;cnt[c]=(cnt[c]||0)+1;});
+  const list=ts.docs.map(d=>d.data()).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  app.innerHTML='<div class="ti" style="margin-bottom:14px"><h2 style="font-size:24px">My tests</h2><button class="btn b1" id="nw">Create test</button></div>'+(list.length?'<div class="list">'+list.map(t=>'<div class="card"><div class="ti"><div><div class="code">'+t.code+'</div><h3 style="margin-top:4px">'+esc(t.title)+'</h3><p class="note" style="margin:4px 0 0">'+esc([t.exam,t.cls,t.subject].filter(Boolean).join(' · '))+' · '+t.questions.length+' Qs · '+t.durationMin+' min · '+new Date(t.createdAt).toLocaleDateString('en-IN')+'</p></div><div style="text-align:right"><span class="chip '+(t.active===false?'r':'g')+'">'+(t.active===false?'Closed':'Open')+'</span> <span class="chip">'+(cnt[t.code]||0)+' results</span></div></div><div class="acts" style="margin-top:14px"><button class="btn b1 sm" data-a="wa" data-c="'+t.code+'">Copy invite</button><button class="btn b2 sm" data-a="res" data-c="'+t.code+'">Results</button><a class="btn b2 sm" href="'+esc(link(t.code))+'" target="_blank" rel="noopener">Open</a><button class="btn b2 sm" data-a="ed" data-c="'+t.code+'">Edit</button><button class="btn b2 sm" data-a="tg" data-c="'+t.code+'">'+(t.active===false?'Reopen':'Close test')+'</button><button class="btn bx sm" data-a="del" data-c="'+t.code+'">Delete</button></div></div>').join('')+'</div>':'<div class="card"><p class="note">No tests yet. Create your first one.</p></div>');
+  $('#nw').onclick=()=>{editing=null;go('new');};
+  app.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const t=list.find(x=>x.code===b.dataset.c);const a=b.dataset.a;
+   if(a==='wa')copy(invite(t));
+   if(a==='res'){resFilter=t.code;go('res');}
+   if(a==='ed'){editing=t;go('new');}
+   if(a==='tg'){await F.updateDoc(F.doc(db,'tests',t.code),{active:t.active===false});toast(t.active===false?'Test reopened':'Test closed. Students can no longer open it.');testsView();}
+   if(a==='del'){if(!confirm('Delete test '+t.code+'? Its results stay saved.'))return;await F.deleteDoc(F.doc(db,'tests',t.code));toast('Test deleted');testsView();}
+  });
+ }catch(x){console.error(x);app.innerHTML='<div class="card"><p class="err">Could not load tests. Refresh the page.</p></div>';}
+}
+
+/* ---------- results ---------- */
+let resFilter='';
+const mmss=s=>{s=s|0;return Math.floor(s/60)+'m '+String(s%60).padStart(2,'0')+'s';};
+async function resView(){app.innerHTML='<div class="card">Loading results…</div>';
+ try{const [ts,rs]=await Promise.all([F.getDocs(F.collection(db,'tests')),F.getDocs(F.collection(db,'results'))]);
+  const tests=ts.docs.map(d=>d.data()).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const all=rs.docs.map(d=>({id:d.id,...d.data()}));
+  const codes=[...new Set([...tests.map(t=>t.code),...all.map(r=>r.code)])];
+  if(!resFilter&&codes.length)resFilter=codes[0];
+  const rows=all.filter(r=>r.code===resFilter).sort((a,b)=>b.score-a.score||a.timeSec-b.timeSec);
+  const t=tests.find(x=>x.code===resFilter);
+  const avg=rows.length?(rows.reduce((s,r)=>s+r.score,0)/rows.length).toFixed(1):'–';
+  app.innerHTML='<div class="ti" style="margin-bottom:14px"><h2 style="font-size:24px">Results</h2><div style="display:flex;gap:10px;flex-wrap:wrap"><select id="tf" style="min-width:260px">'+codes.map(c=>{const tt=tests.find(x=>x.code===c);return '<option value="'+c+'"'+(c===resFilter?' selected':'')+'>'+c+' · '+esc(tt?tt.title:(all.find(r=>r.code===c)||{}).title||'')+'</option>';}).join('')+'</select><button class="btn b2" id="csv"'+(rows.length?'':' disabled')+'>Download CSV</button></div></div>'+
+  (codes.length?'<div class="card"><h3 style="font-size:18px">'+esc(t?t.title:resFilter)+'</h3><div class="stat"><div><b>'+rows.length+'</b><span>Students</span></div><div><b>'+avg+'</b><span>Average score</span></div><div><b>'+(rows[0]?rows[0].score:'–')+'</b><span>Highest</span></div><div><b>'+(rows[0]?rows[0].max:(t?t.questions.length*t.pos:'–'))+'</b><span>Max marks</span></div></div>'+
+  (rows.length?'<div class="tw"><table><thead><tr><th>Rank</th><th>Student</th><th>VEDYA ID</th><th>Score</th><th>C / W / S</th><th>Time</th><th>Tab switches</th><th>Submitted</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+esc(r.name)+'</b></td><td>'+esc(r.sid||'–')+'</td><td><b>'+r.score+'</b> / '+r.max+'</td><td>'+r.correct+' / '+r.wrong+' / '+r.skipped+'</td><td>'+mmss(r.timeSec)+(r.auto?' <span class="chip y">auto</span>':'')+'</td><td>'+(r.tabs?'<span class="chip '+(r.tabs>2?'r':'y')+'">'+r.tabs+'</span>':'0')+'</td><td>'+new Date(r.at).toLocaleString('en-IN')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="note">No one has submitted this test yet.</p>')+'</div>':'<div class="card"><p class="note">No results yet.</p></div>');
+  const tf=$('#tf');if(tf)tf.onchange=()=>{resFilter=tf.value;resView();};
+  const cv=$('#csv');if(cv)cv.onclick=()=>{const h=['Rank','Name','VEDYA ID','Score','Max','Correct','Wrong','Skipped','Time (s)','Tab switches','Submitted','Answers'];const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+   const csv=[h.join(',')].concat(rows.map((r,i)=>[i+1,r.name,r.sid,r.score,r.max,r.correct,r.wrong,r.skipped,r.timeSec,r.tabs,new Date(r.at).toLocaleString('en-IN'),r.answers].map(q).join(','))).join('\n');
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='VEDYA_'+resFilter+'_results.csv';a.click();};
+ }catch(x){console.error(x);app.innerHTML='<div class="card"><p class="err">Could not load results. Refresh the page.</p></div>';}
+}
+</script>
+</body>
+</html>

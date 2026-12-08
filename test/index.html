@@ -51,7 +51,7 @@ label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
 .qh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
 .qn{font:700 14px Inter;color:var(--b);background:#EAF0FF;padding:6px 12px;border-radius:999px}
 .qtp{font-size:12.5px;color:var(--mut)}
-.qt{font-size:18px;line-height:1.55;font-weight:600;margin:0 0 16px}
+.qt{font-size:18px;line-height:1.55;font-weight:600;margin:0 0 16px;white-space:pre-line}
 .opts{display:grid;gap:10px}
 .opt{display:flex;align-items:flex-start;gap:12px;text-align:left;width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-size:16px;line-height:1.45;color:var(--ink)}
 .opt i{flex:none;font-style:normal;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;background:#EEF2FB;color:var(--mut)}
@@ -92,7 +92,11 @@ label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
 <form name="test-results" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
 <input name="bot-field"><input name="code"><input name="title"><input name="student_name"><input name="vedya_id"><input name="score"><input name="max"><input name="correct"><input name="wrong"><input name="skipped"><input name="time_taken"><input name="tab_switches"><input name="answers"><input name="submitted_at">
 </form>
+<script src="../firebase-config.js"></script>
 <script>
+window.VFB=(function(){const V='10.12.2',B='https://www.gstatic.com/firebasejs/'+V+'/';
+ return Promise.race([Promise.all([import(B+'firebase-app.js'),import(B+'firebase-firestore.js')]).then(([A,F])=>{const app=A.initializeApp(window.VEDYA_FB);return {F,db:F.getFirestore(app)};}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),9000))]);})();
+window.VFB.catch(()=>{});
 (function(){
 const $=s=>document.querySelector(s),app=$('#app');
 const P=new URLSearchParams(location.search);
@@ -106,7 +110,8 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 function save(){try{localStorage.setItem(KEY(T.code),JSON.stringify(R));}catch(e){}}
 function noCode(msg){app.innerHTML='<div class="card" style="max-width:520px;margin:30px auto;text-align:center"><h2>'+esc(msg)+'</h2><p style="color:var(--mut)">Check the 6-character code VEDYA shared with you, then try again.</p><a class="btn b1" href="../index.html#tests">Back to Test Zone</a></div>';}
 if(!code){noCode('Enter your test code');return;}
-fetch('../tests/'+code+'.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json();}).then(t=>{T=t;T.qs=T.questions.map((q,k)=>({...q,a:ans(q,k)}));
+window.VFB.then(({F,db})=>F.getDoc(F.doc(db,'tests',code))).then(d=>d.exists()&&d.data().active!==false?d.data():null).catch(()=>null)
+.then(t=>t||fetch('../tests/'+code+'.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json();})).then(t=>{if(!t||!t.questions||!t.questions.length)throw 0;T=t;T.qs=T.questions.map((q,k)=>({...q,a:ans(q,k)}));
  $('#hT').textContent=T.title;$('#hS').textContent=[T.cls,T.subject,T.board].filter(Boolean).join(' · ');document.title='VEDYA Test · '+T.title;
  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY(T.code))||'null');}catch(e){}
  if(saved&&saved.done){R=saved;result();return;}
@@ -149,7 +154,10 @@ function ask(){const n=R.order.length,a=Object.keys(R.ans).length;const m=docume
 function score(){let c=0,w=0,s=0;T.qs.forEach(q=>{const x=R.ans[q.id];if(x==null)s++;else if(x===q.a)c++;else w++;});return {c,w,s,score:c*T.pos-w*T.neg,max:T.qs.length*T.pos};}
 function submit(auto){if(R.done&&R.sent!==undefined){result();return;}clearInterval(clock);window.onbeforeunload=null;R.done=true;R.auto=!!auto;R.sub=Math.min(Date.now(),R.end);const sc=score();Object.assign(R,sc);save();
  const f={'form-name':'test-results',code:T.code,title:T.title,student_name:R.name,vedya_id:R.sid||'-',score:sc.score,max:sc.max,correct:sc.c,wrong:sc.w,skipped:sc.s,time_taken:fmt((R.sub-R.start)/1000),tab_switches:R.tabs,answers:T.qs.map((q,k)=>(k+1)+':'+(R.ans[q.id]==null?'-':'ABCD'[R.ans[q.id]])).join(' '),submitted_at:new Date(R.sub).toLocaleString('en-IN')};
- fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(f).toString()}).then(r=>{R.sent=r.ok;save();result();}).catch(()=>{R.sent=false;save();result();});
+ const rec={code:T.code,title:T.title,name:R.name,sid:R.sid||'',score:sc.score,max:sc.max,correct:sc.c,wrong:sc.w,skipped:sc.s,timeSec:Math.round((R.sub-R.start)/1000),tabs:R.tabs,answers:f.answers,auto:!!auto,at:R.sub};
+ const p1=window.VFB.then(({F,db})=>F.addDoc(F.collection(db,'results'),rec)).then(()=>true,()=>false);
+ const p2=fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(f).toString()}).then(r=>r.ok,()=>false);
+ Promise.all([p1,p2]).then(([a,b])=>{R.sent=a||b;save();result();});
  result();}
 function result(){$('#tm').hidden=true;const pct=R.max?Math.max(0,Math.round(R.score/R.max*100)):0;
  const wa='https://wa.me/918010996985?text='+encodeURIComponent('VEDYA test result\nTest: '+T.title+' ('+T.code+')\nName: '+R.name+'\nVEDYA ID: '+(R.sid||'-')+'\nScore: '+R.score+'/'+R.max+'\nCorrect '+R.c+' · Wrong '+R.w+' · Skipped '+R.s);
