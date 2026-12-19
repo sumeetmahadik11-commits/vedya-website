@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Human Eye 3D – Parts, Image Formation, Accommodation and Defects</title>
+<link rel="icon" href="../images/vedya-logo.png">
+<script>document.addEventListener('DOMContentLoaded',function(){if(document.body.classList.contains('embed'))return;var d=document.createElement('div');d.setAttribute('style','background:#1D4ED8;padding:8px 12px');var a=document.createElement('a');a.href='../portal/index.html';a.textContent='\u2190 Back to my dashboard';a.setAttribute('style','display:inline-block;color:#fff;font:600 15px system-ui,sans-serif;text-decoration:none;padding:8px 4px;min-height:44px;line-height:28px');d.appendChild(a);document.body.insertBefore(d,document.body.firstChild);});</script>
+<meta name="description" content="Interactive cut-away 3D model of the human eye for Class 10 Science. Rotate the eyeball, see the cornea, iris, pupil, lens, ciliary muscles, retina and optic nerve, and watch light rays form an image on the retina. Guided steps cover accommodation, myopia and hypermetropia with correcting lenses, on a dark navy lab stage with labels and a quick revision table.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1020;--panel:#121a30;--line:#24304f;--text:#e6ebf5;--muted:#9aa6c2}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{display:flex;flex-direction:column;min-height:100vh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{padding:12px 16px 10px;border-bottom:1px solid var(--line)}
+.brand{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:linear-gradient(90deg,#3b82f6,#22d3ee,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent}
+header h1{font-size:17px;font-weight:700;margin-top:2px}
+header p{font-size:12.5px;color:var(--muted);margin-top:2px}
+body.embed header{display:none}
+main{display:flex;flex-direction:column;flex:1}
+#stage{position:relative;height:58vh;min-height:360px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#16244d 0%,#0b1533 55%,#050a1c 100%)}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lab{position:absolute;left:0;top:0;will-change:transform;transition:opacity .3s}
+.lab>span{position:absolute;white-space:nowrap;font-size:11px;font-weight:600;padding:2px 7px;border-radius:5px;background:rgba(8,14,34,.84);border:1px solid rgba(148,163,184,.35);color:#eef2fb}
+.lab::before{content:"";position:absolute;width:7px;height:7px;left:-3.5px;top:-3.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.55)}
+.a-l>span{right:10px;transform:translateY(-50%)}.a-r>span{left:10px;transform:translateY(-50%)}
+.a-u>span{bottom:10px;transform:translateX(-50%)}.a-d>span{top:10px;transform:translateX(-50%)}
+.lab.dim{opacity:.2}
+.lab.hot>span{border-color:#fde68a;color:#fff7d6}
+.legend{position:absolute;left:10px;top:10px;background:rgba(8,14,34,.82);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:10.5px;color:var(--muted)}
+.legend div{display:flex;align-items:center;gap:6px;margin:2px 0}.legend i{display:inline-block;width:9px;height:9px;border-radius:50%}
+.hint{position:absolute;right:10px;top:10px;font-size:10.5px;color:var(--muted);background:rgba(8,14,34,.72);padding:4px 8px;border-radius:6px}
+.cap{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(8,14,34,.86);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:12px;color:#d3dbec;display:none}
+.cap b{color:#fde68a}
+#err{display:none;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--muted);font-size:14px}
+#panel{background:var(--panel);border-top:1px solid var(--line);padding:14px 16px 24px}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+button{font:inherit;cursor:pointer}
+.btn{background:#1b2542;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:12.5px;font-weight:600;min-height:40px}
+.btn.on{background:linear-gradient(135deg,#2563eb,#7c3aed);border-color:transparent}
+.btn[hidden]{display:none}
+.btn:focus-visible,.chip:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scroll-snap-type:x mandatory}
+.chip{flex:none;scroll-snap-align:start;background:#1b2542;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:600;min-height:36px}
+.chip.on{color:#fff;background:#1d4ed8;border-color:#1d4ed8}
+.step h2{font-size:16px;font-weight:700;margin-bottom:6px}
+.step ul{padding-left:18px;font-size:14px;line-height:1.55;color:#d3dbec}.step li{margin:3px 0}
+.key{margin-top:10px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.3);border-radius:10px;padding:9px 11px;font-size:13px;color:#bfe8fb}.key b{color:#fff}
+.nav{display:flex;justify-content:space-between;margin-top:12px}
+h3{font-size:14px;margin:22px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:13px}td{border-top:1px solid var(--line);padding:7px 6px;vertical-align:top}td:first-child{color:var(--muted);width:42%}
+.foot{margin-top:22px;background:linear-gradient(135deg,rgba(37,99,235,.18),rgba(124,58,237,.18));border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13px;color:#cdd6ea}
+.foot b{display:block;color:#fff;font-size:13.5px;margin-bottom:3px}.foot a{color:#7dd3fc;font-weight:600;text-decoration:none}
+@media(min-width:900px){main{flex-direction:row}#stage{flex:1;height:auto;min-height:calc(100vh - 64px)}#panel{width:400px;border-top:0;border-left:1px solid var(--line);overflow-y:auto;max-height:calc(100vh - 64px)}body.embed #stage,body.embed #panel{min-height:100vh;max-height:100vh}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">VEDYA · 3D Lab</div>
+  <h1>Human Eye 3D</h1>
+  <p>Parts of the eye, image formation, power of accommodation, myopia and hypermetropia (Class 10 Science)</p>
+</header>
+<main>
+  <div id="stage">
+    <canvas id="cv" aria-label="Cut-away 3D model of the human eye"></canvas>
+    <div id="labels"></div>
+    <div class="legend" id="legend">
+      <div><i style="background:#fde047"></i>Light rays</div>
+      <div><i style="background:#e8743f"></i>Retina</div>
+      <div><i style="background:#f1e6d2"></i>Sclera</div>
+      <div><i style="background:#c0587a"></i>Choroid</div>
+    </div>
+    <div class="hint">Drag to rotate · pinch to zoom</div>
+    <div class="cap" id="cap"></div>
+    <div id="err">This browser cannot draw the 3D model. Please open the link in Chrome.</div>
+  </div>
+  <div id="panel">
+    <div class="ctrls">
+      <button class="btn on" id="bPlay">Pause</button>
+      <button class="btn on" id="bCut">Cut-away view</button>
+      <button class="btn on" id="bLab">Labels</button>
+      <button class="btn" id="bReset">Reset view</button>
+      <button class="btn" id="bLight" hidden>Bright light</button>
+      <button class="btn" id="bNear" hidden>Near object (25 cm)</button>
+      <button class="btn" id="bFix" hidden>Show correcting lens</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="step" id="step" aria-live="polite"></div>
+    <div class="nav"><button class="btn" id="bPrev">Previous</button><button class="btn" id="bNext">Next</button></div>
+    <h3>Quick revision</h3>
+    <table>
+      <tr><td>Shape and size</td><td>Nearly spherical eyeball, diameter about 2.3 cm</td></tr>
+      <tr><td>Most refraction</td><td>At the outer surface of the cornea</td></tr>
+      <tr><td>Iris</td><td>Dark muscular diaphragm that controls the size of the pupil</td></tr>
+      <tr><td>Pupil</td><td>Regulates the amount of light entering the eye; small in bright light, large in dim light</td></tr>
+      <tr><td>Eye lens</td><td>Convex, fibrous, jelly-like; gives the fine adjustment of focal length</td></tr>
+      <tr><td>Image on retina</td><td>Real and inverted</td></tr>
+      <tr><td>Optic nerve</td><td>Carries electrical signals from the retina to the brain</td></tr>
+      <tr><td>Blind spot</td><td>Point where the optic nerve leaves the eye; no light-sensitive cells</td></tr>
+      <tr><td>Accommodation</td><td>Ability of the eye lens to adjust its focal length</td></tr>
+      <tr><td>Near point (normal eye)</td><td>About 25 cm (least distance of distinct vision)</td></tr>
+      <tr><td>Far point (normal eye)</td><td>Infinity</td></tr>
+      <tr><td>Myopia</td><td>Image in front of retina; excessive curvature of lens or elongated eyeball; concave lens</td></tr>
+      <tr><td>Hypermetropia</td><td>Image behind retina; focal length too long or eyeball too small; convex lens</td></tr>
+      <tr><td>Presbyopia</td><td>Near point recedes with age; weak ciliary muscles, less flexible lens; often bifocal lenses</td></tr>
+      <tr><td>Power of a lens</td><td>P = 1/f (f in metres); unit dioptre (D); concave lens has negative power</td></tr>
+    </table>
+    <div class="foot"><b>VEDYA · We Don't Just Teach! We Do Care!</b>Learn Science in live classes with models like this one. WhatsApp: <a href="https://wa.me/918010996985" target="_blank" rel="noopener">+91 8010996985</a></div>
+  </div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+if(window.self!==window.top||/[?&]embed=1/.test(location.search))document.body.classList.add('embed');
+const $=id=>document.getElementById(id);
+if(typeof THREE==='undefined'||!THREE.OrbitControls){$('err').style.display='flex';$('err').textContent='The 3D model could not load. Please check your internet connection and open the link again.';return;}
+const stage=$('stage'),cv=$('cv');
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});}catch(e){$('err').style.display='flex';return;}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.sortObjects=true;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(36,1,0.05,100);
+const controls=new THREE.OrbitControls(camera,cv);
+controls.enableDamping=true;controls.dampingFactor=0.08;controls.enablePan=false;controls.minDistance=2.2;controls.maxDistance=14;controls.rotateSpeed=0.7;
+
+/* ---------- lights ---------- */
+scene.add(new THREE.HemisphereLight(0xdfe9ff,0x2a1a14,0.75));
+const key=new THREE.DirectionalLight(0xffffff,0.95);key.position.set(4,5,6);scene.add(key);
+const fill=new THREE.DirectionalLight(0x9db8ff,0.35);fill.position.set(-5,-2,3);scene.add(fill);
+const rim=new THREE.PointLight(0xffd7b0,0.6,20);rim.position.set(-3,2,-4);scene.add(rim);
+
+/* ---------- canvas textures ---------- */
+function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t;}
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
+const scleraTex=tex(512,256,(g,w,h)=>{g.fillStyle='#efe4d0';g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){g.fillStyle='rgba('+(200+rnd()*40|0)+','+(180+rnd()*40|0)+','+(150+rnd()*40|0)+','+(0.08+rnd()*0.1)+')';g.fillRect(rnd()*w,rnd()*h,1+rnd()*3,1+rnd()*3);}
+ g.strokeStyle='rgba(190,60,60,.35)';for(let i=0;i<26;i++){let x=rnd()*w,y=h*(0.72+rnd()*0.25);g.lineWidth=0.6+rnd()*0.9;g.beginPath();g.moveTo(x,y);for(let k=0;k<6;k++){x+=(rnd()-0.5)*26;y-=6+rnd()*10;g.lineTo(x,y);}g.stroke();}});
+const retinaTex=tex(256,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#d9552e');gr.addColorStop(0.6,'#ea7440');gr.addColorStop(1,'#f19a5c');g.fillStyle=gr;g.fillRect(0,0,w,h);for(let i=0;i<1800;i++){g.fillStyle='rgba(120,20,10,'+(rnd()*0.08)+')';g.fillRect(rnd()*w,rnd()*h,2,2);}});
+const irisTex=tex(512,128,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#3b2414');gr.addColorStop(0.45,'#7a4a24');gr.addColorStop(0.8,'#9a6b35');gr.addColorStop(1,'#2a170c');g.fillStyle=gr;g.fillRect(0,0,w,h);
+ for(let i=0;i<520;i++){const x=rnd()*w;g.strokeStyle=rnd()<0.5?'rgba(220,170,100,'+(0.15+rnd()*0.25)+')':'rgba(30,15,5,'+(0.2+rnd()*0.3)+')';g.lineWidth=0.6+rnd()*1.4;g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x+(rnd()-0.5)*8,h*0.3,x+(rnd()-0.5)*8,h*0.7,x+(rnd()-0.5)*6,h);g.stroke();}});
+const muscleTex=tex(64,256,(g,w,h)=>{g.fillStyle='#8e2f2a';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=3){g.fillStyle='rgba(255,170,150,'+(0.05+rnd()*0.12)+')';g.fillRect(0,y,w,1);}for(let i=0;i<120;i++){g.fillStyle='rgba(60,10,10,'+(rnd()*0.25)+')';g.fillRect(rnd()*w,rnd()*h,1,4+rnd()*8);}});
+muscleTex.wrapS=muscleTex.wrapT=THREE.RepeatWrapping;
+const nerveTex=tex(128,256,(g,w,h)=>{g.fillStyle='#f0e0b2';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=2){g.fillStyle='rgba(200,160,70,'+(0.15+rnd()*0.25)+')';g.fillRect(x,0,1,h);}
+ g.fillStyle='#cf3a3a';g.fillRect(w*0.40,0,w*0.07,h);g.fillStyle='#3d6fd6';g.fillRect(w*0.53,0,w*0.07,h);
+ g.fillStyle='#e9d6a4';g.fillRect(0,0,w*0.1,h);g.fillRect(w*0.9,0,w*0.1,h);});
+
+/* ---------- materials (one per part, so a part can be dimmed) ---------- */
+const M={};
+function mat(k,o){const m=new THREE.MeshStandardMaterial(Object.assign({side:THREE.DoubleSide,roughness:0.6,metalness:0},o));m.userData.op=m.opacity;m.userData.tr=m.transparent;(M[k]=M[k]||[]).push(m);return m;}
+function keep(m){m.userData.col=m.color.clone();return m;}
+const mSclera=mat('sclera',{map:scleraTex,roughness:0.55});
+const mScleraCut=mat('sclera',{color:0xf4ead6,roughness:0.8});
+const mChoroid=mat('choroid',{color:0xb84a6e,roughness:0.7});
+const mRetina=mat('retina',{map:retinaTex,roughness:0.55,emissive:0x3a0d00,emissiveIntensity:0.35});
+const mRetinaCut=mat('retina',{color:0xe8743f,roughness:0.7});
+const mCornea=new THREE.MeshPhysicalMaterial({color:0x6f8fa8,transparent:true,opacity:0.14,roughness:0.05,metalness:0,clearcoat:0.5,clearcoatRoughness:0.1,side:THREE.DoubleSide,depthWrite:false});mCornea.userData.op=0.14;mCornea.userData.tr=true;M.cornea=[mCornea];
+const mCorneaCut=mat('cornea',{color:0xbfe0f5,transparent:true,opacity:0.75});
+const mIris=mat('iris',{map:irisTex,roughness:0.7});
+const mCiliary=mat('ciliary',{color:0x8a3a33,roughness:0.65,emissive:0x000000});
+const mLig=new THREE.LineBasicMaterial({color:0xf5e9d0,transparent:true,opacity:0.8});mLig.userData.op=0.8;mLig.userData.tr=true;M.ligament=[mLig];
+const mLens=mat('lens',{color:0xf6edd0,transparent:true,opacity:0.82,roughness:0.15,emissive:0x2a2410,emissiveIntensity:0.4});
+const mLensCut=mat('lens',{color:0xf2e2b4,transparent:true,opacity:0.92});
+const mAq=mat('aqueous',{color:0x8fd3ff,transparent:true,opacity:0.1,depthWrite:false});
+const mVit=mat('vitreous',{color:0x9cc8ff,transparent:true,opacity:0.09,depthWrite:false});
+const mVitCut=mat('vitreous',{color:0x9cc8ff,transparent:true,opacity:0.14,depthWrite:false});
+const mNerve=mat('nerve',{color:0xeadcb4,roughness:0.6});
+const mNerveCut=mat('nerve',{map:nerveTex,roughness:0.7});
+const mMuscle=mat('muscle',{map:muscleTex,roughness:0.65});
+const mArt=mat('vessel',{color:0xc22a2a,roughness:0.4});
+const mVein=mat('vessel',{color:0x2f5fc4,roughness:0.4});
+const mRetArt=mat('retina',{color:0xa8141b,roughness:0.4});
+const mRetVein=mat('retina',{color:0x7a0c18,roughness:0.4});
+const mDisc=mat('blind',{color:0xffe9b8,roughness:0.6,emissive:0x5a4a20,emissiveIntensity:0.4});
+const mFovea=mat('fovea',{color:0xf2c230,roughness:0.6,emissive:0x6a4a00,emissiveIntensity:0.45});
+
+/* ---------- eye geometry: profiles revolved about the optical axis ---------- */
+// Local frame: y = optical axis (front +y), x = distance from the axis. The eye group is turned so +y points to world +x.
+const R=1.2,TS=0.06,TC=0.035,TR=0.03,RS_IN=R-TS,RC_IN=RS_IN-TC,RR_IN=RC_IN-TR; // sclera, choroid, retina
+const CC=0.479,RC=0.871; // cornea sphere: centre on axis at y=CC, radius RC; limbus at y=0.95
+const arc=(r,t0,t1,n)=>{const p=[];for(let i=0;i<=n;i++){const t=t0+(t1-t0)*i/n;p.push(new THREE.Vector2(Math.max(0,r*Math.sin(t)),-r*Math.cos(t)));}return p;};
+const corneaArc=(rad,s0,s1,n)=>{const p=[];for(let i=0;i<=n;i++){const s=s0+(s1-s0)*i/n;p.push(new THREE.Vector2(Math.max(0,rad*Math.sin(s)),CC+rad*Math.cos(s)));}return p;};
+const T_LIMB=Math.acos(-0.95/R);
+const eye=new THREE.Group();eye.rotation.z=-Math.PI/2;scene.add(eye);
+const cutParts=[],fullParts=[];
+// a closed profile becomes a revolved surface; in cut-away mode the open edges get a flat cut face
+function solid(profile,material,cutMat,part,opts){opts=opts||{};
+ const seg=opts.seg||40;
+ const half=new THREE.Mesh(new THREE.LatheGeometry(profile,seg,Math.PI/2,Math.PI),material);half.userData.part=part;
+ const full=new THREE.Mesh(new THREE.LatheGeometry(profile,seg*2,0,Math.PI*2),material);full.userData.part=part;
+ const grp=opts.parent||eye;grp.add(half);grp.add(full);cutParts.push(half);fullParts.push(full);
+ if(opts.ro!==undefined){half.renderOrder=full.renderOrder=opts.ro;}
+ if(cutMat){const sh=new THREE.Shape(profile.map(p=>new THREE.Vector2(p.x,p.y)));const g=new THREE.ShapeGeometry(sh);
+  [1,-1].forEach(s=>{const m=new THREE.Mesh(g,cutMat);m.scale.x=s;m.position.z=0.001;m.userData.part=part;if(opts.ro!==undefined)m.renderOrder=opts.ro;grp.add(m);cutParts.push(m);});}
+ return {half,full};}
+function shell(outer,inner){return outer.concat(inner.slice().reverse());}
+// sclera + cornea (outer coat)
+const scOut=arc(R,0.0001,T_LIMB,48),scIn=arc(RS_IN,0.0001,T_LIMB,48);
+solid(shell(scOut,scIn),mSclera,mScleraCut,'sclera');
+const sL=Math.asin(Math.sqrt(R*R-0.95*0.95)/RC);
+const coOut=corneaArc(RC,sL,0,24),coIn=corneaArc(RC-0.05,Math.asin(Math.min(1,Math.sqrt(RS_IN*RS_IN-0.92*0.92)/(RC-0.05))),0,24);
+solid(shell(coOut,coIn),mCornea,mCorneaCut,'cornea',{ro:6});
+// choroid
+const T_CB=Math.acos(-0.62/RC_IN);
+solid(shell(arc(RS_IN,0.0001,T_CB,40),arc(RC_IN,0.0001,T_CB,40)),mChoroid,mChoroid,'choroid');
+// retina (to the ora serrata)
+const T_ORA=Math.acos(-0.5/RR_IN);
+solid(shell(arc(RC_IN,0.0001,T_ORA,40),arc(RR_IN,0.0001,T_ORA,40)),mRetina,mRetinaCut,'retina');
+// ciliary body with ciliary muscles
+const cil=[[0.935,0.60],[0.86,0.72],[0.77,0.80],[0.66,0.76],[0.60,0.70],[0.66,0.63],[0.80,0.60]].map(a=>new THREE.Vector2(a[0],a[1]));
+const cilMesh=solid(cil,mCiliary,mCiliary,'ciliary');
+// iris (rebuilt when the pupil changes size)
+let irisObjs=[],pupil=0.24,pupilGoal=0.24;
+function buildIris(p){irisObjs.forEach(o=>{o.parent.remove(o);o.geometry.dispose();const i=cutParts.indexOf(o);if(i>=0)cutParts.splice(i,1);const j=fullParts.indexOf(o);if(j>=0)fullParts.splice(j,1);});
+ const pr=[[0.74,0.80],[0.6,0.815],[p+0.08,0.835],[p,0.84],[p,0.86],[p+0.08,0.865],[0.6,0.855],[0.74,0.85]].map(a=>new THREE.Vector2(a[0],a[1]));
+ const before=cutParts.length,bf=fullParts.length;solid(pr,mIris,mIris,'iris',{seg:48});
+ irisObjs=cutParts.slice(before).concat(fullParts.slice(bf));applyCut();}
+const pupilDisc=new THREE.Mesh(new THREE.CircleGeometry(1,40),new THREE.MeshBasicMaterial({color:0x060606,side:THREE.DoubleSide}));pupilDisc.rotation.x=-Math.PI/2;pupilDisc.position.y=0.79;eye.add(pupilDisc);fullParts.push(pupilDisc);
+// crystalline lens (own group so it can thicken / thin)
+const lensG=new THREE.Group();lensG.position.y=0.6;eye.add(lensG);
+const LR=0.42,lensProf=[];for(let i=0;i<=20;i++){const r=LR*Math.sin(Math.PI/2*i/20);lensProf.push(new THREE.Vector2(r,0.15*Math.sqrt(Math.max(0,1-(r/LR)**2))));}
+for(let i=19;i>=0;i--){const r=LR*Math.sin(Math.PI/2*i/20);lensProf.push(new THREE.Vector2(r,-0.21*Math.sqrt(Math.max(0,1-(r/LR)**2))));}
+solid(lensProf,mLens,mLensCut,'lens',{parent:lensG,ro:3});
+// suspensory ligaments
+const ligPts=[];for(let k=0;k<=12;k++){const ph=Math.PI/2+Math.PI*k/12,s=Math.sin(ph),c=Math.cos(ph);ligPts.push(new THREE.Vector3(0.415*s,0.6,0.415*c),new THREE.Vector3(0.62*s,0.69,0.62*c));}
+const ligGeoHalf=new THREE.BufferGeometry().setFromPoints(ligPts);
+const ligFull=[];for(let k=0;k<24;k++){const ph=Math.PI*2*k/24,s=Math.sin(ph),c=Math.cos(ph);ligFull.push(new THREE.Vector3(0.415*s,0.6,0.415*c),new THREE.Vector3(0.62*s,0.69,0.62*c));}
+const ligH=new THREE.LineSegments(ligGeoHalf,mLig),ligF=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(ligFull),mLig);ligH.userData.part=ligF.userData.part='ligament';eye.add(ligH);eye.add(ligF);cutParts.push(ligH);fullParts.push(ligF);
+// aqueous humour (cornea to iris and lens)
+const aq=[new THREE.Vector2(0,0.76)].concat([[0.2,0.735],[0.3,0.72],[0.42,0.75],[0.6,0.80],[0.74,0.85],[0.77,0.89]].map(a=>new THREE.Vector2(a[0],a[1])),corneaArc(RC-0.05,Math.asin(Math.min(1,0.77/(RC-0.05))),0,16));
+const aqO=solid(aq,mAq,mAq,'aqueous',{ro:2});fullParts.splice(fullParts.indexOf(aqO.full),1);aqO.full.visible=false;
+// vitreous humour (behind the lens)
+const vit=arc(RR_IN-0.004,0.0001,T_ORA,40).concat([[0.62,0.66],[0.42,0.6],[0.3,0.48],[0,0.39]].map(a=>new THREE.Vector2(a[0],a[1])));
+solid(vit,mVit,mVitCut,'vitreous',{ro:1});
+
+/* ---------- parts in world space: optic nerve, blind spot, yellow spot, vessels, muscles ---------- */
+const NA=15*Math.PI/180,ND=new THREE.Vector3(-Math.cos(NA),-Math.sin(NA),0),NR=0.17,NL=1.5;
+const nerveG=new THREE.Group();nerveG.position.copy(ND.clone().multiplyScalar(R-0.04+NL/2));nerveG.rotation.z=Math.PI/2+NA;scene.add(nerveG);
+{const h=new THREE.Mesh(new THREE.CylinderGeometry(NR,NR*1.05,NL,32,1,true,Math.PI/2,Math.PI),mNerve),f=new THREE.Mesh(new THREE.CylinderGeometry(NR,NR*1.05,NL,48,1,false),mNerve);
+ const c=new THREE.Mesh(new THREE.PlaneGeometry(2*NR,NL),mNerveCut);c.position.z=0.001;c.rotation.y=0;
+ const cap=new THREE.Mesh(new THREE.CircleGeometry(NR*1.05,24,Math.PI,Math.PI),mNerve);cap.rotation.x=Math.PI/2;cap.position.y=NL/2;
+ [h,f,c,cap].forEach(m=>{m.userData.part='nerve';nerveG.add(m);});cutParts.push(h,c,cap);fullParts.push(f);}
+const discPos=ND.clone().multiplyScalar(RR_IN-0.005);
+const disc=new THREE.Mesh(new THREE.SphereGeometry(0.075,20,12),mDisc);disc.position.copy(discPos);disc.lookAt(0,0,0);disc.scale.set(1,1,0.35);disc.userData.part='blind';scene.add(disc);
+const fovea=new THREE.Mesh(new THREE.SphereGeometry(0.06,20,12),mFovea);fovea.position.set(-(RR_IN-0.004),0,0);fovea.scale.set(0.3,1,1);fovea.userData.part='fovea';scene.add(fovea);
+// retinal blood vessels spreading from the optic disc over the inside of the retina
+function surfVessel(start,dir,steps,rad,radius,m,part,keepCut){const pts=[];let p=start.clone(),d=dir.clone();
+ for(let i=0;i<steps;i++){pts.push(p.clone());d.add(new THREE.Vector3((rnd()-0.5)*0.35,(rnd()-0.5)*0.35,(rnd()-0.5)*0.35)).normalize();p.add(d.clone().multiplyScalar(0.05)).setLength(rad);d.sub(p.clone().normalize().multiplyScalar(d.dot(p.clone().normalize()))).normalize();
+  if(keepCut&&p.z>-0.02)p.z=-0.02-rnd()*0.02;if(p.x>0.42)break;}
+ if(pts.length<3)return null;const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),pts.length*3,radius,5,false);const m2=new THREE.Mesh(g,m);m2.userData.part=part;scene.add(m2);return {m:m2,pts};}
+const retVessels=[];
+for(let k=0;k<9;k++){const a=-Math.PI*0.95*k/8-0.05;const dir=new THREE.Vector3(0.25,Math.cos(a)*0.9,Math.sin(a)*0.9-0.3).normalize();
+ const v=surfVessel(discPos.clone().setLength(RR_IN-0.012),dir,26,RR_IN-0.012,0.011,k%2?mRetVein:mRetArt,'retina',true);
+ if(v){retVessels.push(v.m);if(v.pts.length>10){const b=surfVessel(v.pts[8],new THREE.Vector3(rnd()-0.3,rnd()-0.5,-rnd()).normalize(),14,RR_IN-0.012,0.007,k%2?mRetVein:mRetArt,'retina',true);if(b)retVessels.push(b.m);}}}
+// blood vessels on the outside of the eyeball and along the nerve
+const outerVessels=[];
+for(let k=0;k<10;k++){const a=Math.PI*2*k/10;const st=ND.clone().multiplyScalar(R+0.02).add(new THREE.Vector3(0,Math.cos(a)*0.2,-Math.abs(Math.sin(a))*0.2-0.03));
+ const v=surfVessel(st.setLength(R+0.02),new THREE.Vector3(0.5,Math.cos(a),Math.sin(a)).normalize(),30,R+0.022,0.014,k%3===0?mVein:mArt,'vessel',true);if(v)outerVessels.push(v.m);}
+// extraocular muscles (four recti) from the back of the orbit to the front of the eyeball
+const muscles=[];
+function rectus(angle){const pts=[];const c=Math.cos(angle),s=Math.sin(angle);
+ for(let i=0;i<=16;i++){const t=i/16;const back=new THREE.Vector3(-2.7,-0.38+0.25*c,0.25*s);const ang=Math.PI*(0.95-0.62*t);
+  const rr=R+0.06-0.1*Math.max(0,(t-0.82)/0.18);const onGlobe=new THREE.Vector3(Math.cos(ang)*rr,Math.sin(ang)*rr*c,Math.sin(ang)*rr*s);
+  const w=Math.min(1,t*2.2);pts.push(back.clone().lerp(onGlobe,w));}
+ const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),48,0.075,8,false);const m=new THREE.Mesh(g,mMuscle);m.scale.set(1,1,1);m.userData.part='muscle';m.userData.angle=angle;scene.add(m);muscles.push(m);}
+[0.0001,Math.PI,Math.PI*1.5,Math.PI*0.5].forEach(rectus);fullParts.push(muscles[3]);
+
+/* ---------- light rays ---------- */
+const rayGroup=new THREE.Group();scene.add(rayGroup);
+const rayMat=new THREE.LineBasicMaterial({color:0xfde047,transparent:true,opacity:0.75,depthTest:false});
+const photonMat=new THREE.MeshBasicMaterial({color:0xfff7c2,depthTest:false,transparent:true,opacity:0.95});
+const photonGeo=new THREE.SphereGeometry(0.028,10,8);
+let rays=[];
+function clearRays(){while(rayGroup.children.length){const o=rayGroup.children[0];rayGroup.remove(o);if(o.geometry&&o.geometry!==photonGeo)o.geometry.dispose();}rays=[];}
+function addRay(pts){const v=pts.map(p=>new THREE.Vector3(p[0],p[1],0.02));const g=new THREE.BufferGeometry().setFromPoints(v);const l=new THREE.Line(g,rayMat);l.renderOrder=20;rayGroup.add(l);
+ const L=[0];for(let i=1;i<v.length;i++)L.push(L[i-1]+v[i].distanceTo(v[i-1]));const ph=[];for(let k=0;k<5;k++){const m=new THREE.Mesh(photonGeo,photonMat);m.renderOrder=21;rayGroup.add(m);ph.push(m);}
+ rays.push({v,L,len:L[L.length-1],ph,t:rnd()});}
+function addArrow(x,y0,y1,color,r){const h=Math.abs(y1-y0),dir=Math.sign(y1-y0)||1;const m=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:0.35,depthTest:r?false:true});
+ const shaft=new THREE.Mesh(new THREE.CylinderGeometry(r||0.03,r||0.03,h*0.72,10),m);shaft.position.set(x,y0+dir*h*0.36,0.02);
+ const head=new THREE.Mesh(new THREE.ConeGeometry((r||0.03)*2.6,h*0.28,14),m);head.position.set(x,y0+dir*h*0.86,0.02);if(dir<0)head.rotation.z=Math.PI;
+ shaft.renderOrder=head.renderOrder=22;rayGroup.add(shaft);rayGroup.add(head);}
+let corrLens=null;
+function lensMesh(type,x){const prof=[];const Rl=0.55;
+ for(let i=0;i<=16;i++){const r=Rl*i/16;const t=type==='convex'?0.03+0.13*(1-(r/Rl)**2):0.03+0.12*(r/Rl)**2;prof.push(new THREE.Vector2(r,t));}
+ for(let i=16;i>=0;i--){const r=Rl*i/16;const t=type==='convex'?0.03+0.13*(1-(r/Rl)**2):0.03+0.12*(r/Rl)**2;prof.push(new THREE.Vector2(r,-t));}
+ const g=new THREE.Group();g.rotation.z=-Math.PI/2;g.position.x=x;
+ const m=new THREE.Mesh(new THREE.LatheGeometry(prof,48,Math.PI/2,Math.PI),new THREE.MeshPhysicalMaterial({color:0xa7d8ff,transparent:true,opacity:0.5,roughness:0.05,clearcoat:1,side:THREE.DoubleSide,depthWrite:false}));m.renderOrder=7;g.add(m);
+ const cg=new THREE.ShapeGeometry(new THREE.Shape(prof.map(p=>new THREE.Vector2(p.x,p.y))));
+ [1,-1].forEach(s=>{const c=new THREE.Mesh(cg,new THREE.MeshStandardMaterial({color:0x7cc8f2,transparent:true,opacity:0.85,side:THREE.DoubleSide,emissive:0x0c3a5a}));c.scale.x=s;c.position.z=0.001;c.renderOrder=8;g.add(c);});
+ return g;}
+// optics are drawn in the plane z = 0; sx is how much the eyeball is stretched along the axis
+const cornX=(y,sx)=>(CC+Math.sqrt(Math.max(0,RC*RC-y*y)))*sx;
+function toRetina(from,focusX,retX){const t=(retX-from[0])/(focusX-from[0]);return [retX,from[1]*(1-t)];}
+function buildOptics(mode,o){clearRays();if(corrLens){scene.remove(corrLens);corrLens=null;}
+ const sx=o.sx,retX=-RR_IN*sx,lx=0.6*sx;
+ if(mode==='image'){addArrow(4.6,0,0.75,0x86efac);
+  [0.45,0.17,-0.12].forEach(y=>{const c=[cornX(y,sx),y],l=[lx,y*0.62-0.06];addRay([[4.6,0.75],c,l,[retX,-0.22]]);});
+  addRay([[4.6,0.0],[cornX(0,sx),0],[lx,0],[retX,0]]);
+  addArrow(retX+0.03,0,-0.22,0x86efac,0.022);}
+ if(mode==='far'||mode==='myopia'){const yy=[0.36,0.12,-0.12,-0.36];const fx=mode==='far'?retX:retX+0.42;
+  yy.forEach(y=>{if(mode==='myopia'&&o.fix){const yc=y*1.18,c=[cornX(yc,sx),yc],l=[lx,yc*0.7];addRay([[4.8,y],[2.6,y],c,l,[retX,0]]);}
+   else{const c=[cornX(y,sx),y],l=[lx,y*0.72];addRay([[4.8,y],c,l,toRetina(l,fx,retX)]);}});
+  if(mode==='myopia'&&o.fix){corrLens=lensMesh('concave',2.6);scene.add(corrLens);}}
+ if(mode==='near'||mode==='hyper'){const ox=3.1;
+  const yy=[0.34,0.11,-0.11,-0.34];const fx=mode==='near'?retX:retX-0.55;
+  yy.forEach(y=>{if(mode==='hyper'&&o.fix){const lxx=2.0,yl=y*0.95,yc=y*1.0,c=[cornX(yc,sx),yc],l=[lx,yc*0.62];addRay([[ox,0],[lxx,yl],c,l,[retX,0]]);}
+   else{const c=[cornX(y,sx),y],l=[lx,y*0.7];addRay([[ox,0],c,l,toRetina(l,fx,retX)]);}});
+  const ptX=ox;const pt=new THREE.Mesh(new THREE.SphereGeometry(0.06,14,10),new THREE.MeshBasicMaterial({color:0xfde047,depthTest:false}));pt.position.set(ptX,0,0.02);pt.renderOrder=22;rayGroup.add(pt);
+  if(mode==='hyper'&&o.fix){corrLens=lensMesh('convex',2.0);scene.add(corrLens);}}
+ if(mode==='myopia'&&!o.fix||mode==='hyper'&&!o.fix){const fx=mode==='myopia'?retX+0.42:retX-0.55;const f=new THREE.Mesh(new THREE.SphereGeometry(0.035,12,8),new THREE.MeshBasicMaterial({color:0xf87171,depthTest:false}));f.position.set(fx,0,0.02);f.renderOrder=23;rayGroup.add(f);}
+}
+
+/* ---------- labels ---------- */
+const LBL=[
+ ['cornea','Cornea',()=>[1.29,-0.38,0],'r'],['iris','Iris',()=>[0.84,0.52,0],'u'],['pupil','Pupil',()=>[0.86,0.0,0],'r'],
+ ['lens','Crystalline lens',()=>[0.58*eyeS,-0.22,0],'d'],['ciliary','Ciliary muscles',()=>[0.69,-0.78,0],'d'],['ligament','Suspensory ligaments',()=>[0.66,0.52,0],'l'],
+ ['aqueous','Aqueous humour',()=>[1.06*eyeS,0.28,0],'u'],['vitreous','Vitreous humour',()=>[-0.25*eyeS,0.35,-0.3],'u'],
+ ['retina','Retina',()=>[-0.82*eyeS,0.66,-0.2],'l'],['choroid','Choroid',()=>[-0.25*eyeS,-1.12,0],'d'],['sclera','Sclera',()=>[-0.78*eyeS,0.94,0],'u'],
+ ['nerve','Optic nerve',()=>ND.clone().multiplyScalar(2.05).toArray(),'d'],['blind','Blind spot',()=>discPos.toArray(),'d'],['fovea','Yellow spot',()=>[-RR_IN*eyeS,0.03,0],'l'],
+ ['muscle','Eye muscles',()=>[0.05,1.27,0],'u'],['object','Object',()=>[4.6,0.86,0],'u'],['image','Inverted image',()=>[-RR_IN-0.02,-0.12,0],'l'],
+ ['corr','Correcting lens',()=>[STEPS[cur].optics==='hyper'?2.0:2.6,-0.62,0],'d']];
+const MAIN=['cornea','iris','pupil','lens','ciliary','retina','nerve'];
+const labWrap=$('labels');
+const labs=LBL.map(a=>{const d=document.createElement('div');d.className='lab a-'+a[3];const s=document.createElement('span');s.textContent=a[1];d.appendChild(s);labWrap.appendChild(d);return {k:a[0],p:a[2],d,show:false};});
+
+/* ---------- guided steps ---------- */
+const ALL=null;
+const STEPS=[
+ {t:'Overview',cam:[2.6,1.5,5.6],tgt:[-0.3,0,0],hl:ALL,show:MAIN,
+  pts:['The human eye is a natural optical instrument that lets us see the colourful world around us.','The eyeball is nearly spherical, with a diameter of about 2.3 cm.','Light enters through the cornea, passes through the pupil and the crystalline lens, and forms an image on the retina.'],
+  key:'This model is cut in half so you can look <b>inside</b> the eye. Use <b>Cut-away view</b> to see the whole eyeball.'},
+ {t:'Cornea, iris and pupil',cam:[3.6,0.6,2.6],tgt:[0.8,0,0],hl:['cornea','iris','pupil','aqueous'],show:['cornea','iris','pupil','aqueous'],light:true,
+  pts:['Light enters the eye through a thin membrane called the cornea. It forms the transparent bulge on the front surface of the eyeball.','Most of the refraction of light entering the eye happens at the outer surface of the cornea.','The iris is a dark muscular diaphragm behind the cornea. It controls the size of the pupil.','The pupil regulates and controls the amount of light entering the eye.'],
+  key:'Tap <b>Bright light</b>: the iris makes the pupil <b>smaller</b> in bright light and <b>larger</b> in dim light.'},
+ {t:'Eye lens and ciliary muscles',cam:[2.4,0.4,3.2],tgt:[0.6,0,0],hl:['lens','ciliary','ligament'],show:['lens','ciliary','ligament'],
+  pts:['The crystalline lens is a convex lens made of a fibrous, jelly-like material.','It provides the finer adjustment of focal length needed to focus objects at different distances on the retina.','Ciliary muscles hold the lens through suspensory ligaments and change its curvature.'],
+  key:'Cornea does most of the bending of light; the <b>eye lens fine-tunes</b> the focus.'},
+ {t:'Retina and optic nerve',cam:[0.6,0.9,4.6],tgt:[-1.0,-0.1,0],hl:['retina','nerve','blind','fovea'],show:['retina','nerve','blind','fovea'],
+  pts:['The retina is a delicate membrane with an enormous number of light-sensitive cells.','These cells get activated on illumination and generate electrical signals.','The optic nerve carries these signals to the brain, which interprets them so that we perceive objects as they are.','Where the optic nerve leaves the eye there are no light-sensitive cells, so no image is formed there. This is the blind spot.'],
+  key:'Light-sensitive cells of the retina change light into <b>electrical signals</b> for the brain.'},
+ {t:'Coats and fluids',cam:[1.6,2.2,5.2],tgt:[-0.3,0,0],hl:['sclera','choroid','retina','aqueous','vitreous','muscle'],show:['sclera','choroid','retina','aqueous','vitreous','muscle'],
+  pts:['Sclera: the tough white outer coat that protects the eyeball; in front it becomes the transparent cornea.','Choroid: the middle layer, rich in blood vessels, that nourishes the eye.','Aqueous humour fills the space between the cornea and the lens; vitreous humour fills the large space behind the lens and keeps the shape of the eyeball.','Eye muscles attached to the sclera move the eyeball.'],
+  key:'Three coats from outside to inside: <b>sclera → choroid → retina</b>.'},
+ {t:'Image formation',cam:[1.4,0.5,6.8],tgt:[1.6,0,0],hl:['cornea','lens','retina','fovea'],show:['cornea','lens','retina','object','image'],optics:'image',cap:'The cornea and eye lens form a <b>real, inverted and diminished</b> image on the retina. The brain makes us see it upright.',
+  pts:['Light from the object is refracted by the cornea and then by the eye lens.','The eye lens forms an inverted real image of the object on the retina.','The brain interprets the signals so that we see the object upright and as it is.'],
+  key:'Image on the retina: <b>real and inverted</b>.'},
+ {t:'Power of accommodation',cam:[1.2,0.5,6.6],tgt:[1.3,0,0],hl:['lens','ciliary','retina'],show:['lens','ciliary','retina'],optics:'acc',near:true,
+  pts:['Distant object: the ciliary muscles are relaxed, the lens becomes thin and its focal length increases.','Near object: the ciliary muscles contract, the curvature of the lens increases, the lens becomes thick and its focal length decreases.','The ability of the eye lens to adjust its focal length is called accommodation.','Near point of a normal eye is about 25 cm (least distance of distinct vision); the far point is infinity.'],
+  key:'Tap <b>Near object (25 cm)</b> and watch the lens get <b>thicker</b> while the image stays on the retina.'},
+ {t:'Myopia (near-sightedness)',cam:[1.2,0.5,6.6],tgt:[1.3,0,0],hl:['lens','retina'],show:['lens','retina','corr'],optics:'myopia',fix:true,
+  pts:['A person with myopia can see nearby objects clearly but cannot see distant objects distinctly.','The far point is nearer than infinity, so the image of a distant object forms in front of the retina.','Causes: excessive curvature of the eye lens, or elongation of the eyeball.','Correction: a concave lens of suitable power brings the image back on to the retina.'],
+  key:'Myopia: image <b>in front of</b> the retina → corrected by a <b>concave (diverging) lens</b>.'},
+ {t:'Hypermetropia (far-sightedness)',cam:[1.2,0.5,6.6],tgt:[1.1,0,0],hl:['lens','retina'],show:['lens','retina','corr'],optics:'hyper',fix:true,
+  pts:['A person with hypermetropia can see distant objects clearly but cannot see nearby objects distinctly.','The near point is farther away than 25 cm, so light from a nearby object focuses behind the retina.','Causes: the focal length of the eye lens is too long, or the eyeball has become too small.','Correction: a convex lens of suitable power gives the extra focusing power.'],
+  key:'Hypermetropia: image <b>behind</b> the retina → corrected by a <b>convex (converging) lens</b>.'}];
+let cur=0,playing=true,showLabels=true,cutMode=true,bright=false,nearObj=false,fix=false,HL=null;
+let eyeS=1,eyeSGoal=1,lensS=1,lensSGoal=1;
+const chipsEl=$('chips'),stepEl=$('step');
+STEPS.forEach((s,i)=>{const b=document.createElement('button');b.className='chip';b.textContent=(i+1)+'. '+s.t;b.onclick=()=>go(i);chipsEl.appendChild(b);});
+const camGoal={p:new THREE.Vector3(),t:new THREE.Vector3(),on:false};
+function setCam(s){const k=(W&&W<H)?1.75:1;camGoal.t.set(...s.tgt);camGoal.p.set(...s.cam).sub(camGoal.t).multiplyScalar(k).add(camGoal.t);camGoal.on=true;}
+function go(i){cur=(i+STEPS.length)%STEPS.length;const s=STEPS[cur];[...chipsEl.children].forEach((c,j)=>c.classList.toggle('on',j===cur));
+ try{chipsEl.children[cur].scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});}catch(e){}
+ stepEl.innerHTML='<h2>'+s.t+'</h2><ul>'+s.pts.map(p=>'<li>'+p+'</li>').join('')+'</ul><div class="key">'+s.key+'</div>';
+ HL=s.hl?new Set(s.hl):null;nearObj=false;fix=false;bright=false;
+ $('bLight').hidden=!s.light;$('bNear').hidden=!s.near;$('bFix').hidden=!s.fix;
+ ['bLight','bNear','bFix'].forEach(b=>$(b).classList.remove('on'));$('bLight').textContent='Bright light';$('bNear').textContent='Near object (25 cm)';$('bFix').textContent=s.optics==='myopia'?'Add concave lens':'Add convex lens';
+ if(s.optics&&!cutMode)toggleCut();
+ setCam(s);refresh();}
+function refresh(){const s=STEPS[cur];
+ pupilGoal=bright?0.12:(s.light?0.3:0.24);
+ let mode=s.optics||null;if(mode==='acc')mode=nearObj?'near':'far';
+ eyeSGoal=mode==='myopia'?1.1:mode==='hyper'?0.9:1;
+ lensSGoal=mode==='near'?1.32:mode==='far'?0.82:mode==='myopia'?1.15:mode==='hyper'?0.82:1;
+ mCiliary.emissive.setHex(mode==='near'?0x7a2a10:0x000000);
+ if(mode)buildOptics(mode,{sx:eyeSGoal,fix});else{clearRays();if(corrLens){scene.remove(corrLens);corrLens=null;}}
+ let cap=s.cap||'';
+ if(mode==='far')cap='Distant object: ciliary muscles <b>relaxed</b>, lens <b>thin</b>, long focal length. The image falls on the retina.';
+ if(mode==='near')cap='Near object at 25 cm: ciliary muscles <b>contract</b>, lens becomes <b>thick</b>, short focal length. The image still falls on the retina.';
+ if(mode==='myopia')cap=fix?'With a <b>concave lens</b>, the rays diverge a little first, and the image of the distant object falls on the retina.':'Myopic eye: rays from a <b>distant object</b> meet <b>in front of</b> the retina (red dot), so the object looks blurred.';
+ if(mode==='hyper')cap=fix?'With a <b>convex lens</b>, the rays converge a little first, and the image of the near object falls on the retina.':'Hypermetropic eye: rays from a <b>nearby object</b> would meet <b>behind</b> the retina (red dot), so the object looks blurred.';
+ if(s.light)cap=bright?'Bright light: the iris contracts the <b>pupil</b> to let in less light.':'Dim light: the iris widens the <b>pupil</b> to let in more light.';
+ $('cap').innerHTML=cap;$('cap').style.display=cap?'block':'none';
+ dimParts();labelState();}
+function dimParts(){Object.keys(M).forEach(k=>{const on=!HL||HL.has(k)||(k==='vessel'&&HL.has('sclera'))||(k==='ligament'&&HL.has('lens'));
+ M[k].forEach(m=>{if(!m.userData.col)keep(m);m.color.copy(m.userData.col);m.opacity=m.userData.op;
+  if(!on){if(m.userData.tr)m.opacity=m.userData.op*0.45;else m.color.multiplyScalar(0.3);}});});}
+function labelState(){const s=STEPS[cur];labs.forEach(l=>{l.show=showLabels&&s.show.indexOf(l.k)>=0&&(l.k!=='corr'||fix);if(l.k==='corr')l.d.children[0].textContent=s.optics==='hyper'?'Convex lens':'Concave lens';l.d.classList.toggle('hot',!!HL&&HL.has(l.k));if(!l.show)l.d.style.display='none';});}
+function applyCut(){cutParts.forEach(o=>o.visible=cutMode);fullParts.forEach(o=>o.visible=!cutMode);
+ retVessels.forEach(o=>o.visible=cutMode);disc.visible=fovea.visible=cutMode;}
+function toggleCut(){cutMode=!cutMode;$('bCut').classList.toggle('on',cutMode);$('bCut').textContent=cutMode?'Cut-away view':'Whole eyeball';applyCut();}
+$('bPlay').onclick=function(){playing=!playing;this.textContent=playing?'Pause':'Play';this.classList.toggle('on',playing);};
+$('bCut').onclick=toggleCut;
+$('bLab').onclick=function(){showLabels=!showLabels;this.classList.toggle('on',showLabels);labelState();};
+$('bReset').onclick=()=>{setCam(STEPS[cur]);};
+$('bLight').onclick=function(){bright=!bright;this.classList.toggle('on',bright);this.textContent=bright?'Dim light':'Bright light';refresh();};
+$('bNear').onclick=function(){nearObj=!nearObj;this.classList.toggle('on',nearObj);this.textContent=nearObj?'Distant object':'Near object (25 cm)';refresh();};
+$('bFix').onclick=function(){fix=!fix;this.classList.toggle('on',fix);this.textContent=fix?'Remove correcting lens':(STEPS[cur].optics==='myopia'?'Add concave lens':'Add convex lens');refresh();};
+$('bPrev').onclick=()=>go(cur-1);$('bNext').onclick=()=>go(cur+1);
+controls.addEventListener('start',()=>{camGoal.on=false;});
+
+/* ---------- render loop ---------- */
+let W=0,H=0,sized=false;
+function resize(){const r=stage.getBoundingClientRect();const w=Math.round(r.width),h=Math.round(r.height);if(!w||!h)return false;if(w!==W||h!==H){W=w;H=h;renderer.setSize(W,H,false);camera.aspect=W/H;
+ camera.fov=W<H?50:36;camera.updateProjectionMatrix();if(!sized){sized=true;setCam(STEPS[cur]);camera.position.copy(camGoal.p);controls.target.copy(camGoal.t);}}return true;}
+const tmp=new THREE.Vector3();let last=performance.now();
+buildIris(pupil);go(0);camera.position.set(...STEPS[0].cam);controls.target.set(...STEPS[0].tgt);
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(0.05,(now-last)/1000);last=now;if(!resize())return;
+ const e=Math.min(1,dt*3.2);
+ if(camGoal.on){camera.position.lerp(camGoal.p,e);controls.target.lerp(camGoal.t,e);if(camera.position.distanceTo(camGoal.p)<0.01)camGoal.on=false;}
+ if(Math.abs(pupil-pupilGoal)>0.002){pupil+=(pupilGoal-pupil)*Math.min(1,dt*4);buildIris(pupil);}
+ eyeS+=(eyeSGoal-eyeS)*e;lensS+=(lensSGoal-lensS)*e;
+ pupilDisc.scale.set(pupil+0.03,pupil+0.03,1);eye.scale.y=eyeS;fovea.position.x=-(RR_IN-0.004)*eyeS;
+ nerveG.position.copy(ND.clone().multiplyScalar(R-0.04+NL/2));nerveG.position.x*=eyeS;
+ disc.position.set(discPos.x*eyeS,discPos.y,discPos.z);
+ retVessels.forEach(v=>v.scale.x=eyeS);outerVessels.forEach(v=>v.scale.x=eyeS);muscles.forEach(m=>m.scale.x=eyeS);
+ lensG.scale.set(1/(0.85+0.15*lensS),lensS,1/(0.85+0.15*lensS));
+ if(playing)rays.forEach(r=>{r.t=(r.t+dt*0.22)%1;});
+ rays.forEach(r=>{r.ph.forEach((m,k)=>{const u=((r.t+k/r.ph.length)%1)*r.len;let i=1;while(i<r.L.length-1&&r.L[i]<u)i++;const a=r.v[i-1],b=r.v[i],f=(u-r.L[i-1])/((r.L[i]-r.L[i-1])||1);m.position.copy(a).lerp(b,f);});});
+ controls.update();renderer.render(scene,camera);camera.updateMatrixWorld();
+ if(showLabels)labs.forEach(l=>{if(!l.show)return;tmp.fromArray(l.p()).project(camera);const vis=tmp.z<1&&tmp.x>-1.1&&tmp.x<1.1&&tmp.y>-1.1&&tmp.y<1.1;
+  l.d.style.display=vis?'':'none';l.d.style.transform='translate('+((tmp.x*0.5+0.5)*W).toFixed(1)+'px,'+((-tmp.y*0.5+0.5)*H).toFixed(1)+'px)';});
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
