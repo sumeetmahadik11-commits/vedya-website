@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My dashboard | VEDYA Maths Mysteries</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="../images/brand/apple-touch-icon.png">
+<meta name="theme-color" content="#1D4ED8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mm.css">
+<link rel="stylesheet" href="arena.css">
+<link rel="stylesheet" href="games/games.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="dashboard.html"><img src="../images/vedya-logo.png" alt="VEDYA" width="160" height="48"><span class="bt"><b class="mmw"><span>Maths</span> <span>Mysteries</span></b><span id="who">Student dashboard</span></span></a><div class="row"><button class="btn gh sm" id="me" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="lbl">My profile</span></button></div></header>
+<div class="shell">
+ <nav class="nav" id="nav" aria-label="Dashboard"></nav>
+ <main class="main" id="app"><div class="card">Loading your dashboard…</div></main>
+</div>
+<script src="../firebase-config.js"></script>
+<script src="schedule.js"></script>
+<script src="clubs.js"></script>
+<script src="content.js"></script>
+<script src="bank.js"></script>
+<script src="homework.js"></script>
+<script src="course-lock.js"></script>
+<script src="lock.js"></script>
+<script src="vedyons.js"></script>
+<script src="store.js"></script>
+<script src="report.js"></script>
+<script src="arena.js"></script>
+<script src="games/games.js"></script>
+<script src="games/chess.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s),app=$('#app'),nav=$('#nav');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SCH=window.MM_SCHEDULE,CFG=window.MM_CONFIG||{},CL=window.MM_CLUBS,CT=window.MM_CONTENT,BK=window.MM_BANK,VD=window.MM_VEDYONS,R=window.MMR;
+const PATHS={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',book:'<path d="M4 19.5V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6"/>',
+ check:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+ clip:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',sword:'<path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/>',
+ bulb:'<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',chart:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+ bolt:'<path d="M13 2L3 14h9l-1 8 10-12h-9z"/>',shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',star:'<path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7L12 17.8 5.7 21.2l1.5-7L2 9.4l7-.8z"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',play:'<path d="M6 4l14 8-14 8z"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+ wa:'<path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.6-2-1-1 .8c-1-.4-1.8-1.2-2.2-2.2l.8-1-1-2z"/>',hint:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M18 6L6 18M6 6l12 12"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',up:'<path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',flame:'<path d="M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-5 5-4 9-2-1-3-3-3-3-1 2-2 4-2 6 0 4 3 7 7 7z"/>'};
+const I=(n,c)=>'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="'+(c||'currentColor')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(PATHS[n]||'')+'</svg>';
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800);};
+const L='ABCD';
+let U=null,P=null,view='home',day=1,stopTimers=[],ENR=false,MK={};
+const FREE=(window.MML&&MML.free)||2;
+const VIEWS=[['home','Home','home'],['sched','Schedule','cal'],['notes','Class notes','book'],['daily','Daily 60','check'],['hw','Homework','pen'],['tracks','Focus tracks','target'],['tests','Tests','clip'],['arena','Game Arena','sword'],['build','Build a mystery','bulb'],['report','My report','chart']];
+const TRACKS=[
+ {id:'concept',name:'Concept Clarity',game:'Why Mode',blurb:'Understand the why behind every answer. Each question ends with a short explanation.',g:'15 questions · no timer · explanation after each',vd:'fractyl'},
+ {id:'accuracy',name:'Accuracy',game:'Trap Hunter',blurb:'Tricky options built to catch careless slips. You have 3 shields: every wrong answer breaks one.',g:'Harder questions · options appear after you read · 3 shields',vd:'cluevo'},
+ {id:'speed',name:'Speed',game:'Speed Sprint',blurb:'Mental maths against the clock. Answer as many as you can in 90 seconds and build a combo.',g:'90 seconds · combo bonus',vd:'zappix'},
+ {id:'confidence',name:'Confidence Builder',game:'Streak Builder',blurb:'Start easy, use a hint when stuck, and climb a level after every 3 right answers.',g:'12 questions · hints · levels up as you win',vd:'streaka'}];
+
+/* ---------- schedule helpers ---------- */
+function ds(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function classDates(club){const s=SCH[club];if(!s||!s.start)return null;const out=[];const d=new Date(s.start+'T00:00:00');if(isNaN(d))return null;let g=0;
+ while(out.length<15&&g<120){if((s.days||[1,2,3,4,5,6]).includes(d.getDay()))out.push(new Date(d));d.setDate(d.getDate()+1);g++;}return out;}
+function schedOpen(club){const cd=classDates(club);if(!cd)return 15;const t=ds(new Date());let n=0;cd.forEach(d=>{if(ds(d)<=t)n++;});return Math.max(1,n);}
+/* free trial: Day 1 and Day 2 only, until VEDYA enrols the student */
+function unlocked(club){const n=schedOpen(club);return ENR?n:Math.min(n,FREE);}
+const trialLocked=d=>!ENR&&d>FREE&&d<=schedOpen(club());
+const fmtD=d=>d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+const club=()=>P.club,C=()=>CL[P.club],topic=d=>C().days[d-1];
+
+/* ---------- shell ---------- */
+function drawNav(){nav.innerHTML=VIEWS.map((v,i)=>(v[0]==='arena'?'<div class="sep"></div>':'')+'<button data-v="'+v[0]+'" class="'+(view===v[0]?'on ':'')+(v[0]==='arena'?'arena':'')+'">'+I(v[2])+v[1]+'</button>').join('');
+ nav.querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.v));}
+function hwXP(mk){const m=parseFloat(mk&&mk.m),of=parseFloat(mk&&mk.of)||10;return isNaN(m)?0:Math.round(Math.max(0,Math.min(m,of))/of*50);}
+function creditMarks(){if(!MK)return;P.hwPts=P.hwPts||{};let add=0;for(const k in MK){const v=hwXP(MK[k]);const prev=P.hwPts[k]||0;if(v!==prev){add+=v-prev;P.hwPts[k]=v;}}P.hwMarks=MK;if(add){P.xp=Math.max(0,(P.xp||0)+add);}save();if(add>0)toast('Your teacher marked your homework. +'+add+' XP');}
+function go(v,o){stopTimers.forEach(f=>f());stopTimers=[];if(window.MMA)MMA.stop();if(window.MMG)MMG.stop();view=v;if(o&&o.day)day=o.day;drawNav();window.scrollTo(0,0);(V[v]||V.home)(o||{});}
+function save(){MMS.save(P);}
+function head(k,t,sub,right){return '<div class="ph"><div><span class="kick">'+k+'</span><h2>'+t+'</h2>'+(sub?'<p class="mut" style="margin:4px 0 0">'+sub+'</p>':'')+'</div>'+(right||'')+'</div>';}
+function dayPicker(sel,cb,doneFn){const u=unlocked(club());let h='<div class="days" role="group" aria-label="Choose a day">';
+ for(let d=1;d<=15;d++)h+='<button data-d="'+d+'" class="'+(d===sel?'on ':'')+(doneFn&&doneFn(d)?'done ':'')+(d>u&&trialLocked(d)?'lk':'')+'" '+(d>u?(trialLocked(d)?'data-lk="1" title="Enrol to unlock" aria-label="Day '+d+', enrol to unlock"':'disabled title="Opens on the class day"'):'')+'>'+(trialLocked(d)?'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>':'')+d+'</button>';
+ return h+'</div>';}
+function wireDays(cb){app.querySelectorAll('.days button').forEach(b=>b.onclick=()=>b.dataset.lk?enrolBox(+b.dataset.d):cb(+b.dataset.d));}
+function waEnrol(){return 'https://wa.me/'+(CFG.whatsapp||'918010996985')+'?text='+encodeURIComponent('Hi VEDYA! I want to enrol in Maths Mysteries ('+C().name+'). Student: '+P.name+'. Registered email: '+P.email+'.');}
+function enrolBox(d){const m=document.createElement('div');m.className='mdl';m.innerHTML='<div class="mb enrolbox" style="max-width:460px"><button class="x" aria-label="Close">'+I('x')+'</button><span class="lockic">'+I('lock','#fff')+'</span><span class="kick">'+(d?'Day '+d+' is locked':'Full course')+'</span><h2 style="font-size:28px;margin:6px 0">Enrol to unlock</h2><p class="mut" style="margin:0">Your free trial includes Day 1 and Day 2. Enrol in '+esc(C().name)+' to open all 15 days: class notes, Daily 60, homework, focus tracks and tests.</p><ul class="steps" style="margin:14px 0 0"><li>Send us a message on WhatsApp to enrol.</li><li>After enrolment, VEDYA unlocks your account. Your progress so far stays.</li></ul><div class="row" style="margin-top:18px"><a class="btn" target="_blank" rel="noopener" href="'+waEnrol()+'">'+I('wa','#fff')+'Enrol on WhatsApp</a><button class="btn gh" id="eg">'+I('sword')+'Play free games</button></div></div>';document.body.appendChild(m);const close=()=>m.remove();m.querySelector('.x').onclick=close;m.onclick=e=>{if(e.target===m)close();};m.querySelector('#eg').onclick=()=>{close();go('arena');};}
+function trialBar(){if(ENR)return '';return '<div class="trialbar no-print"><span class="lockic sm">'+I('lock','#fff')+'</span><div><b>Free trial: Day 1 and Day 2 are open</b><span>Enrol to unlock all 15 days. The Game Arena is free for everyone.</span></div><button class="btn sm" data-enrol="1">Enrol to unlock</button></div>';}
+function wireTrial(){app.querySelectorAll('[data-enrol]').forEach(b=>b.onclick=()=>enrolBox());}
+const enrol=()=>'<div class="enrol" style="margin-top:18px"><div><h3>Ready for the full course?</h3><p>Join VEDYA\'s full-time Maths course to keep this speed and confidence all year.</p></div><div class="row"><a class="btn" href="'+esc(CFG.fullCourse||'../index.html#courses')+'">See full courses</a><a class="btn" style="background:rgba(255,255,255,.16);color:#fff;box-shadow:none" target="_blank" rel="noopener" href="https://wa.me/'+(CFG.whatsapp||'918010996985')+'?text='+encodeURIComponent('Hi VEDYA! '+P.name+' is in Maths Mysteries ('+C().name+'). Please share details of the full course.')+'">'+I('wa')+'Ask on WhatsApp</a></div></div>';
+
+const V={};
+/* ---------- home ---------- */
+V.home=function(){const u=unlocked(club()),td=(SCH[club()]||{}).start?Math.min(u,15):Math.min(day,u),t=topic(td),r=R.rank(P.xp||0),T=R.totals(P),vd=VD.get(P.vedyon||'fractyl'),dl=(P.daily||{})[td]||{};
+ const cd=classDates(club()),s=SCH[club()]||{};let nextTxt='Your batch date and time will appear here once VEDYA confirms them.';
+ if(cd){const now=ds(new Date());const n=cd.find(d=>ds(d)>=now);nextTxt=n?'Day '+(cd.indexOf(n)+1)+' · '+fmtD(n)+(s.time?' · '+esc(s.time):''):'Your 15 days are complete. Well done!';}
+ const tr=TRACKS.find(x=>x.id===P.track);
+ app.innerHTML=brandHero()+trialBar()+'<div class="hero2"><div><span class="kick" style="color:#FDE68A">'+esc(C().name)+' · '+((SCH[club()]||{}).start?'Day '+td+' of 15':'Up next: Day '+td)+'</span><h2 style="margin-top:6px">Hello, '+esc(P.name.split(' ')[0])+'</h2><p>'+esc(r.name)+' · '+(P.xp||0)+' XP'+(r.next?' · '+(r.next-(P.xp||0))+' XP to '+r.nextName:'')+(P.streakDays>1?' · '+P.streakDays+'-day streak':'')+'</p><div class="xp"><i style="width:'+r.pc+'%"></i></div></div>'+VD.svg(vd,{mood:'happy',glyphs:false})+'</div>'+
+ '<div class="grid g2" style="margin-top:16px">'+
+ '<div class="card"><div class="lk"><span class="ic">'+I('clock','#fff')+'</span><div><h3>Next class</h3><p>'+nextTxt+'</p></div></div>'+(s.join?'<a class="btn sm" style="margin-top:14px" href="'+esc(s.join)+'" target="_blank" rel="noopener">'+I('play','#fff')+'Join live class</a>':'')+'</div>'+
+ '<div class="card"><div class="lk"><span class="ic v">'+I('search','#fff')+'</span><div><h3>Today\'s case</h3><p><b>Day '+td+':</b> '+esc(t[0])+'</p><p>Trick: '+esc(t[1])+'</p></div></div><div class="row" style="margin-top:14px"><button class="btn sm" data-go="notes">Open class notes</button><button class="btn gh sm" data-go="daily">Daily 60 '+(dl.a&&dl.b?'· done':dl.a?'· Part B left':'')+'</button><button class="btn gh sm" data-go="hw">Homework'+((P.hwDone||{})['d'+td]?' · uploaded':'')+'</button></div></div>'+
+ '<div class="card"><div class="lk"><span class="ic o">'+I('target','#fff')+'</span><div><h3>My focus track</h3><p>'+(tr?'<b>'+tr.name+'</b> · game: '+tr.game:'Pick what you want to get better at: concepts, accuracy, speed or confidence.')+'</p></div></div><button class="btn sm" style="margin-top:14px" data-go="tracks">'+(tr?'Play '+tr.game:'Choose my track')+'</button></div>'+
+ '<div class="card"><div class="lk"><span class="ic p">'+I('sword','#fff')+'</span><div><h3>Game Arena</h3><p>Battle another Vedyon. Right, fast answers power your attacks.</p></div></div><button class="btn sm" style="margin-top:14px" data-go="arena">Enter the arena</button></div>'+
+ '</div>'+
+ '<div class="grid g4" style="margin-top:16px">'+[['Questions solved',T.n],['Accuracy',T.n?R.pct(T.c,T.n)+'%':'–'],['Daily 60 done',Object.values(P.daily||{}).filter(x=>x.a&&x.b).length+' / 15'],['Battles won',(P.arena||{}).w||0]].map(x=>'<div class="card stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('')+'</div>'+enrol();
+ app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go,{day:td}));wireTrial();};
+function brandHero(){const ids=['zappix','riddlo','fractyl','cluevo','streaka'];return '<div class="mmhero" role="img" aria-label="VEDYA Maths Mysteries"><div class="sq">'+ids.map((id,i)=>'<span style="--i:'+i+'">'+VD.svg(VD.get(id),{mood:i===2?'happy':'idle',glyphs:false})+'</span>').join('')+'</div><div class="mmt"><span class="k">VEDYA presents</span><b class="t1">Maths</b><b class="t2">Mysteries</b><span class="tg">Crack the case. Master the maths.</span></div></div>';}
+
+/* ---------- schedule ---------- */
+V.sched=function(){const s=SCH[club()]||{},cd=classDates(club());const dn=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+ let h=head('Schedule',esc(s.batch||C().name),'Live online classes, 60 minutes each, 15 days.')+trialBar();
+ h+='<div class="grid g3"><div class="card stat"><b style="font-size:22px">'+(s.time?esc(s.time):'To be announced')+'</b><span>Class time</span></div><div class="card stat"><b style="font-size:22px">'+(cd?fmtD(cd[0]):'To be announced')+'</b><span>First class</span></div><div class="card stat"><b style="font-size:20px">'+esc((s.days||[]).map(d=>dn[d].slice(0,3)).join(', '))+'</b><span>Class days</span></div></div>';
+ if(s.join)h+='<a class="btn" style="margin-top:16px" href="'+esc(s.join)+'" target="_blank" rel="noopener">'+I('play','#fff')+'Join live class</a>';
+ h+='<div class="card" style="margin-top:16px"><h3 style="font-size:21px;margin-bottom:8px">Day-by-day plan</h3><div class="scroll"><table class="tbl"><tr><th>Day</th>'+(cd?'<th>Date</th>':'')+'<th>Topic</th><th>Mystery case</th></tr>'+
+  C().days.map((d,i)=>'<tr class="click" data-d="'+(i+1)+'"><td><b>'+(i+1)+'</b>'+(trialLocked(i+1)?' <span class="chip lockchip">Enrol</span>':'')+'</td>'+(cd?'<td>'+fmtD(cd[i])+'</td>':'')+'<td>'+esc(d[0])+'</td><td>'+esc(d[2])+'</td></tr>').join('')+'</table></div>'+
+  '<p class="sm-t mut" style="margin:10px 0 0">Every class follows six steps: Speed Sprint, Mystery Hook, Concept Clinic, Trick of the Day, Case Solving, and Score and Streak.</p></div>';
+ app.innerHTML=h;wireTrial();app.querySelectorAll('tr.click').forEach(r=>r.onclick=()=>{const d=+r.dataset.d;if(d<=unlocked(club()))go('notes',{day:d});else if(trialLocked(d))enrolBox(d);else toast('Day '+d+' opens on its class day.');});};
+
+/* ---------- homework ---------- */
+V.hw=function(){day=Math.min(day,unlocked(club()));const H=(window.MM_HOMEWORK||{})[club()]||[],h=H[day-1],t=topic(day);
+ const url=String(CFG.homeworkForm||'').trim(),ok=/^https:\/\//i.test(url);P.hwDone=P.hwDone||{};const done=!!P.hwDone['d'+day];
+ let x=head('Homework','Day '+day+': '+esc(t[0]),'Solve it in your notebook and show every step.')+trialBar();
+ const mk=(MK||{})['d'+day];if(mk&&(mk.m!=null||mk.r))x+='<div class="markbar">'+I('check','#15803D')+'<div><b>'+(mk.m!=null&&mk.m!==''?'Marked by your teacher: '+esc(mk.m)+' / '+esc(mk.of||10):'Received by your teacher')+'</b><span>'+(mk.m!=null&&mk.m!==''?'+'+hwXP(mk)+' XP added to your report.':'Marks will appear here once it is checked.')+(mk.note?' Note: '+esc(mk.note):'')+'</span></div></div>';
+ x+=dayPicker(day,null,d=>P.hwDone['d'+d]);
+ x+='<div class="card hwin"><div class="lk"><span class="ic g">'+I('wa','#fff')+'</span><div><h3>How to hand in your homework</h3><p>Your teacher also sends this homework on the class WhatsApp group. Solve it in your notebook, scan or photograph the pages into <b>one PDF</b>, and upload it here.</p></div></div>'+
+ '<div class="row" style="margin-top:14px">'+(ok?'<a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+I('up','#fff')+'Upload homework (PDF)</a>':'<button class="btn" disabled>'+I('up','#fff')+'Upload opens soon</button>')+
+ '<button class="btn gh" id="hwD"'+(done?' disabled':'')+'>'+I('check')+(done?'Marked as uploaded':'I have uploaded it')+'</button></div>'+
+ '<p class="sm-t mut" style="margin:10px 0 0">'+(ok?'Write your name, club and Day '+day+' on the first page before you scan it.':'Until the upload button opens, send your PDF to your teacher on WhatsApp.')+'</p></div>';
+ if(!h){x+='<div class="card" style="margin-top:16px"><p class="mut" style="margin:0">'+(ENR?'Homework for this day is still loading. Check your internet and refresh the page.':'Homework for this day will appear here soon.')+'</p></div>';}
+ else{x+='<div class="card" style="margin-top:16px"><h3 style="font-size:21px;display:flex;gap:10px;align-items:center">'+I('pen','#1D4ED8')+'Part 1 · Practice</h3><p class="mut" style="margin:4px 0 0">Questions like the ones you solved in class today.</p><ol class="hwq">'+h.p.map(q=>'<li>'+esc(q)+'</li>').join('')+'</ol></div>'+
+ '<div class="card" style="margin-top:16px"><h3 style="font-size:21px;display:flex;gap:10px;align-items:center">'+I('search','#7C3AED')+'Part 2 · Numericals</h3><p class="mut" style="margin:4px 0 0">Word problems. Write the full working, not just the answer.</p><ol class="hwq" start="5">'+h.n.map(q=>'<li>'+esc(q)+'</li>').join('')+'</ol></div>';}
+ x+='<div class="ex" style="margin-top:16px"><b>Tip:</b> Use the trick of the day, '+esc(t[1])+', wherever it fits. Your teacher checks the steps, not just the final answer.</div>';
+ app.innerHTML=x;wireTrial();wireDays(d=>{day=d;V.hw();});
+ const b=$('#hwD');if(b&&!done)b.onclick=()=>{P.hwDone['d'+day]=1;P.xp=(P.xp||0)+20;save();toast('Day '+day+' homework marked as uploaded. +20 XP');V.hw();};};
+
+/* ---------- class notes ---------- */
+const norm=s=>String(s).toLowerCase().replace(/₹|rs\.?|,|\s|°|cm²|cm|m²|kg|litres?|l$|units?|years?|days?|=|x\s*=/g,'').replace(/−/g,'-');
+V.notes=function(){day=Math.min(day,unlocked(club()));const d=CT[club()][day-1],t=topic(day);
+ if(!d){app.innerHTML=head('Class notes','Day '+day+': '+esc(t[0]),'')+dayPicker(day)+'<div class="card"><h3 style="font-size:21px">These notes are still loading</h3><p class="mut" style="margin:6px 0 0">Check your internet and refresh the page. If it keeps happening, tell your teacher.</p></div>';wireDays(x=>{day=x;V.notes();});return;}
+ let h=head('Class notes','Day '+day+': '+esc(t[0]),'Trick of the day: '+esc(t[1]))+trialBar();
+ h+=dayPicker(day,null,x=>P.seen&&P.seen['d'+x]);
+ h+='<div class="card"><div class="sec" style="margin-top:0"><h3>'+I('book','#1D4ED8')+'The idea</h3><p style="margin:0">'+esc(d.c)+'</p></div>'+
+ '<div class="sec"><h3>'+I('bolt','#F59E0B')+'Trick of the day</h3><ol class="steps">'+d.s.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><div class="ex">Example: '+esc(d.e)+'</div></div>'+
+ '<div class="sec"><h3>'+I('shield','#DC2626')+'Exam trap</h3><div class="trap">'+esc(d.t)+'</div></div></div>'+
+ '<div class="case" style="margin-top:16px"><span class="kick" style="color:#FDE68A">'+I('search','#FDE68A')+'Mystery case: '+esc(t[2])+'</span><p style="margin-top:10px">'+esc(d.k)+'</p><div class="cq">'+d.q.map((q,i)=>'<div class="q"><b>'+esc(q[0])+'</b><div class="row" style="margin-top:8px"><input data-i="'+i+'" aria-label="Your answer"><button class="btn sm" data-c="'+i+'">Check</button><button class="btn sm" style="background:rgba(255,255,255,.14);box-shadow:none" data-s="'+i+'">Show answer</button></div><div class="res" id="r'+i+'"></div></div>').join('')+'</div></div>'+
+ '<div class="card" style="margin-top:16px"><h3 style="font-size:21px">Try these</h3>'+d.p.map((q,i)=>'<div style="margin-top:10px"><b>'+(i+1)+'. '+esc(q[0])+'</b> <button class="btn gh sm" data-p="'+i+'" style="margin-left:6px">Answer</button> <span id="p'+i+'" style="font-weight:700;color:#15803D"></span></div>').join('')+
+ '<div class="row" style="margin-top:18px"><button class="btn" id="dA">'+I('check','#fff')+'Start Daily 60 for Day '+day+'</button><button class="btn gh" id="dH">'+I('pen')+'Day '+day+' homework</button></div></div>';
+ app.innerHTML=h;P.seen=P.seen||{};if(!P.seen['d'+day]){P.seen['d'+day]=1;save();}
+ wireTrial();wireDays(x=>{day=x;V.notes();});
+ app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=+b.dataset.c,v=app.querySelector('input[data-i="'+i+'"]').value,ok=v.trim()&&norm(v)===norm(d.q[i][1]);const r=$('#r'+i);
+  r.style.color=ok?'#86EFAC':'#FCA5A5';r.textContent=ok?'Correct! Clue unlocked.':'Not yet. Check your working and try again.';if(ok&&!P['cq'+club()+day+'_'+i]){P['cq'+club()+day+'_'+i]=1;P.xp=(P.xp||0)+15;save();}});
+ app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const i=+b.dataset.s,r=$('#r'+i);r.style.color='#FDE68A';r.textContent='Answer: '+d.q[i][1];});
+ app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{$('#p'+b.dataset.p).textContent=d.p[+b.dataset.p][1];});
+ $('#dA').onclick=()=>go('daily',{day});$('#dH').onclick=()=>go('hw',{day});};
+
+/* ---------- quiz engine ---------- */
+const RK='vedya_mm_run_';
+function quiz(o){
+ // o: {title,sub,qs|gen,perQ,total,explain,hints,reveal,lives,adaptive,n,key,onDone,showLater}
+ let i=0,items=[],start=Date.now(),qStart=0,combo=0,best=0,lives=o.lives||0,lvl=1,streak=0,t1=null,t2=null,ended=false;
+ let qs=o.qs||[];
+ if(o.key){try{const s=JSON.parse(localStorage.getItem(RK+o.key)||'null');if(s&&s.qs&&s.qs.length===qs.length){qs=s.qs;items=s.items;i=items.length;}}catch(e){}}
+ const persist=()=>{if(o.key)try{localStorage.setItem(RK+o.key,JSON.stringify({qs,items}));}catch(e){}};
+ const clear=()=>{clearInterval(t1);clearTimeout(t2);};stopTimers.push(()=>{ended=true;clear();});
+ const getQ=()=>{if(o.gen)return o.gen(lvl);return qs[i];};
+ let cur=null,used=0;
+ function total(){return o.n||qs.length;}
+ function frame(){const tl=o.total?Math.max(0,o.total-Math.round((Date.now()-start)/1000)):null;
+  return '<div class="qz"><div class="qbar"><button class="btn gh sm" id="qx" aria-label="Leave">'+I('x')+'</button><span class="pb"><i style="width:'+(o.total?(100-tl/o.total*100):(i/total()*100))+'%"></i></span>'+
+  (o.total?'<span class="tmr" id="tt">'+I('clock')+tl+'s</span>':'<b style="font-variant-numeric:tabular-nums">'+(i+1)+' / '+total()+'</b>')+'</div>'+
+  '<div class="row sm-t" style="margin-bottom:10px;justify-content:space-between"><span class="chip">'+esc(o.title)+'</span><span class="row">'+
+  (o.lives?'<span class="chip no">'+I('shield')+lives+' shields</span>':'')+(o.adaptive?'<span class="chip v">Level '+lvl+'</span><span class="chip o">'+I('flame')+'Streak '+streak+'</span>':'')+(o.total?'<span class="chip o">Combo ×'+(1+Math.floor(combo/3))+'</span>':'')+(o.perQ?'<span class="tmr chip" id="pt">'+o.perQ+'s</span>':'')+'</span></div><div class="qcard" id="qc"></div></div>';}
+ function show(){if(ended)return;if(o.total&&(Date.now()-start)/1000>=o.total)return finish();if(!o.gen&&i>=qs.length)return finish();if(o.n&&i>=o.n)return finish();
+  cur=getQ();if(!cur)return finish();if(typeof cur.a!=='number'){cur.ans=cur.a;cur.a=cur.opts.indexOf(cur.a);}used=0;
+  app.innerHTML=frame();$('#qx').onclick=()=>{if(confirm('Leave this practice? '+(o.key?'Your answers so far are saved.':'This round will not be saved.')))go(o.back||'home');};
+  const qc=$('#qc');qc.innerHTML='<div class="sm-t mut">Question '+(i+1)+(cur.day?' · Day '+cur.day:'')+'</div><div class="qtxt">'+esc(cur.q)+'</div>'+(o.reveal?'<div class="mut sm-t" id="rv">Read carefully. Options appear in a moment…</div>':'')+'<div class="opts" id="op"'+(o.reveal?' hidden':'')+'>'+cur.opts.map((x,j)=>'<button class="opt" data-j="'+j+'"><span class="l">'+L[j]+'</span><span>'+esc(x)+'</span></button>').join('')+'</div>'+
+  (o.hints?'<div class="row" style="margin-top:14px"><button class="btn gh sm" id="hb">'+I('hint')+'Show a hint</button></div><div id="hn"></div>':'')+'<div id="fb"></div>';
+  const op=$('#op');const begin=()=>{qStart=Date.now();op.hidden=false;const rv=$('#rv');if(rv)rv.remove();
+   op.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.j));
+   if(o.perQ){let left=o.perQ;const pt=$('#pt');t1=setInterval(()=>{left--;if(pt){pt.textContent=left+'s';pt.classList.toggle('low',left<=3);}if(left<=0){clearInterval(t1);answer(-1);}},1000);}};
+  if(o.reveal)t2=setTimeout(begin,o.reveal);else begin();
+  if(o.total){const tt=$('#tt');clearInterval(t1);t1=setInterval(()=>{const tl=Math.max(0,o.total-Math.round((Date.now()-start)/1000));if(tt){tt.innerHTML=I('clock')+tl+'s';tt.classList.toggle('low',tl<=10);}if(tl<=0){clearInterval(t1);finish();}},500);}
+  const hb=$('#hb');if(hb)hb.onclick=()=>{used=1;hb.disabled=true;$('#hn').innerHTML='<div class="why">'+I('hint','#1D4ED8')+' '+esc(hintOf(cur))+'</div>';};}
+ function hintOf(q){const w=q.why||'';const cut=w.split(/[:.]/)[0];return cut.length>8?cut+'.':'Work it out step by step, then match your answer.';}
+ function answer(j){if(ended||cur.done)return;cur.done=1;if(!o.total)clearInterval(t1);
+  const sec=(Date.now()-qStart)/1000,ok=j===cur.a;
+  items.push({day:cur.day||day,k:cur.k,ok,sec:Math.round(sec*10)/10,j,hint:used});
+  if(ok){combo++;streak++;best=Math.max(best,combo);}else{combo=0;streak=0;if(o.lives)lives--;}
+  if(o.adaptive){if(streak&&streak%3===0&&lvl<2)lvl=2;if(!ok&&lvl>1)lvl=1;}
+  const op=$('#op');op.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;if(k===cur.a)b.classList.add('ok');if(k===j&&!ok)b.classList.add('no');});
+  i++;persist();
+  if(o.total){t2=setTimeout(show,ok?250:700);return;}
+  const showWhy=o.explain||(!ok&&!o.showLater);
+  const fb=$('#fb');const out=lives<=0&&o.lives;
+  fb.innerHTML=(o.showLater?'':'<div class="why'+(ok?'':' bad')+'"><b>'+(ok?pick(['Correct!','Spot on!','Case cracked!','Well done!']):(j<0?'Time up.':'Not quite.'))+'</b> '+(showWhy?esc(cur.why):'')+(!ok?' The answer is <b>'+esc(cur.opts[cur.a])+'</b>.':'')+'</div>')+
+   '<div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn" id="nx">'+(out?'See result':((!o.gen&&i>=qs.length)||(o.n&&i>=o.n)?'See result':'Next'))+I('arrow','#fff')+'</button></div>';
+  if(o.showLater){show();return;}
+  $('#nx').onclick=()=>out?finish():show();$('#nx').focus();}
+ const pick=a=>a[Math.floor(Math.random()*a.length)];
+ function finish(){if(ended)return;ended=true;clear();if(o.key)try{localStorage.removeItem(RK+o.key);}catch(e){}
+  const n=items.length,c=items.filter(x=>x.ok).length,sec=items.reduce((s,x)=>s+x.sec,0);
+  const extra=o.onDone?o.onDone(items,{best,lives}):null;save();
+  const pc=n?Math.round(c/n*100):0,r=40,cf=2*Math.PI*r;
+  app.innerHTML='<div class="qz"><div class="qcard res-top"><span class="kick">'+esc(o.title)+'</span><svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="'+r+'" fill="none" stroke="#E9EEF9" stroke-width="10"/><circle cx="50" cy="50" r="'+r+'" fill="none" stroke="url(#rg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+(cf*pc/100)+' '+cf+'" transform="rotate(-90 50 50)"/><defs><linearGradient id="rg"><stop offset="0" stop-color="#1D4ED8"/><stop offset="1" stop-color="#7C3AED"/></linearGradient></defs><text x="50" y="57" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="22" fill="#0B1B4D">'+pc+'%</text></svg>'+
+  '<h2 style="font-size:30px">'+(pc>=90?'Outstanding work, detective!':pc>=70?'Great job!':pc>=50?'Good effort. Keep going!':'Every case makes you sharper. Try again!')+'</h2>'+
+  '<div class="grid g3" style="margin-top:14px"><div class="card stat"><b>'+c+' / '+n+'</b><span>Correct</span></div><div class="card stat"><b>'+(n?Math.round(sec/n*10)/10:0)+'s</b><span>Per question</span></div><div class="card stat"><b>+'+(extra&&extra.xp!=null?extra.xp:0)+'</b><span>XP earned</span></div></div>'+(extra&&extra.note?'<p class="mut" style="margin:12px 0 0">'+extra.note+'</p>':'')+
+  '<div class="row" style="justify-content:center;margin-top:18px">'+(o.again?'<button class="btn" id="ag">Play again</button>':'')+'<button class="btn gh" id="rv2">Review answers</button><button class="btn gh" id="bk">Back</button></div><div id="rvl"></div></div></div>';
+  const ag=$('#ag');if(ag)ag.onclick=o.again;$('#bk').onclick=()=>go(o.back||'home');
+  $('#rv2').onclick=()=>{$('#rv2').remove();const all=o.qs?qs:o.log;$('#rvl').innerHTML='<div style="text-align:left;margin-top:16px">'+items.map((x,k)=>{const q=all[k];if(!q)return '';return '<div class="why'+(x.ok?'':' bad')+'" style="margin-top:8px"><b>'+(k+1)+'. '+esc(q.q)+'</b><br>Your answer: '+(x.j>=0?esc(q.opts[x.j]):'none')+(x.ok?'':' · Correct: <b>'+esc(q.opts[q.a])+'</b>')+'<br><span class="mut">'+esc(q.why)+'</span></div>';}).join('')+'</div>';};}
+ if(o.gen){o.log=[];const g=o.gen;o.gen=l=>{const q=g(l);if(q)o.log.push(q);return q;};}
+ show();}
+
+/* ---------- daily 60 ---------- */
+V.daily=function(){day=Math.min(day,unlocked(club()));const dl=(P.daily||{})[day]||{},t=topic(day),nA=CFG.partA||30,nB=CFG.partB||30;
+ const card=(k,lbl,n,desc,res,ic)=>'<div class="card"><div class="lk"><span class="ic '+ic+'">'+I(k==='a'?'check':'star','#fff')+'</span><div><h3>'+lbl+'</h3><p>'+n+' questions · '+desc+'</p></div></div>'+
+  (res?'<p style="margin:12px 0 0"><span class="chip ok">Best: '+res.c+' / '+res.n+' ('+R.pct(res.c,res.n)+'%)</span></p>':'')+
+  (localStorage.getItem(RK+U.uid+'_'+club()+'_'+day+k)?'<p class="sm-t mut" style="margin:8px 0 0">You have a round in progress.</p>':'')+
+  '<button class="btn sm" style="margin-top:14px" data-p="'+k+'">'+(localStorage.getItem(RK+U.uid+'_'+club()+'_'+day+k)?'Continue':res?'Practise again':'Start '+lbl)+'</button></div>';
+ app.innerHTML=head('Daily 60','Day '+day+': '+esc(t[0]),'After every class: Part A (easier) then Part B (harder). Explanations appear after each answer.')+trialBar()+dayPicker(day,null,x=>{const z=(P.daily||{})[x];return z&&z.a&&z.b;})+
+ '<div class="grid g2">'+card('a','Part A',nA,'warm-up level, today\'s topic and trick',dl.a,'')+card('b','Part B',nB,'harder level, includes earlier days',dl.b,'v')+'</div>';
+ wireTrial();wireDays(x=>{day=x;V.daily();});
+ app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const k=b.dataset.p,n=k==='a'?nA:nB;const qs=BK.set({club:club(),day,n,lvl:k==='a'?1:2,earlier:k==='a'?0:.3});
+  quiz({title:'Day '+day+' · Part '+k.toUpperCase(),qs,explain:true,key:U.uid+'_'+club()+'_'+day+k,back:'daily',
+   onDone:items=>R.record(P,{t:'daily',day,part:k,items})});});};
+
+/* ---------- focus tracks ---------- */
+V.tracks=function(){day=Math.min(day,unlocked(club()));
+ app.innerHTML=head('Focus tracks','What do you want to get better at?','Each track has its own game and its own kind of questions. Questions come from Day '+day+' and the days before it.')+trialBar()+dayPicker(day)+
+ '<div class="grid g2">'+TRACKS.map(t=>{const s=(P.tracks||{})[t.id];return '<button class="tr '+t.id+(P.track===t.id?' on':'')+'" data-t="'+t.id+'"><span class="tx"><span class="kick" style="color:#FDE68A">'+(P.track===t.id?'My track · ':'')+t.game+'</span><h3>'+t.name+'</h3><p>'+t.blurb+'</p></span><span class="g">'+t.g+(s?' · '+R.pct(s.c,s.n)+'% so far':'')+'</span>'+VD.svg(VD.get(t.vd),{glyphs:false})+'</button>';}).join('')+'</div>';
+ wireTrial();wireDays(x=>{day=x;V.tracks();});
+ app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{P.track=b.dataset.t;save();play(P.track);});};
+function play(tid){const t=TRACKS.find(x=>x.id===tid),cfg=BK.TRACKS[tid],cl=club(),d=day;
+ const again=()=>play(tid),back='tracks',done=items=>R.record(P,{t:'track',track:tid,day:d,items});
+ if(tid==='concept')quiz({title:t.game,qs:BK.set({club:cl,day:d,n:15,lvl:1,kinds:cfg.kinds,earlier:.3}),explain:true,again,back,onDone:done});
+ else if(tid==='accuracy')quiz({title:t.game,qs:BK.set({club:cl,day:d,n:15,lvl:2,kinds:cfg.kinds,earlier:.3}),explain:true,reveal:1500,lives:3,again,back,
+  onDone:(items,m)=>{const r=done(items);return {xp:r.xp,note:m.lives>0?'You finished with '+m.lives+' shield'+(m.lives>1?'s':'')+' left.':'All shields used. Slow down and check every option next time.'};}});
+ else if(tid==='speed'){const pool=BK.set({club:cl,day:d,n:80,lvl:1,kinds:cfg.kinds,earlier:.3});let k=0;
+  quiz({title:t.game,gen:()=>pool[k++],total:90,again,back,onDone:(items,m)=>{const c=items.filter(x=>x.ok).length;const r=R.record(P,{t:'track',track:tid,day:d,items,xp:c*10+m.best*5});return {xp:r.xp,note:'Best combo: '+m.best+' in a row.'};}});}
+ else{const p1=BK.set({club:cl,day:d,n:30,lvl:1,kinds:cfg.kinds,earlier:.2}),p2=BK.set({club:cl,day:d,n:30,lvl:2,kinds:cfg.kinds,earlier:.2});let a=0,b=0;
+  quiz({title:t.game,gen:l=>l>1?p2[b++]:p1[a++],n:12,adaptive:true,hints:true,explain:true,again,back,onDone:items=>{const c=items.filter(x=>x.ok).length,h=items.filter(x=>x.ok&&x.hint).length;
+   const r=R.record(P,{t:'track',track:tid,day:d,items,xp:(c-h)*10+h*5});return {xp:r.xp,note:h?'You used a hint on '+h+' question'+(h>1?'s':'')+'. Try one round without hints next.':'No hints used. Your confidence is growing!'};}});}}
+
+/* ---------- tests ---------- */
+V.tests=function(){const u=unlocked(club());const T=[[1,'Entry test','Your starting point for speed and accuracy.'],[8,'Mid-course test','Days 1 to 7: see how far you have come.'],[15,'Final test','All 15 days. Beat your Entry test score.']];
+ app.innerHTML=head('Tests','Test series','20 questions in 15 minutes. Answers are shown at the end.')+trialBar()+'<div class="grid g3">'+T.map(t=>{const x=(P.tests||{})[t[0]],open=u>=t[0],tl=trialLocked(t[0]);
+  return '<div class="card"><div class="lk"><span class="ic '+(t[0]===1?'c':t[0]===8?'':'v')+'">'+I(open?'clip':'lock','#fff')+'</span><div><h3>'+t[1]+'</h3><p>'+t[2]+'</p></div></div>'+(x?'<p style="margin:12px 0 0"><span class="chip ok">Best '+x.c+' / '+x.n+'</span></p>':'')+
+  (tl?'<button class="btn sm" style="margin-top:14px" data-enrol="1">'+I('lock','#fff')+'Enrol to unlock</button></div>':'<button class="btn sm" style="margin-top:14px" data-t="'+t[0]+'" '+(open?'':'disabled')+'>'+(open?(x?'Take again':'Start test'):'Opens on Day '+t[0])+'</button></div>');}).join('')+'</div>';
+ const e=(P.tests||{})[1],f=(P.tests||{})[15];if(e&&f)app.insertAdjacentHTML('beforeend','<div class="card" style="margin-top:16px"><h3 style="font-size:21px">Your growth</h3><p class="mut" style="margin:6px 0 0">Entry test '+R.pct(e.c,e.n)+'% → Final test '+R.pct(f.c,f.n)+'%</p></div>');
+ wireTrial();app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const d=+b.dataset.t;const qs=BK.set({club:club(),day:d,n:20,lvl:d===1?1:2});
+  quiz({title:T.find(x=>x[0]===d)[1],qs,total:900,showLater:true,back:'tests',onDone:items=>R.record(P,{t:'test',day:d,items})});});};
+
+/* ---------- arena ---------- */
+V.battle=function(o){if(!window.MMA){app.innerHTML='<div class="card">The arena could not load. Refresh the page.</div>';return;}
+ const bc=(o&&o.club)||club(),own=bc===club();MMA.mount(app,{profile:P,club:bc,day:Math.min((o&&o.gday)||day,schedOpen(bc)),unlocked:schedOpen(bc),track:P.track||'speed',bank:BK,vedyons:VD,
+  save:res=>{if(!own){toast('Practice round. Only your own class counts in your report.');return;}const a=P.arena=P.arena||{w:0,l:0,battles:0,bestCombo:0};a.battles++;res.win?a.w++:a.l++;a.bestCombo=Math.max(a.bestCombo||0,res.combo||0);
+   R.record(P,{t:'arena',track:res.track,day:res.day,items:res.items,xp:res.xp});if(res.vedyon)P.vedyon=res.vedyon;save();},
+  pick:id=>{P.vedyon=id;save();}});};
+
+V.arena=function(o){if(!window.MMG){app.innerHTML='<div class="card">The games could not load. Refresh the page.</div>';return;}
+ MMG.mount(app,{profile:P,club:club(),cls:String(P.cls||''),schedOpen,bank:BK,clubs:CL,vedyons:VD,icon:I,esc,toast,pick:o&&o.pick,
+  battle:(bc,gday)=>go('battle',{club:bc,gday}),
+  record:res=>{P.games=P.games||{};const g=P.games[res.key]=P.games[res.key]||{plays:0,best:0,stars:0};g.plays++;g.best=Math.max(g.best,res.score||0);g.stars=Math.max(g.stars,res.stars||0);
+   if(res.counts&&res.items&&res.items.length)R.record(P,{t:'game',day:res.day,items:res.items,xp:res.xp});save();}});};
+
+/* ---------- build a mystery ---------- */
+V.build=function(){const cs=P.cases||[];
+ app.innerHTML=head('Build a mystery','Create your own Maths case','Write a short story, hide a Maths question inside it, and give three wrong answers that look right. Then play it or send it to a friend.')+
+ '<div class="grid g2"><div class="card"><label for="bt">Case title</label><input id="bt" maxlength="60" placeholder="e.g. The Missing Mangoes">'+
+ '<label for="bs">Story</label><textarea id="bs" maxlength="400" placeholder="Set the scene in two or three lines."></textarea>'+
+ '<label for="bq">Maths question</label><input id="bq" maxlength="160" placeholder="e.g. 3/4 of 48 mangoes were stolen. How many?">'+
+ '<label for="ba">Correct answer</label><input id="ba" maxlength="40">'+
+ '<label>Three wrong answers that look right</label><div class="grid g3" style="gap:8px"><input id="w1" maxlength="40" aria-label="Wrong answer 1"><input id="w2" maxlength="40" aria-label="Wrong answer 2"><input id="w3" maxlength="40" aria-label="Wrong answer 3"></div>'+
+ '<label for="bw">Why it works (the clue)</label><input id="bw" maxlength="160" placeholder="e.g. 48 ÷ 4 = 12, and 12 × 3 = 36.">'+
+ '<div class="err" id="er"></div><div class="row"><button class="btn" id="sv">'+I('plus','#fff')+'Save my mystery</button><button class="btn gh" id="ex">Fill an example</button></div></div>'+
+ '<div><div class="card"><h3 style="font-size:21px">My mysteries ('+cs.length+')</h3>'+(cs.length?cs.map((c,i)=>'<div style="border-top:1px solid var(--line);padding:12px 0;margin-top:10px"><b>'+esc(c.title)+'</b><p class="mut sm-t" style="margin:4px 0 8px">'+esc(c.story)+'</p><div class="row"><a class="btn gh sm" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('Can you crack my Maths mystery? '+c.title+': '+c.story+' '+c.q+' Options: '+shuf([c.a,c.w[0],c.w[1],c.w[2]]).join(' / '))+'">'+I('wa')+'Send to a friend</a><button class="btn gh sm" data-del="'+i+'">Delete</button></div></div>').join('')+
+  '<button class="btn" style="margin-top:12px" id="pl">'+I('play','#fff')+'Play my mysteries</button>':'<p class="mut">Your mysteries will appear here.</p>')+'</div></div></div>';
+ $('#ex').onclick=()=>{const e={bt:'The Missing Mangoes',bs:'Grandpa counted 48 mangoes at night. In the morning, a monkey had taken three quarters of them.',bq:'How many mangoes did the monkey take?',ba:'36',w1:'12',w2:'32',w3:'16',bw:'48 ÷ 4 = 12, and 12 × 3 = 36.'};for(const k in e)$('#'+k).value=e[k];};
+ $('#sv').onclick=()=>{const g=k=>$('#'+k).value.trim();const c={title:g('bt'),story:g('bs'),q:g('bq'),a:g('ba'),w:[g('w1'),g('w2'),g('w3')],why:g('bw')};
+  if(!c.title||!c.q||!c.a||c.w.some(x=>!x))return $('#er').textContent='Fill the title, question, answer and all three wrong answers.';
+  if(new Set([c.a].concat(c.w).map(x=>x.toLowerCase())).size<4)return $('#er').textContent='All four answers must be different.';
+  P.cases=(P.cases||[]).concat([c]).slice(-20);P.xp=(P.xp||0)+30;save();toast('Mystery saved. +30 XP');V.build();};
+ app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{P.cases.splice(+b.dataset.del,1);save();V.build();});
+ const pl=$('#pl');if(pl)pl.onclick=()=>{const qs=shuf(cs.slice()).map(c=>{const o=shuf([c.a].concat(c.w));return {q:c.title+': '+c.q,opts:o,a:o.indexOf(c.a),why:c.why||'',k:'concept',day:0};});
+  quiz({title:'My mysteries',qs,explain:true,back:'build',onDone:()=>({xp:0})});};};
+function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* ---------- report ---------- */
+V.report=function(){app.innerHTML=head('My report','How '+esc(P.name.split(' ')[0])+' is doing',esc(C().name)+' · updated as you practise',
+ '<div class="row no-print">'+(P.parent?'<a class="btn gh sm" target="_blank" rel="noopener" href="https://wa.me/91'+esc(P.parent.slice(-10))+'?text='+encodeURIComponent(R.summary(P))+'">'+I('wa')+'Send to parent</a>':'')+'<button class="btn gh sm" id="pr">Print</button>'+((P.tests||{})[15]?'<button class="btn sm" id="cert">'+I('chart')+'My certificate</button>':'')+'</div>')+((P.tests||{})[15]?'':'<p class="mut no-print" style="margin:0 0 12px;font-size:14px">Finish the Day 15 Final test to unlock your VEDYA certificate of completion.</p>')+R.render(P)+enrol();
+ $('#pr').onclick=()=>window.print();const ce=$('#cert');if(ce)ce.onclick=cert;};
+function cert(){const w=window.open('','_blank');if(!w){alert('Please allow pop-ups to open your certificate.');return;}
+ const logo=new URL('../images/vedya-logo.png',location.href).href,f=(P.tests||{})[15],d=new Date(f&&f.at||Date.now()).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+ w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>VEDYA Certificate</title><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet"><style>@page{size:A4 landscape;margin:0}body{margin:0;font-family:Inter,sans-serif;color:#0B1B4D;background:#EEF2FB}.c{box-sizing:border-box;width:297mm;height:210mm;margin:0 auto;background:#fff;padding:14mm;position:relative}.b{border:3px solid transparent;border-image:linear-gradient(120deg,#1D4ED8,#06B6D4 55%,#7C3AED) 1;height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10mm}img{height:22mm}h1{font:800 46px "Baloo 2",sans-serif;margin:8mm 0 2mm;background:linear-gradient(120deg,#1D4ED8,#06B6D4 55%,#7C3AED);-webkit-background-clip:text;background-clip:text;color:transparent}.k{font:700 13px Inter;letter-spacing:.2em;text-transform:uppercase;color:#4A5878}.n{font:800 40px "Baloo 2",sans-serif;margin:6mm 0 2mm;border-bottom:2px solid #C7D7FE;padding:0 12mm 2mm}p{font-size:17px;color:#4A5878;max-width:190mm;margin:3mm 0}.s{display:flex;gap:40mm;margin-top:12mm;font-size:13px;color:#4A5878}.s b{display:block;color:#0B1B4D;font-size:15px;border-top:1px solid #C7D7FE;padding-top:2mm;margin-top:10mm;min-width:50mm}.pb{position:fixed;right:16px;top:16px;font:700 15px Inter;border:0;border-radius:999px;padding:12px 20px;color:#fff;background:linear-gradient(120deg,#1D4ED8,#06B6D4 55%,#7C3AED);cursor:pointer}@media print{.pb{display:none}body{background:#fff}}</style></head><body><button class="pb" onclick="print()">Print or save as PDF</button><div class="c"><div class="b"><img src="'+logo+'" alt="VEDYA"><h1>Certificate of Completion</h1><div class="k">This is to certify that</div><div class="n">'+esc(P.name)+'</div><p>has successfully completed the VEDYA Maths Mysteries 15-day short course, <b>'+esc(C().name)+'</b>, building speed, accuracy and confidence through daily tricks, mystery cases and practice.</p><div class="s"><div>Date<b>'+d+'</b></div><div>VEDYA Academic Team<b>We Don\'t Just Teach! We Do Care!</b></div></div></div></div></body></html>');w.document.close();}
+
+/* ---------- profile ---------- */
+$('#me').onclick=()=>{const m=document.createElement('div');m.className='mdl';const opts=P.cls==='7'?['c67','c78']:[P.club];
+ m.innerHTML='<div class="mb" style="max-width:480px"><button class="x" aria-label="Close">'+I('x')+'</button><span class="kick">My profile</span><h2 style="font-size:28px;margin-top:6px">'+esc(P.name)+'</h2><p class="mut" style="margin:4px 0 0">'+esc(P.email)+' · Class '+esc(P.cls)+'</p>'+
+ '<label for="pn">Student name</label><input id="pn" value="'+esc(P.name)+'">'+(opts.length>1?'<label for="pc">Club</label><select id="pc">'+opts.map(k=>'<option value="'+k+'"'+(k===P.club?' selected':'')+'>'+CL[k].name+'</option>').join('')+'</select>':'')+
+ '<label for="pp">Parent WhatsApp number</label><input id="pp" inputmode="tel" value="'+esc(P.parent||'')+'"><div class="row" style="margin-top:18px"><button class="btn" id="ps">Save</button><button class="btn gh" id="lo">Log out</button></div>'+
+ (MMS.synced?'':'<p class="sm-t mut" style="margin:12px 0 0">Your progress is saved on this device.</p>')+'</div>';
+ document.body.appendChild(m);const close=()=>m.remove();m.querySelector('.x').onclick=close;m.onclick=e=>{if(e.target===m)close();};
+ m.querySelector('#ps').onclick=()=>{const n=m.querySelector('#pn').value.trim();if(n.length>1)P.name=n;const pc=m.querySelector('#pc');if(pc)P.club=pc.value;P.parent=m.querySelector('#pp').value.replace(/\D/g,'').slice(-10);save();close();$('#who').textContent=CL[P.club].name;go(view);};
+ m.querySelector('#lo').onclick=async()=>{await MMS.flush();await MMS.logout();location.replace('index.html?m=login');};};
+
+/* ---------- start ---------- */
+let started=false;
+MMS.onUser(async u=>{if(started)return;if(!u){location.replace('index.html?m=login');return;}started=true;U=u;
+ P=await MMS.load(u);if(!P||!P.club||!CL[P.club]){location.replace('index.html');return;}
+ try{ENR=await MMS.enrolled(u);}catch(e){ENR=false;}
+ if(ENR){try{const k=await MMS.courseKey(u);await MML.open(k);}catch(e){}}
+ try{MK=await MMS.marks(u.uid);creditMarks();}catch(e){MK={};}
+ $('#who').textContent=CL[P.club].name+(ENR?'':' · Free trial');$('#me').hidden=false;day=Math.min(unlocked(P.club),15);if(!((window.MM_SCHEDULE||{})[P.club]||{}).start){for(let d=1;d<=day;d++){const x=(P.daily||{})[d];if(!(x&&x.a&&x.b)){day=d;break;}}}
+ const v=(location.hash||'').slice(1);go(VIEWS.some(x=>x[0]===v)||v==='battle'?(v==='battle'?'arena':v):'home');});
+window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(P&&VIEWS.some(x=>x[0]===v)&&v!==view)go(v);});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trigo for your journey · VEDYA Maths Mysteries</title>
+<link rel="icon" href="../../favicon.ico">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#F2F5FF;--mut:#AAB5E0;--edge:rgba(255,255,255,.14);--cy:#22D3EE;--vi:#8B5CF6;--gold:#FBBF24;--ok:#22C55E;--no:#FB3B6A}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;background:radial-gradient(900px 500px at 15% -10%,rgba(47,107,255,.35),transparent 60%),radial-gradient(800px 500px at 100% 10%,rgba(139,92,246,.3),transparent 60%),#070B26}
+.top{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px max(4vw,14px);background:rgba(7,11,38,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--edge)}
+.logo{background:#fff;border-radius:12px;padding:4px 10px;display:flex}.logo img{height:34px;display:block}
+.ttl b{display:block;font:800 19px 'Playfair Display',Georgia,serif;line-height:1.1}.ttl span{font-size:12.5px;color:var(--mut)}
+.pills{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}.pill{border:1px solid var(--edge);background:rgba(255,255,255,.06);border-radius:99px;padding:5px 12px;font-weight:800;font-size:14px;white-space:nowrap}.pill b{color:var(--gold)}
+a.bk{color:#fff;text-decoration:none;font-weight:700;font-size:14px;border:1px solid var(--edge);border-radius:99px;padding:7px 14px;display:inline-flex;align-items:center;gap:6px}
+main{max-width:1000px;margin:0 auto;padding:18px max(4vw,12px) 50px;display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid var(--edge);border-radius:22px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.tower svg{width:100%;display:block}
+.kick{color:var(--cy);font-weight:800;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase}
+h1{font:800 clamp(30px,5vw,44px)/1.1 'Playfair Display',Georgia,serif;margin:6px 0 8px}
+h2{font:800 24px/1.2 'Playfair Display',Georgia,serif;margin:4px 0 6px}
+p{margin:0 0 12px;color:#D5DCFA}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:99px;padding:12px 22px;font:800 15px Inter,sans-serif;color:#fff;cursor:pointer;background:linear-gradient(120deg,#2F6BFF,#22D3EE 55%,#8B5CF6);box-shadow:0 10px 24px rgba(47,107,255,.35);text-decoration:none}
+.btn.gh{background:transparent;border:1px solid var(--edge);box-shadow:none}
+.q{font:700 19px/1.45 Inter,sans-serif;margin:8px 0 14px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts button{border:1px solid var(--edge);background:rgba(255,255,255,.07);color:#fff;border-radius:14px;padding:13px;font:700 16.5px Inter,sans-serif;cursor:pointer;min-height:54px}
+.opts button:hover:not(:disabled){border-color:var(--cy)}.opts button.right{background:rgba(34,197,94,.25);border-color:var(--ok)}.opts button.wrong{background:rgba(251,59,106,.25);border-color:var(--no)}
+.fb{min-height:24px;margin-top:12px;font-size:14.5px;color:#D5DCFA}.fb b.ok{color:#4ADE80}.fb b.no{color:#FB7185}
+.dots{display:flex;gap:6px;margin:4px 0 0}.dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.18)}.dots i.ok{background:var(--ok)}.dots i.no{background:var(--no)}
+.guide{display:flex;gap:12px;align-items:center;margin-top:14px}.guide .vd{width:64px;height:64px;flex:none}.guide p{margin:0;font-size:14px}
+.shard{animation:glow 1.6s ease-in-out infinite}@keyframes glow{50%{opacity:.55}}
+.cls{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}.cls button{border:1px solid var(--edge);background:rgba(255,255,255,.06);color:#fff;border-radius:12px;padding:8px 14px;font:800 14px Inter,sans-serif;cursor:pointer}.cls button.on{background:linear-gradient(120deg,#2F6BFF,#8B5CF6);border-color:transparent}
+@media(max-width:760px){main{grid-template-columns:1fr}.tower{order:2}.opts{grid-template-columns:1fr}.q{font-size:17px}}
+</style>
+</head>
+<body>
+<header class="top"><a class="logo" href="../dashboard.html#arena" aria-label="Back to the dashboard"><img src="../../images/vedya-logo.png" alt="VEDYA"></a>
+<div class="ttl"><b>Trigo for your journey</b><span>VEDYA Maths Mysteries · Vedyon Game Arena</span></div>
+<div class="pills"><span class="pill">Shards <b id="sh">0 / 5</b></span><span class="pill">Time <b id="tm">9:00</b></span></div>
+<a class="bk" href="../dashboard.html#arena"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>Game Arena</a></header>
+<main><section class="card tower" aria-label="The tower"><div id="tw"></div><div class="guide" id="gd"></div></section><section class="card" id="pl"></section></main>
+<script src="../vedyons.js"></script>
+<script>
+(function(){
+const Q=new URLSearchParams(location.search);let CLS=['6','7','8','9'].includes(Q.get('c'))?Q.get('c'):'9';const OWN=Q.get('own')==='1';const ORIG=CLS;
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pk=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const M=(q,a,w,why)=>({q,a:String(a),w:Array.from(new Set(w.map(String))).filter(x=>x!==String(a)).slice(0,3),why});
+const gcd=(a,b)=>b?gcd(b,a%b):a,fr=(n,d)=>{const g=gcd(n,d);return d/g===1?String(n/g):(n/g)+'/'+(d/g);};
+const TRIP=[[3,4,5],[5,12,13],[8,15,17],[7,24,25],[6,8,10],[9,12,15],[20,21,29]];
+const G={
+ angType:()=>{const t=pk([['acute',R(10,85)],['right',90],['obtuse',R(95,175)],['straight',180],['reflex',R(190,350)]]);return M('An angle measures '+t[1]+'°. What type of angle is it?',t[0]+' angle',['acute angle','right angle','obtuse angle','straight angle','reflex angle'],'Acute < 90° < obtuse < 180° < reflex. Exactly 90° is right, exactly 180° is straight.');},
+ triSum:()=>{const a=R(30,80),b=R(20,150-a);return M('Two angles of a triangle are '+a+'° and '+b+'°. Find the third angle.',(180-a-b)+'°',[(180-a-b+10)+'°',(360-a-b)+'°',(a+b)+'°'],'The angles of a triangle add up to 180°: 180 − '+a+' − '+b+' = '+(180-a-b)+'.');},
+ compSup:()=>{const c=pk([90,180]),x=R(15,c-15);return M('What is the '+(c===90?'complement':'supplement')+' of '+x+'°?',(c-x)+'°',[(180+90-c-x+ (c===90?0:0))+'°',(c===90?180-x:90-x)+'°',(c-x+10)+'°'].filter(v=>!v.startsWith('-')),(c===90?'Complementary angles add to 90°.':'Supplementary angles add to 180°.')+' '+c+' − '+x+' = '+(c-x)+'.');},
+ extAng:()=>{const a=R(30,70),b=R(30,80);return M('In a triangle, the two interior opposite angles are '+a+'° and '+b+'°. Find the exterior angle.',(a+b)+'°',[(180-a-b)+'°',(a+b+10)+'°',(180-a)+'°'],'An exterior angle equals the sum of the two interior opposite angles: '+a+' + '+b+' = '+(a+b)+'.');},
+ shadow:()=>{const k=R(2,6),h=R(2,4),s=R(2,5);return M('A pole '+h+' m tall casts a shadow '+s+' m long. At the same time a tower casts a shadow '+(s*k)+' m long. How tall is the tower?',(h*k)+' m',[(s*k*h)+' m',(h*k+s)+' m',(s*k+h)+' m'],'Same sun, same ratio: height ÷ shadow stays equal. '+h+'/'+s+' = ?/'+(s*k)+', so the tower is '+(h*k)+' m.');},
+ pyth:()=>{const t=pk(TRIP),k=pk([1,1,2]),a=t[0]*k,b=t[1]*k,c=t[2]*k;return pk([()=>M('A right triangle has legs '+a+' cm and '+b+' cm. Find the hypotenuse.',c+' cm',[(a+b)+' cm',(c+1)+' cm',(c-1)+' cm'],a+'² + '+b+'² = '+(a*a+b*b)+' = '+c+'².'),
+  ()=>M('The hypotenuse of a right triangle is '+c+' cm and one leg is '+a+' cm. Find the other leg.',b+' cm',[(c-a)+' cm',(b+1)+' cm',(b+2)+' cm'],c+'² − '+a+'² = '+(c*c-a*a)+' = '+b+'².')])();},
+ sides:()=>{const nm=pk(['opposite','adjacent','hypotenuse']);return M('In right triangle ABC, the right angle is at B. Looking from angle A, which side is the '+nm+'?',nm==='opposite'?'BC':nm==='adjacent'?'AB':'AC',['AB','BC','AC','AB + BC'],'The hypotenuse faces the right angle (AC). From A, the side across is BC (opposite) and the side touching A is AB (adjacent).');},
+ slope:()=>{const t=pk(TRIP);return M('A ramp rises '+t[0]+' m over a sloping length of '+t[2]+' m. What is the ratio rise : slope length, as a fraction?',fr(t[0],t[2]),[fr(t[1],t[2]),fr(t[0],t[1]),fr(t[2],t[0])],'Rise ÷ slope length = '+t[0]+'/'+t[2]+'. In Class 10 this ratio gets a name: sin.');},
+ ratio:()=>{const t=pk(TRIP),f=pk(['sin','cos','tan']);const a={sin:fr(t[0],t[2]),cos:fr(t[1],t[2]),tan:fr(t[0],t[1])}[f];return M('In a right triangle, the side opposite angle θ is '+t[0]+', the adjacent side is '+t[1]+' and the hypotenuse is '+t[2]+'. Find '+f+' θ.',a,[fr(t[0],t[2]),fr(t[1],t[2]),fr(t[0],t[1]),fr(t[1],t[0]),fr(t[2],t[0])],'sin = opposite/hypotenuse, cos = adjacent/hypotenuse, tan = opposite/adjacent.');},
+ std:()=>{const T=[['sin 30°','1/2'],['cos 60°','1/2'],['sin 90°','1'],['cos 0°','1'],['tan 45°','1'],['sin 60°','√3/2'],['cos 30°','√3/2'],['tan 60°','√3'],['tan 30°','1/√3'],['sin 45°','1/√2'],['cos 90°','0'],['tan 0°','0']],t=pk(T);return M('What is the value of '+t[0]+'?',t[1],['1/2','√3/2','1/√2','√3','1','0','1/√3'],'Learn the table: sin goes 0, 1/2, 1/√2, √3/2, 1 for 0°, 30°, 45°, 60°, 90°, and cos runs the same list backwards.');},
+ ident:()=>{const t=pk(TRIP);return M('If sin A = '+fr(t[0],t[2])+' and A is acute, find cos A.',fr(t[1],t[2]),[fr(t[2],t[1]),fr(t[0],t[1]),fr(t[2]-t[0],t[2])],'Use sin²A + cos²A = 1: cos²A = 1 − '+t[0]*t[0]+'/'+t[2]*t[2]+' = '+t[1]*t[1]+'/'+t[2]*t[2]+'.');},
+ hd:()=>{const d=pk([10,15,20,25,30,40,50]),ang=pk([30,45,60]);const a=ang===45?d+' m':ang===60?d+'√3 m':(d%3?d+'/√3 m':(d/3)+'√3 m');return M('From a point '+d+' m from the foot of a tower, the angle of elevation of the top is '+ang+'°. How tall is the tower?',a,[d+' m',d+'√3 m',(d%3?d+'/√3 m':(d/3)+'√3 m'),(2*d)+' m'],'height = distance × tan '+ang+'° = '+d+' × '+(ang===45?'1':ang===60?'√3':'1/√3')+'.');}};
+const FLOORS={'6':[['The Gate of Angles','angType'],['The Triangle Hall','triSum'],['The Twin Stairs','compSup'],['The Exterior Bridge','extAng'],['The Shadow Roof','shadow']],
+ '7':[['The Triangle Hall','triSum'],['The Exterior Bridge','extAng'],['The Twin Stairs','compSup'],['The Pythagoras Lift','pyth'],['The Shadow Roof','shadow']],
+ '8':[['The Pythagoras Lift','pyth'],['The Naming Room','sides'],['The Ramp of Ratios','slope'],['The Exterior Bridge','extAng'],['The Shadow Roof','shadow']],
+ '9':[['The Ratio Gate','ratio'],['The Table of Values','std'],['The Identity Vault','ident'],['The Naming Room','sides'],['The Tower Top','hd']]};
+let st;const tw=document.getElementById('tw'),pl=document.getElementById('pl'),gd=document.getElementById('gd');const T=[];
+function tower(){const f=st?st.f:0,sh=st?st.sh:[];let g='<svg viewBox="0 0 220 330" role="img" aria-label="Tower with five floors"><defs><linearGradient id="tg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#312E81"/><stop offset="1" stop-color="#0B1B4D"/></linearGradient></defs>';
+ for(let i=0;i<18;i++)g+='<circle cx="'+R(4,216)+'" cy="'+R(4,120)+'" r="'+(Math.random()*1.4+.4).toFixed(1)+'" fill="#fff" opacity=".7"/>';
+ g+='<path d="M110 10l34 40H76z" fill="#6D28D9"/>';
+ for(let i=0;i<5;i++){const y=50+i*54,on=sh[4-i],cur=st&&!st.done&&f===4-i;g+='<rect x="70" y="'+y+'" width="80" height="50" rx="4" fill="url(#tg)" stroke="'+(cur?'#22D3EE':'rgba(255,255,255,.2)')+'" stroke-width="'+(cur?2.5:1)+'"/><rect x="84" y="'+(y+14)+'" width="14" height="20" rx="7" fill="'+(on?'#FDE68A':'#1E293B')+'"/><rect x="122" y="'+(y+14)+'" width="14" height="20" rx="7" fill="'+(on?'#FDE68A':'#1E293B')+'"/>'+
+  '<path d="M180 '+(y+12)+'l10 13-10 15-10-15z" fill="'+(on===true?'#22D3EE':on===false?'#475569':'rgba(255,255,255,.12)')+'" class="'+(on===true?'shard':'')+'"/><text x="62" y="'+(y+30)+'" text-anchor="end" font-size="11" fill="#AAB5E0" font-family="Inter">'+(5-i)+'</text>';}
+ g+='<rect x="40" y="320" width="140" height="8" rx="4" fill="#1E293B"/></svg>';tw.innerHTML=g;
+ document.getElementById('sh').textContent=(st?st.sh.filter(x=>x===true).length:0)+' / 5';}
+function guide(t){const V=window.MM_VEDYONS;gd.innerHTML=(V?V.svg(V.get('fractyl'),{mood:'happy',glyphs:false}):'')+'<p>'+esc(t)+'</p>';}
+function intro(){tower();guide('I am Fractyl. Climb five floors of the tower. Win two of three questions on a floor to collect its crystal shard.');
+ pl.innerHTML='<span class="kick">Vedyon Game Arena</span><h1>Trigo for your journey</h1><p>Angles, triangles and ratios carry you all the way to Class 10 trigonometry. Each class has its own route up the tower, and it takes about 6 minutes.</p>'+
+ '<div class="cls" role="tablist">'+['6','7','8','9'].map(c=>'<button data-c="'+c+'" class="'+(c===CLS?'on':'')+'">Class '+c+(c===ORIG&&OWN?' · yours':'')+'</button>').join('')+'</div><p style="font-size:14px">'+(CLS===ORIG&&OWN?'This is your class route, so your shards add XP to your report.':'Practice route. Only your own class route counts in your report.')+'</p><button class="btn" id="go">Start the climb</button>';
+ pl.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{CLS=b.dataset.c;intro();});document.getElementById('go').onclick=start;}
+function start(){st={f:0,i:0,fok:0,sh:[],ok:0,n:0,items:[],t:0,done:false};const t0=Date.now();
+ T.push(setInterval(()=>{st.t=Math.floor((Date.now()-t0)/1000);const l=Math.max(0,540-st.t);document.getElementById('tm').textContent=Math.floor(l/60)+':'+String(l%60).padStart(2,'0');if(!l)end();},1000));ask();}
+function ask(){tower();const fl=FLOORS[CLS][st.f];let q;for(let k=0;k<8;k++){q=G[fl[1]]();if(q.w.length>=3)break;}
+ const opts=[q.a].concat(q.w);for(let z=opts.length-1;z>0;z--){const y=Math.floor(Math.random()*(z+1));[opts[z],opts[y]]=[opts[y],opts[z]];}
+ guide(['Read the question twice. The trap is usually in one word.','Sketch the triangle in your head first.','Two out of three wins the shard.'][st.i]);const qt=Date.now();
+ pl.innerHTML='<span class="kick">Floor '+(st.f+1)+' of 5 · Class '+CLS+'</span><h2>'+esc(fl[0])+'</h2><div class="dots">'+[0,1,2].map(i=>'<i class="'+(st.res&&st.res[i]!=null?(st.res[i]?'ok':'no'):'')+'"></i>').join('')+'</div><div class="q">'+esc(q.q)+'</div><div class="opts">'+opts.map((o,j)=>'<button data-j="'+j+'">'+esc(o)+'</button>').join('')+'</div><div class="fb" aria-live="polite"></div>';
+ st.res=st.res||[];pl.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const ok=opts[+b.dataset.j]===q.a;st.n++;if(ok){st.ok++;st.fok++;}st.res[st.i]=ok;st.items.push({k:'concept',ok,sec:Math.round((Date.now()-qt)/1000)});
+  pl.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(opts[+x.dataset.j]===q.a)x.classList.add('right');});if(!ok)b.classList.add('wrong');
+  pl.querySelector('.fb').innerHTML=(ok?'<b class="ok">Correct.</b> ':'<b class="no">Not quite.</b> ')+esc(q.why);
+  T.push(setTimeout(next,ok?1300:2600));});}
+function next(){st.i++;if(st.i>=3||st.fok>=2||(st.i-st.fok)>=2){st.sh[st.f]=st.fok>=2;st.f++;st.i=0;st.fok=0;st.res=[];if(st.f>=5)return end();}ask();}
+function end(){if(st.done)return;st.done=true;T.forEach(t=>{clearInterval(t);clearTimeout(t);});tower();const n=st.sh.filter(x=>x===true).length,win=n>=4,stars=n===5?3:n===4?2:n>=3?1:0,score=st.ok*10+(win?50:0),counts=CLS===ORIG&&OWN;
+ try{localStorage.setItem('vedya_mm_pending_game',JSON.stringify({key:'k'+CLS+'-trigo',score,stars,counts,day:0,items:st.items,xp:counts?score:0,at:Date.now()}));}catch(e){}
+ guide(win?'You reached the top. Those ratios will carry you a long way.':'Good climb. Try again and grab every shard.');
+ pl.innerHTML='<span class="kick">Climb complete</span><h1>'+(win?'The tower is yours':'So close to the top')+'</h1><p>You collected '+n+' of 5 crystal shards and got '+st.ok+' of '+st.n+' questions right.</p><p>'+(counts?'+'+score+' XP goes to your report when you return to the Game Arena.':'Practice route. It does not count in your report.')+'</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="../dashboard.html#arena">Back to Game Arena</a><button class="btn gh" id="ag">Climb again</button></div>';
+ document.getElementById('ag').onclick=()=>{T.length=0;start();};}
+intro();
+})();
+</script>
+</body>
+</html>

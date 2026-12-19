@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Founder and teacher area | VEDYA Maths Mysteries</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="../images/brand/apple-touch-icon.png">
+<meta name="theme-color" content="#1D4ED8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mm.css">
+<style>
+.flow{display:grid;gap:14px}
+.st{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 10px 26px rgba(11,27,77,.06);break-inside:avoid}
+.st .tm{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;text-align:center}
+.st .tm .ic{width:52px;height:52px}
+.st .tm b{font:800 18px/1 "Baloo 2",sans-serif}
+.st .tm span{font-size:12px;color:var(--mut);font-weight:600}
+.st h3{font-size:22px;margin:0 0 6px}
+.st p{margin:6px 0}
+.ans{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:10px}
+.ans div{background:var(--soft);border-radius:12px;padding:8px 12px;font-size:14px}
+.ans div b{color:#15803D;margin-left:6px}
+.hwt .ans{grid-template-columns:1fr}.hwt{border-color:#BBF7D0;background:linear-gradient(180deg,#F7FEF9,#fff)}
+.tnote{background:linear-gradient(135deg,#EEF4FF,#F5F0FF);border:1px solid #DCD3FF;border-radius:16px;padding:12px 14px;margin-top:10px}
+.tnote .kick{font-size:11.5px}
+.xt{display:grid;gap:10px;margin-top:10px}
+.xt div{border-left:4px solid var(--b);background:#F7F9FF;border-radius:0 12px 12px 0;padding:10px 12px}
+.xt b{display:block}
+.lockb{background:#fff;border:1px solid var(--line);border-radius:26px;padding:clamp(22px,3vw,34px);box-shadow:0 18px 44px rgba(11,27,77,.1)}
+.lockb input{width:100%}
+.stt{cursor:pointer}
+.stt:hover td{background:#F7F9FF}
+@media (max-width:640px){.st{grid-template-columns:1fr}.st .tm{flex-direction:row;justify-content:flex-start}}
+@media print{.days,.seg,.ph .row,.no-print{display:none!important}.st{box-shadow:none}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="teacher.html"><img src="../images/vedya-logo.png" alt="VEDYA" width="160" height="48"><span class="bt"><b class="mmw"><span>Maths</span> <span>Mysteries</span></b><span>Founder and teacher area</span></span></a><div class="row"><button class="btn gh sm" id="lockBtn" hidden>Lock</button></div></header>
+<div id="root"></div>
+<script src="../firebase-config.js"></script>
+<script src="schedule.js"></script>
+<script src="clubs.js"></script>
+<script src="content.js"></script>
+<script src="bank.js"></script>
+<script src="teacher-vault.js"></script>
+<script src="course-lock.js"></script>
+<script src="lock.js"></script>
+<script src="store.js"></script>
+<script src="report.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s),root=$('#root');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P={lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',book:'<path d="M4 19.5V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6"/>',chart:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>',
+ bolt:'<path d="M13 2L3 14h9l-1 8 10-12h-9z"/>',q:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>',bulb:'<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',
+ star:'<path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7L12 17.8 5.7 21.2l1.5-7L2 9.4l7-.8z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+ print:'<path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>',
+ refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',x:'<path d="M18 6L6 18M6 6l12 12"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ down:'<path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+ file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',slides:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>'};
+const I=(n,c)=>'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="'+(c||'currentColor')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[n]||'')+'</svg>';
+const CL=window.MM_CLUBS,CT=window.MM_CONTENT,BK=window.MM_BANK,R=window.MMR,S=window.MMS;
+const SK='vedya_mm_teach';
+let CK='',ENRL={},MKS={},TV=null,KEY=null,club='c67',day=1,view='plans',students=null,sErr='';
+function b64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
+async function unlock(pass){const V=window.MM_VAULT,s=crypto.subtle,enc=new TextEncoder();
+ const base=await s.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);
+ const key=await s.deriveKey({name:'PBKDF2',salt:b64(V.salt),iterations:V.it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+ const pt=await s.decrypt({name:'AES-GCM',iv:b64(V.iv)},key,b64(V.ct));KEY=key;
+ try{CK=await MML.fromPass(pass);await MML.open(CK);}catch(e){}
+ return JSON.parse(new TextDecoder().decode(pt));}
+
+function lockScreen(msg){$('#lockBtn').hidden=true;
+ root.innerHTML='<main class="auth"><section class="side"><span class="kick" style="color:#FDE68A">VEDYA Maths Mysteries</span><h1>Founder and <span>teacher area</span></h1><p>Day-by-day lesson plans for all three clubs, with teaching goals, extra tricks, answers and every student\'s progress report.</p>'+
+ '<ul class="pts"><li><span class="d">'+I('book','#FDE68A')+'</span>All 15 days for Club 6–7, Club 7–8 and Club 9</li><li><span class="d">'+I('bulb','#FDE68A')+'</span>Three extra tricks and a teaching tip every day</li><li><span class="d">'+I('pen','#FDE68A')+'</span>Daily homework with answers</li><li><span class="d">'+I('down','#FDE68A')+'</span>Download teacher guides, class slides, PowerPoint decks and homework sheets</li><li><span class="d">'+I('chart','#FDE68A')+'</span>Student progress reports</li></ul></section>'+
+ '<section class="form"><div class="box"><div class="lockb"><span class="kick">'+I('lock','#1D4ED8')+' Teachers only</span><h2 style="font-size:30px;margin:6px 0 4px">Open the lesson plans</h2><p class="mut" style="margin:0 0 16px">Enter the teacher passcode shared by VEDYA. Students cannot see this page\'s notes.</p>'+
+ '<form id="lf"><label class="sm-t" for="pc" style="font-weight:700">Teacher passcode</label><input id="pc" type="password" autocomplete="off" required style="margin:6px 0 14px">'+
+ '<label class="row sm-t" style="gap:8px;margin-bottom:14px"><input type="checkbox" id="rm" style="width:auto"> Keep open in this browser tab</label>'+
+ '<button class="btn" style="width:100%">'+I('lock','#fff')+'Open</button><div class="err" id="le" role="alert">'+(msg||'')+'</div></form></div>'+
+ '<p class="sm-t mut" style="text-align:center;margin-top:14px"><a href="index.html">Student login</a> · <a href="../short-courses.html">Course page</a></p></div></section></main>';
+ $('#lf').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;b.textContent='Opening…';$('#le').textContent='';
+  const pass=$('#pc').value.trim();
+  try{TV=await unlock(pass);if($('#rm').checked)sessionStorage.setItem(SK,pass);start();}
+  catch(err){b.disabled=false;b.innerHTML=I('lock','#fff')+'Open';$('#le').textContent='That passcode did not work. Check it and try again.';}};}
+
+function start(){$('#lockBtn').hidden=false;
+ root.innerHTML='<div class="shell"><nav class="nav" id="nav" aria-label="Teacher area"></nav><main class="main" id="app"></main></div>';draw();}
+const VIEWS=[['plans','Lesson plans','book'],['dl','Downloads','down'],['students','Students and homework','chart'],['help','How it works','info']];
+function draw(){const nav=$('#nav');nav.innerHTML=VIEWS.map(v=>'<button data-v="'+v[0]+'" class="'+(view===v[0]?'on':'')+'">'+I(v[2])+v[1]+'</button>').join('');
+ nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{view=b.dataset.v;draw();window.scrollTo(0,0);});
+ ({plans,dl:downloads,students:stuView,help})[view]();}
+function head(k,t,sub,right){return '<div class="ph"><div><span class="kick">'+k+'</span><h2>'+t+'</h2>'+(sub?'<p class="mut" style="margin:4px 0 0">'+sub+'</p>':'')+'</div>'+(right||'')+'</div>';}
+function clubSeg(){return '<div class="seg no-print" id="cs" style="margin-bottom:12px">'+Object.keys(CL).map(k=>'<button data-c="'+k+'" class="'+(k===club?'on':'')+'">'+esc(CL[k].name)+'</button>').join('')+'</div>';}
+function step(ic,col,time,name,body){return '<div class="st"><div class="tm"><span class="ic '+col+'">'+I(ic,'#fff')+'</span><b>'+time+'</b><span>minutes</span></div><div><h3>'+name+'</h3>'+body+'</div></div>';}
+function plans(){const app=$('#app'),C=CL[club],d=CT[club][day-1],t=C.days[day-1],x=(TV[club]||[])[day-1]||{};
+ const sprint=BK.set({club,day,n:10,lvl:1,kinds:BK.TRACKS.speed.kinds,earlier:.3});
+ let h=head('Lesson plan · '+esc(C.name),'Day '+day+': '+esc(t[0]),'Trick: '+esc(t[1])+' · Case: '+esc(t[2]),'<div class="row no-print"><button class="btn gh sm" id="pr">'+I('print')+'Print this day</button></div>');
+ h+=clubSeg()+'<div class="days no-print" role="group" aria-label="Choose a day">'+Array.from({length:15},(_,i)=>'<button data-d="'+(i+1)+'" class="'+(i+1===day?'on':'')+'">'+(i+1)+'</button>').join('')+'</div>';
+ if(x.g)h+='<div class="tnote" style="margin-bottom:14px"><span class="kick">'+I('target','#7C3AED')+' Teaching goal for today</span><p style="margin:6px 0 0;font-weight:600">'+esc(x.g)+'</p></div>';
+ h+='<div class="flow">'+
+ step('bolt','o','5','1. Speed Sprint','<p>Read each question aloud or show it on screen. Students write answers fast, then check together.</p><div class="ans">'+sprint.map((q,i)=>'<div>'+(i+1)+'. '+esc(q.q)+'<b>'+esc(q.a)+'</b></div>').join('')+'</div><button class="btn gh sm no-print" id="ns" style="margin-top:10px">'+I('refresh')+'New sprint set</button>')+
+ step('q','c','5','2. Mystery Hook','<p><b>Case: '+esc(t[2])+'.</b> Tell this story to open the class:</p><div class="case" style="margin-top:8px;padding:16px"><p style="margin:0">'+esc(d.k)+'</p></div><p class="sm-t mut">Do not solve it yet. Tell students the clues come after the concept and the trick.</p>')+
+ step('book','b','20','3. Concept Clinic','<p>'+esc(d.c)+'</p>'+(x.g?'<div class="tnote"><span class="kick">Teacher only</span><p style="margin:4px 0 0">Aim: '+esc(x.g)+'</p></div>':''))+
+ step('bulb','g','10','4. Trick of the Day','<p><b>'+esc(t[1])+'</b></p><ol class="steps">'+d.s.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol><div class="ex">Example: '+esc(d.e)+'</div>'+
+  (x.xt&&x.xt.length?'<div class="tnote"><span class="kick">Teacher only · extra tricks to add</span><div class="xt">'+x.xt.map(k=>'<div><b>'+esc(k[0])+'</b>'+esc(k[1])+'<div class="sm-t mut" style="margin-top:4px">Example: '+esc(k[2])+'</div></div>').join('')+'</div></div>':''))+
+ step('search','p','15','5. Case Solving','<p>Give the clue questions one by one. Students crack each code to unlock the case.</p><div class="ans">'+d.q.map((q,i)=>'<div>'+esc(q[0])+'<b>'+esc(q[1])+'</b></div>').join('')+'</div><p style="margin-top:12px"><b>Exam trap to point out:</b></p><div class="trap">'+esc(d.t)+'</div>')+
+ step('star','v','5','6. Score and Streak','<p>Students check accuracy and time, then try these.</p><div class="ans">'+d.p.map((q,i)=>'<div>'+esc(q[0])+'<b>'+esc(q[1])+'</b></div>').join('')+'</div>'+
+  (x.x?'<div class="tnote"><span class="kick">Teacher only · challenge for fast finishers</span><p style="margin:4px 0 0">'+esc(x.x)+'</p></div>':'')+'<p class="sm-t mut">Remind students to do Daily 60 (Part A and Part B) on their dashboard after class.</p>')+
+ '</div>';
+ if(x.hw)h+='<div class="card hwt" style="margin-top:14px"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><span class="kick" style="color:#15803D">'+I('pen','#15803D')+' Day '+day+' homework · with answers</span>'+
+  '<p class="mut" style="margin:6px 0 0">Send these on the class WhatsApp group (the homework sheet is in Downloads). Students see the same questions on their dashboard without answers and upload one PDF there.</p></div></div>'+
+  '<h3 style="font-size:17px;margin:14px 0 6px">Part 1 · Practice</h3><div class="ans">'+x.hw.p.map((q,i)=>'<div>'+(i+1)+'. '+esc(q[0])+'<b>'+esc(q[1])+'</b>'+(q[2]?'<div class="sm-t mut" style="margin-top:4px;font-weight:500">'+esc(q[2])+'</div>':'')+'</div>').join('')+'</div>'+
+  '<h3 style="font-size:17px;margin:14px 0 6px">Part 2 · Numericals</h3><div class="ans">'+x.hw.n.map((q,i)=>'<div>'+(i+5)+'. '+esc(q[0])+'<b>'+esc(q[1])+'</b>'+(q[2]?'<div class="sm-t mut" style="margin-top:4px;font-weight:500">Working: '+esc(q[2])+'</div>':'')+'</div>').join('')+'</div></div>';
+ if(x.tip)h+='<div class="card" style="margin-top:14px"><span class="kick">'+I('info','#1D4ED8')+' Teaching tip</span><p style="margin:6px 0 0">'+esc(x.tip)+'</p></div>';
+ app.innerHTML=h;
+ app.querySelectorAll('#cs button').forEach(b=>b.onclick=()=>{club=b.dataset.c;plans();});
+ app.querySelectorAll('.days button').forEach(b=>b.onclick=()=>{day=+b.dataset.d;plans();window.scrollTo(0,0);});
+ $('#pr').onclick=()=>window.print();$('#ns').onclick=()=>plans();}
+
+function fmtSize(n){return n>1048576?(n/1048576).toFixed(1)+' MB':Math.round(n/1024)+' KB';}
+function downloads(){const app=$('#app'),F=(TV&&TV.files)||[];
+ const icon={guide:'book',slides:'slides',deck:'slides',deckpdf:'file',hw:'pen'},col={guide:'b',slides:'c',deck:'o',deckpdf:'v',hw:'g'};
+ let h=head('Downloads','Teaching files for every club','Teacher guides with answers, class slides, the detective PowerPoint decks and the homework sheets. These open only after the teacher passcode.');
+ h+=clubSeg();
+ const list=F.filter(f=>f.club===club);
+ h+='<div class="grid g2">'+(list.length?list.map(f=>'<div class="card"><div class="lk"><span class="ic '+col[f.kind]+'">'+I(icon[f.kind]||'file','#fff')+'</span><div><h3>'+esc(f.title)+'</h3><p>'+esc(f.club_name)+' · '+fmtSize(f.size)+'</p></div></div>'+
+  '<button class="btn sm" style="margin-top:14px" data-f="'+esc(f.path)+'">'+I('down','#fff')+'Download</button></div>').join(''):'<div class="card"><p class="mut" style="margin:0">No files yet.</p></div>')+'</div>';
+ h+='<p class="sm-t mut" style="margin-top:14px">Please keep the teacher guide and its answers private. The class slides, decks and homework sheets have no answers, so you can show or send them to students.</p>';
+ app.innerHTML=h;
+ app.querySelectorAll('#cs button').forEach(b=>b.onclick=()=>{club=b.dataset.c;downloads();});
+ app.querySelectorAll('[data-f]').forEach(b=>b.onclick=async()=>{const f=F.find(x=>x.path===b.dataset.f);if(!f||!KEY)return;const old=b.innerHTML;b.disabled=true;b.textContent='Preparing…';
+  try{const r=await fetch(f.path,{cache:'no-store'});if(!r.ok)throw new Error('http '+r.status);
+   const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(f.iv)},KEY,await r.arrayBuffer());
+   const url=URL.createObjectURL(new Blob([pt],{type:f.mime})),a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+   b.innerHTML=I('down','#fff')+'Downloaded';}
+  catch(e){b.innerHTML=old;alert('This file could not be downloaded. Check your internet connection and try again.');}
+  finally{b.disabled=false;}});}
+
+function localProfiles(){const out=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('vedya_mm_p_')===0){try{out.push(JSON.parse(localStorage.getItem(k)));}catch(e){}}}return out.filter(Boolean);}
+async function stuView(){const app=$('#app');
+ app.innerHTML=head('Students and homework','Every student in one place','Unlock the full course after a student enrols, mark homework, and open any student\'s progress report.')+'<div class="card" id="sb">Loading…</div>';
+ const sb=$('#sb');await S.ready;
+ if(!S.online){students=localProfiles();sErr='offline';return table();}
+ if(!S.user||S.user.local){
+  sb.innerHTML='<h3 style="font-size:21px">Sign in to see student reports</h3><p class="mut">Use the teacher email that VEDYA has added. The lesson plans above need only the passcode.</p>'+
+  '<form id="tf" style="max-width:420px"><input id="te" type="email" placeholder="Teacher email" required autocomplete="username" style="margin-bottom:10px;width:100%"><input id="tp" type="password" placeholder="Password" required autocomplete="current-password" style="margin-bottom:12px;width:100%">'+
+  '<div class="row"><button class="btn">Sign in</button><button type="button" class="gbtn" id="tg">Continue with Google</button></div><div class="err" id="terr" role="alert"></div></form>';
+  const go=async f=>{$('#terr').textContent='';try{await f();stuView();}catch(e){$('#terr').textContent=e.message;}};
+  $('#tf').onsubmit=e=>{e.preventDefault();go(()=>S.login($('#te').value.trim(),$('#tp').value));};$('#tg').onclick=()=>go(()=>S.google());return;}
+ try{students=await S.listStudents();sErr='';}catch(e){students=localProfiles();sErr=String(e&&e.code||e&&e.message||e).indexOf('permission')>=0?'perm':'offline';}
+ await loadExtra();table();}
+async function loadExtra(){try{ENRL=await S.enrolList();}catch(e){ENRL={};}try{MKS=await S.allMarks();}catch(e){MKS={};}if(CK&&!sErr)try{await S.putCourseKey(CK);}catch(e){}}
+const hxp=m=>{const v=parseFloat(m&&m.m),of=parseFloat(m&&m.of)||10;return isNaN(v)?0:Math.round(Math.max(0,Math.min(v,of))/of*50);};
+function toMark(p){const m=MKS[p.uid]||{},hd=p.hwDone||{};return Object.keys(hd).filter(k=>hd[k]&&!(m[k]&&m[k].m!=null&&m[k].m!=='')).length;}
+async function setAccess(p,on,btn){if(on===false&&!confirm('Lock the full course for '+(p.name||p.email)+'? They keep their progress, but only Day 1 and Day 2 stay open.'))return;
+ btn.disabled=true;try{await S.setEnrol(p.uid,on);if(on)ENRL[p.uid]=1;else delete ENRL[p.uid];table();}catch(e){btn.disabled=false;alert('Could not save. Check that you are signed in with a VEDYA staff account and try again.');}}
+function marksView(p){const m=JSON.parse(JSON.stringify(MKS[p.uid]||{})),hd=p.hwDone||{},C=CL[p.club]||{days:[]};const box=document.createElement('div');box.className='mdl';
+ box.innerHTML='<div class="card" style="max-width:860px;width:100%;max-height:92vh;overflow:auto"><div class="row" style="justify-content:space-between"><div><span class="kick">Homework marks</span><h2 style="font-size:26px;margin:2px 0">'+esc(p.name||p.email)+'</h2><p class="mut" style="margin:0">'+esc(C.name||'')+' · '+esc(p.email||'')+'</p></div><button class="btn gh sm" id="hx" aria-label="Close">'+I('x')+'</button></div>'+
+ '<p class="sm-t mut" style="margin:12px 0">Check the PDF in your Google Form responses, then tick Received and enter marks out of 10. Each mark adds points to the student\'s report (10 out of 10 = 50 XP).</p><div class="scroll"><table class="tbl hwm"><tr><th>Day</th><th>Topic</th><th>Student says uploaded</th><th>Received</th><th>Marks /10</th><th>Note to student</th></tr>'+
+ C.days.map((d,i)=>{const k='d'+(i+1),x=m[k]||{};return '<tr><td><b>'+(i+1)+'</b></td><td>'+esc(d[0])+'</td><td>'+(hd[k]?'<span class="chip ok">Yes</span>':'<span class="mut">No</span>')+'</td><td><input type="checkbox" data-r="'+k+'"'+(x.r?' checked':'')+' style="width:auto"></td><td><input data-m="'+k+'" inputmode="decimal" value="'+esc(x.m==null?'':x.m)+'" style="width:70px"></td><td><input data-n="'+k+'" maxlength="80" value="'+esc(x.note||'')+'" placeholder="Optional"></td></tr>';}).join('')+
+ '</table></div><div class="row" style="margin-top:14px"><button class="btn" id="hs">'+I('pen','#fff')+'Save marks</button><span class="err" id="he" role="alert"></span></div></div>';
+ document.body.appendChild(box);const close=()=>box.remove();box.querySelector('#hx').onclick=close;box.onclick=e=>{if(e.target===box)close();};
+ box.querySelector('#hs').onclick=async()=>{const out={};let bad='';box.querySelectorAll('[data-m]').forEach(inp=>{const k=inp.dataset.m,v=inp.value.trim(),r=box.querySelector('[data-r="'+k+'"]').checked,n=box.querySelector('[data-n="'+k+'"]').value.trim();
+   if(v!==''){const f=parseFloat(v);if(isNaN(f)||f<0||f>10)bad='Marks must be a number from 0 to 10 (Day '+k.slice(1)+').';}
+   if(v!==''||r||n)out[k]={r:r||v!=='',m:v===''?null:parseFloat(v),of:10,note:n,at:Date.now()};});
+  if(bad){box.querySelector('#he').textContent=bad;return;}
+  const b=box.querySelector('#hs');b.disabled=true;try{await S.setMarks(p.uid,out);MKS[p.uid]=out;close();table();}catch(e){b.disabled=false;box.querySelector('#he').textContent='Could not save. Check that you are signed in with a VEDYA staff account.';}};}
+function table(){const sb=$('#sb');const fil=sb.dataset.f||'all';const list=(students||[]).filter(p=>p&&p.club&&(fil==='all'||p.club===fil)).sort((a,b)=>(b.updated||0)-(a.updated||0));
+ let note='';if(sErr==='perm')note='<div class="trap" style="margin-bottom:12px">This account is not on the VEDYA teacher list yet, so only reports saved on this device are shown. Ask VEDYA to add your email.</div>';
+ else if(sErr==='offline')note='<div class="trap" style="margin-bottom:12px">Could not reach VEDYA, so only reports saved on this device are shown.</div>';
+ const allTM=(students||[]).filter(p=>p&&p.club).reduce((a,p)=>a+toMark(p),0),nEn=(students||[]).filter(p=>p&&ENRL[p.uid]).length,nAll=(students||[]).filter(p=>p&&p.club).length;
+ note+='<div class="grid g3" style="margin-bottom:14px"><div class="card stat"><b>'+nAll+'</b><span>Students registered</span></div><div class="card stat"><b>'+nEn+'</b><span>Enrolled (full course)</span></div><div class="card stat"><b>'+allTM+'</b><span>Homework to mark</span></div></div>';
+ sb.innerHTML=note+'<div class="row" style="justify-content:space-between;margin-bottom:12px"><div class="seg" id="sf"><button data-f="all" class="'+(fil==='all'?'on':'')+'">All</button>'+Object.keys(CL).map(k=>'<button data-f="'+k+'" class="'+(fil===k?'on':'')+'">'+esc(CL[k].name)+'</button>').join('')+'</div>'+
+ (S.user&&!S.user.local?'<button class="btn gh sm" id="so">'+I('user')+'Sign out</button>':'')+'</div>'+
+ (list.length?'<div class="scroll"><table class="tbl"><thead><tr><th>Student</th><th>Club</th><th>Access</th><th>Homework</th><th>Solved</th><th>Accuracy</th><th>Daily 60</th><th>Rank</th><th>Last active</th></tr></thead><tbody>'+
+ list.map((p,i)=>{const T=R.totals(p),dd=Object.values(p.daily||{}).filter(x=>x&&x.a&&x.b).length;const en=!!ENRL[p.uid],tm=toMark(p),mk=Object.values(MKS[p.uid]||{}).filter(x=>x&&x.m!=null).length;return '<tr class="stt" data-i="'+i+'"><td><b>'+esc(p.name||p.email)+'</b><div class="sm-t mut">Class '+esc(p.cls)+' · '+esc(p.email||'')+'</div></td><td>'+esc((CL[p.club]||{}).name||'')+'</td>'+
+  '<td><span class="chip '+(en?'ok':'o')+'">'+(en?'Enrolled':'Free trial')+'</span><br><button class="btn '+(en?'gh ':'')+'sm" data-acc="'+i+'" style="margin-top:6px">'+(en?'Lock':'Unlock full course')+'</button></td>'+
+  '<td>'+(tm?'<span class="chip o">'+tm+' to mark</span>':'<span class="mut sm-t">'+mk+' marked</span>')+'<br><button class="btn gh sm" data-hw="'+i+'" style="margin-top:6px">'+I('pen')+'Marks</button></td><td>'+esc(R.TR[p.track]||'–')+'</td><td>'+T.n+'</td><td>'+(T.n?R.pct(T.c,T.n)+'%':'–')+'</td><td>'+dd+' / 15</td><td>'+esc(R.rank(p.xp||0).name)+'</td><td>'+esc(p.lastActive||'–')+'</td></tr>';}).join('')+
+ '</tbody></table></div><p class="sm-t mut">Tap a student to open the full report.</p>':'<p class="mut" style="margin:0">No student reports yet. They appear here once students register and start practising.</p>');
+ sb.querySelectorAll('#sf button').forEach(b=>b.onclick=()=>{sb.dataset.f=b.dataset.f;table();});
+ const so=$('#so');if(so)so.onclick=async()=>{await S.logout();stuView();};
+ sb.querySelectorAll('.stt').forEach(r=>r.onclick=()=>open(list[+r.dataset.i]));
+ sb.querySelectorAll('[data-acc]').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=list[+b.dataset.acc];setAccess(p,!ENRL[p.uid],b);});
+ sb.querySelectorAll('[data-hw]').forEach(b=>b.onclick=e=>{e.stopPropagation();marksView(list[+b.dataset.hw]);});}
+function open(p){const m=document.createElement('div');m.className='mdl';m.innerHTML='<div class="card" style="max-width:980px;width:100%;max-height:90vh;overflow:auto"><div class="row" style="justify-content:space-between"><div><span class="kick">Student report</span><h2 style="font-size:28px;margin:2px 0">'+esc(p.name||p.email)+'</h2><p class="mut" style="margin:0">'+esc((CL[p.club]||{}).name||'')+' · Class '+esc(p.cls)+(p.parent?' · Parent '+esc(p.parent):'')+'</p></div><div class="row"><button class="btn gh sm" id="mp">'+I('print')+'Print</button><button class="btn gh sm" id="mx" aria-label="Close">'+I('x')+'</button></div></div><div style="margin-top:14px">'+R.render(p,{teacher:true,marks:MKS[p.uid]||{}})+'</div></div>';
+ document.body.appendChild(m);const close=()=>m.remove();m.querySelector('#mx').onclick=close;m.onclick=e=>{if(e.target===m)close();};m.querySelector('#mp').onclick=()=>window.print();}
+function help(){$('#app').innerHTML=head('How it works','Running a Maths Mysteries class','')+
+ '<div class="grid g2"><div class="card"><h3 style="font-size:21px">Every class is 60 minutes, in six steps</h3><ol class="steps"><li>Speed Sprint, 5 minutes</li><li>Mystery Hook, 5 minutes</li><li>Concept Clinic, 20 minutes</li><li>Trick of the Day, 10 minutes</li><li>Case Solving, 15 minutes</li><li>Score and Streak, 5 minutes</li></ol></div>'+
+ '<div class="card"><h3 style="font-size:21px">What students do after class</h3><ul class="steps"><li>Read the day\'s notes on their dashboard.</li><li>Solve Daily 60: Part A, 30 easier questions, and Part B, 30 harder ones.</li><li>Play their focus track: Concept, Accuracy, Speed or Confidence.</li><li>Battle in the Vedyon Game Arena.</li><li>Do the day\'s homework in their notebook and upload one PDF from the Homework page.</li><li>Take the tests on Day 1, Day 8 and Day 15.</li></ul></div>'+
+ '<div class="card"><h3 style="font-size:21px">Downloads and homework</h3><p style="margin:0">Open Downloads for the teacher guide, class slides, detective PowerPoint deck and homework sheets of each club. Each day\'s homework, with answers and working, is at the end of its lesson plan. Send the homework sheet on the class WhatsApp group.</p></div>'+
+ '<div class="card"><h3 style="font-size:21px">Keep the notes private</h3><p style="margin:0">Teaching goals, extra tricks, challenges and tips are only visible here after the passcode. Please do not share the passcode with students.</p></div>'+
+ '<div class="card"><h3 style="font-size:21px">Student reports</h3><p style="margin:0">Sign in with the teacher email that VEDYA added. Each report shows accuracy by topic, Daily 60 scores, focus track, tests and arena results.</p></div></div>';}
+$('#lockBtn').onclick=()=>{sessionStorage.removeItem(SK);TV=null;lockScreen();};
+const saved=sessionStorage.getItem(SK);
+if(saved)unlock(saved).then(v=>{TV=v;start();}).catch(()=>{sessionStorage.removeItem(SK);lockScreen();});else lockScreen();
+})();
+</script>
+</body>
+</html>

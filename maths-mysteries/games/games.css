@@ -1,0 +1,50 @@
+/* VEDYA Maths Mysteries · Game Arena */
+.gi{width:18px;height:18px;flex:none}
+.ghero{display:flex;gap:18px;align-items:center;justify-content:space-between;background:radial-gradient(120% 140% at 100% 0,#3B1E8F 0,#0B1B4D 55%,#081233 100%);color:#fff;border-radius:24px;padding:24px 26px;box-shadow:0 18px 40px rgba(8,18,51,.28);overflow:hidden}
+.ghero h2{font:800 30px/1.1 'Playfair Display',Georgia,serif;margin:6px 0 8px;color:#fff}
+.ghero p{margin:0;color:#C7D2FE;max-width:520px;font-size:14.5px;line-height:1.55}
+.gsq{display:flex;gap:4px;flex:none}.gsq span{width:74px;height:74px;display:block;animation:gbob 3s ease-in-out infinite}.gsq span:nth-child(2){animation-delay:.4s}.gsq span:nth-child(3){animation-delay:.8s}.gsq svg{width:100%;height:100%}
+@keyframes gbob{50%{transform:translateY(-6px)}}
+.gtabs{display:flex;gap:8px;margin:18px 0 10px;flex-wrap:wrap}
+.gtabs button{flex:1;min-width:120px;border:2px solid #D6E2FF;background:#fff;color:var(--ink);border-radius:16px;padding:10px 14px;font:800 15px Inter,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.gtabs button small{font:700 11px Inter,sans-serif;color:var(--v);letter-spacing:.04em;text-transform:uppercase}
+.gtabs button.on{background:var(--g);color:#fff;border-color:transparent;box-shadow:0 10px 22px rgba(29,78,216,.25)}.gtabs button.on small{color:#E0E7FF}
+.gnote{margin:4px 0 6px;padding:10px 14px;border-radius:14px;background:#FFF7E6;color:#7C4A03;font-size:14px;border:1px solid #FDE2A8}.gnote.ok{background:#ECFDF5;color:#065F46;border-color:#A7F3D0}
+.gh3{font:800 18px Inter,sans-serif;margin:20px 0 10px;color:var(--ink)}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.gcard{display:flex;gap:12px;align-items:flex-start;text-align:left;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;cursor:pointer;box-shadow:0 6px 18px rgba(11,27,77,.05);transition:transform .15s,box-shadow .15s;font:inherit;color:inherit}
+.gcard:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(11,27,77,.1)}
+.gcard.lk{opacity:.62;background:#F8FAFC}.gcard.lk .gic{background:#94A3B8}
+.gic{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--gc,#1D4ED8);flex:none;box-shadow:0 8px 16px rgba(11,27,77,.15)}.gic .gi{width:22px;height:22px}
+.gic.big{width:72px;height:72px;border-radius:22px;margin:0 auto 10px}.gic.big .gi{width:36px;height:36px}
+.gtx{display:flex;flex-direction:column;gap:3px;min-width:0}.gtx b{font-size:15.5px;line-height:1.25}
+.gday{font:800 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--gc,#7C3AED)}
+.gtp{font-size:12.5px;color:var(--mut);line-height:1.35}.lkt{font-weight:700;color:#475569}
+.gnew{align-self:flex-start;font:800 11px Inter,sans-serif;color:#fff;background:var(--gc);border-radius:999px;padding:2px 9px;margin-top:2px}
+.gst{display:inline-flex;gap:2px;margin-top:2px}.gsi{width:16px;height:16px}.gsi.on{fill:#F59E0B}
+.gplay{background:#fff;border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 10px 30px rgba(11,27,77,.07)}
+.gtop{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.gtitle{flex:1;min-width:160px;display:flex;flex-direction:column}.gtitle b{font-size:18px;color:var(--gc)}.gtitle span{font-size:12.5px;color:var(--mut)}
+.gclock{display:inline-flex;align-items:center;gap:6px;font:800 15px Inter,sans-serif;background:var(--soft);border-radius:999px;padding:6px 12px;color:var(--ink)}
+.ggoal{margin:12px 0 8px;font-size:14px;color:var(--mut)}
+.gscene{background:linear-gradient(180deg,#F8FAFF,#EEF3FF);border-radius:18px;padding:8px;border:1px solid var(--line)}.gsv{width:100%;max-height:230px;display:block}
+.gblink{animation:gbl .4s 3}@keyframes gbl{50%{opacity:.2}}.glift{transition:y .5s}
+.gq{margin-top:14px}.gqn{font:800 12px Inter,sans-serif;color:var(--gc);letter-spacing:.06em;text-transform:uppercase}
+.gqq{font:700 18px/1.4 Inter,sans-serif;margin:6px 0 12px;color:var(--ink)}
+.gopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gopts button{border:2px solid #D6E2FF;background:#fff;border-radius:14px;padding:12px;font:700 16px Inter,sans-serif;color:var(--ink);cursor:pointer;min-height:52px}
+.gopts button:hover:not(:disabled){border-color:var(--gc)}.gopts button.right{background:#DCFCE7;border-color:#16A34A;color:#14532D}.gopts button.wrong{background:#FEE2E2;border-color:#DC2626;color:#7F1D1D}
+.gfb{margin-top:10px;font-size:14px;color:var(--mut);min-height:22px}.okt{color:#15803D}.not{color:#B91C1C}
+.gend{text-align:center;padding:26px 10px}.gend h2{font:800 28px 'Playfair Display',Georgia,serif;margin:4px 0}.gend .gst{justify-content:center;margin:6px 0}.gend .gsi{width:30px;height:30px}
+/* Maths Chess */
+.chw{display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:18px;margin-top:14px;align-items:start}
+.chb{display:grid;grid-template-columns:repeat(8,1fr);border-radius:14px;overflow:hidden;box-shadow:0 10px 26px rgba(11,27,77,.18);aspect-ratio:1}
+.sq{border:0;padding:0;background:#E9EEFB;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;aspect-ratio:1}
+.sq.d{background:#5B6FB5}.sq.lm{box-shadow:inset 0 0 0 3px rgba(245,158,11,.75)}.sq.sl{background:#F59E0B}
+.sq.tg::after{content:'';width:28%;height:28%;border-radius:50%;background:rgba(22,163,74,.75);position:absolute}
+.pc{font-size:clamp(22px,5.4vw,40px);line-height:1;font-family:'Segoe UI Symbol','Noto Sans Symbols 2','DejaVu Sans',serif}
+.pc.w{color:#fff;text-shadow:0 0 2px #0B1B4D,0 0 2px #0B1B4D,0 2px 3px rgba(0,0,0,.45)}.pc.b{color:#0B1B4D;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.chm{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;font-size:13px;color:var(--mut)}.chm b{font-size:22px}
+.chmsg{font-weight:700;color:var(--ink);margin:8px 0 10px}
+@media(max-width:760px){.chw{grid-template-columns:1fr}}
+@media(max-width:560px){.ghero{flex-direction:column;align-items:flex-start;padding:20px}.ghero h2{font-size:25px}.gsq span{width:58px;height:58px}
+ .gtabs button{min-width:0;flex:1 1 40%;padding:8px}.ggrid{grid-template-columns:1fr}.gopts{grid-template-columns:1fr}.gqq{font-size:16.5px}.gplay{padding:12px}}

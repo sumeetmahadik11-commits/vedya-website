@@ -4,3 +4,5 @@
   Cache-Control: no-cache
 /studio/*
   Cache-Control: no-cache
+/maths-mysteries/*
+  Cache-Control: no-cache
