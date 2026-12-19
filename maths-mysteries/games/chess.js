@@ -34,9 +34,9 @@ function mount(el,o){stop();st={b:START.map(r=>r.split('')),turn:'q',sel:null,ta
   if(!legal(st.b,1).length){end(inCheck(st.b,1)?'mated':'stale');return;}if(st.n>=st.max){end('q');return;}st.turn='q';st.msg=inCheck(st.b,1)?'Check. Answer right to get out of it.':'Your turn. Answer to move.';draw();},650));}
  function draw(){const b=st.b,m=mat(b);let h='<div class="chw"><div class="chb" role="grid" aria-label="Chess board">';
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c],dark=(r+c)%2,tg=st.targets.some(x=>x[2]===r&&x[3]===c),sl=st.sel&&st.sel[0]===r&&st.sel[1]===c,lm=st.last&&((st.last[0]===r&&st.last[1]===c)||(st.last[2]===r&&st.last[3]===c));
-   h+='<button class="sq'+(dark?' d':'')+(tg?' tg':'')+(sl?' sl':'')+(lm?' lm':'')+'" data-r="'+r+'" data-c="'+c+'" aria-label="'+'abcdefgh'[c]+(8-r)+'">'+(p!=='.'?'<span class="pc '+(isW(p)?'w':'b')+'">'+GLY[p.toLowerCase()]+'\uFE0E</span>':'')+'</button>';}
+   h+='<button class="csq'+(dark?' d':'')+(tg?' tg':'')+(sl?' sl':'')+(lm?' lm':'')+'" data-r="'+r+'" data-c="'+c+'" aria-label="'+'abcdefgh'[c]+(8-r)+'">'+(p!=='.'?'<span class="pc '+(isW(p)?'w':'b')+'">'+GLY[p.toLowerCase()]+'\uFE0E</span>':'')+'</button>';}
   h+='</div><div class="chs"><div class="chm"><span>Material</span><b class="'+(m>0?'okt':m<0?'not':'')+'">'+(m>0?'+':'')+m+'</b><span>Question '+Math.min(st.n+(st.turn==='q'?1:0),st.max)+' of '+st.max+'</span></div><p class="chmsg">'+o.esc(st.msg)+'</p><div id="chq"></div></div></div>';
-  el.innerHTML=h;el.querySelectorAll('.sq').forEach(s=>s.onclick=()=>tap(+s.dataset.r,+s.dataset.c));
+  el.innerHTML=h;el.querySelectorAll('.csq').forEach(s=>s.onclick=()=>tap(+s.dataset.r,+s.dataset.c));
   if(st.turn==='q'&&!st.done)ask();}
  function ask(){const q=o.question(),qt=Date.now(),box=el.querySelector('#chq');if(!q){st.turn='move';st.msg='Make your move.';draw();return;}
   box.innerHTML='<div class="gqq">'+o.esc(q.q)+'</div><div class="gopts">'+q.opts.map((x,j)=>'<button data-j="'+j+'">'+o.esc(x)+'</button>').join('')+'</div><div class="gfb"></div>';
