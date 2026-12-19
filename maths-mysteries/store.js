@@ -83,6 +83,14 @@ const api={
   localStorage.setItem('vedya_mm_marks_'+uid,JSON.stringify(m));},
  async putCourseKey(k){await ready;localStorage.setItem('vedya_mm_ck',k);if(!api.staffOnline)return false;
   try{const r=F.doc(db,'mm_keys','course');const d=await F.getDoc(r);if(!d.exists()||d.data().k!==k)await F.setDoc(r,{k,at:Date.now()});return true;}catch(e){return false;}},
+ FOUNDER:'u8fa4fOsLFSCVA3cHywqnasYZpE3',
+ /* VEDYA staff list (vedya_staff/{email}): role founder | ssm | teacher. Only founders can change it. */
+ async staffRole(){await ready;if(!api.staffOnline)return '';if(user.uid===api.FOUNDER)return 'founder';
+  try{const d=await F.getDoc(F.doc(db,'vedya_staff',String(user.email||'').toLowerCase()));return d.exists()?String(d.data().role||''):'';}catch(e){return '';}},
+ async listStaff(){await ready;if(!api.staffOnline)return [];const s=await F.getDocs(F.collection(db,'vedya_staff'));const out=[];s.forEach(d=>out.push(Object.assign({email:d.id},d.data())));return out;},
+ async putStaff(email,o){await ready;email=String(email||'').trim().toLowerCase();if(!api.staffOnline||!email)throw new Error('offline');
+  await F.setDoc(F.doc(db,'vedya_staff',email),{email,name:String(o.name||'').trim(),role:o.role,at:Date.now(),by:user.email||user.uid});},
+ async removeStaff(email){await ready;if(!api.staffOnline)throw new Error('offline');await F.deleteDoc(F.doc(db,'vedya_staff',String(email).toLowerCase()));},
  async listStudents(){await ready;if(!A||!db)throw new Error('offline');const s=await F.getDocs(F.collection(db,'mm_students'));const out=[];s.forEach(d=>out.push(d.data()));return out;}
 };
 window.addEventListener('pagehide',()=>{api.flush();});

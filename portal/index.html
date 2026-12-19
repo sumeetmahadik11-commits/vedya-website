@@ -223,21 +223,36 @@ function modal(html,bind){const m=document.createElement('div');m.className='mas
  m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))m.remove();});const f=m.querySelector('input,select,textarea,button');if(f)f.focus();if(bind)bind(m,()=>m.remove());}
 const batchById=id=>DB.batches.find(b=>b.id===id);
 const teacherName=id=>(DB.teachers.find(t=>t.id===id)||{}).name||'';
+/* ============ VEDYA staff sign-in (Firebase) ============ */
+const FOUNDER_UID='u8fa4fOsLFSCVA3cHywqnasYZpE3';let FB=null;
+async function fbLoad(){if(FB)return FB;
+ if(!window.VEDYA_FB)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='../firebase-config.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc);});
+ const B='https://www.gstatic.com/firebasejs/10.12.2/';const [a,au,f]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+ const app=a.initializeApp(window.VEDYA_FB,'vedya-portal');FB={A:au,F:f,auth:au.getAuth(app),db:f.getFirestore(app)};return FB;}
+function fbMsg(e){const c=(e&&e.code)||'';return ({'auth/invalid-credential':'Email or password is not correct.','auth/wrong-password':'Email or password is not correct.','auth/user-not-found':'Email or password is not correct.','auth/invalid-email':'Enter a full email address.','auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/popup-closed-by-user':'The Google window was closed. Try again.','auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups and try again.','auth/network-request-failed':'No internet connection. Check it and try again.'}[c])||'Could not sign in. Please try again.';}
+async function staffSignIn(how,email,pw){const {A,F,auth,db}=await fbLoad();
+ const r=how==='google'?await A.signInWithPopup(auth,new A.GoogleAuthProvider()):await A.signInWithEmailAndPassword(auth,email,pw);const u=r.user;
+ let role=u.uid===FOUNDER_UID?'founder':'',name=u.displayName||'';
+ try{const d=await F.getDoc(F.doc(db,'vedya_staff',String(u.email||'').toLowerCase()));if(d.exists()){const x=d.data();if(!role)role=x.role;if(x.name)name=x.name;}}catch(e){}
+ if(role!=='founder'&&role!=='ssm'){try{await A.signOut(auth);}catch(e){}const er=new Error('This account is not on the VEDYA admin list. Ask the founder to add you.');er.code='vedya/not-staff';throw er;}
+ ME={login:String(u.email||u.uid).toLowerCase(),email:u.email||'',role,name:name||u.email,staff:true};go('a-home');}
 /* ============ LOGIN ============ */
 let lgRole='student';
-function login(){ME=null;const TZ=/^#tz/.test(location.hash);if(TZ)lgRole='student';document.title=TZ?'VEDYA Test Zone · Login':'VEDYA Portal · Login';
+function login(){ME=null;if(FB)try{FB.A.signOut(FB.auth);}catch(e){}const TZ=/^#tz/.test(location.hash);if(TZ)lgRole='student';document.title=TZ?'VEDYA Test Zone · Login':'VEDYA Portal · Login';
  root.innerHTML='<div class="lg"><div class="lgc"><a href="../index.html"><img src="../images/vedya-logo.png" alt="VEDYA – back to website"></a>'+(TZ?'<h1>VEDYA Test Zone</h1><p class="mut" style="margin:6px 0 0">Log in with your VEDYA ID (for example ved-1009 or ved-t1001) and password to see your tests and results.</p>':'<h1>Welcome back</h1><p class="mut" style="margin:6px 0 0">Log in with the ID and password VEDYA shared with you.</p>')+
  '<div class="seg" role="tablist"'+(TZ?' hidden':'')+'>'+['student','teacher','admin'].map(r=>'<button role="tab" data-r="'+r+'" class="'+(lgRole===r?'on':'')+'">'+r[0].toUpperCase()+r.slice(1)+'</button>').join('')+'</div>'+
- '<form id="lf" novalidate><label for="li">'+(lgRole==='student'?'Student ID (e.g. ved-1001)':lgRole==='teacher'?'Teacher ID':'Admin ID')+'</label><input id="li" autocomplete="username" autocapitalize="none"><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password"><div class="err" id="le"></div><button class="btn w" type="submit">Log in</button></form>'+
- '<p class="sm mut" style="margin-top:14px">'+(TZ?'No Test ID yet? <a href="https://wa.me/918010996985?text='+encodeURIComponent('Hi VEDYA, I want a free test login. Name: ___ Class: ___ NEET / JEE / School: ___')+'" target="_blank" rel="noopener" style="font-weight:700">Get one free on WhatsApp</a>. ':'')+'Forgot your password? Message VEDYA on WhatsApp: +91 80109 96985.</p><p class="sm mut" style="margin-top:10px;font-size:11px;opacity:.7">Portal version 8 Dec 2026 · 10:50</p>'+
+ '<form id="lf" novalidate><label for="li">'+(lgRole==='student'?'Student ID (e.g. ved-1001)':lgRole==='teacher'?'Teacher ID':'Staff email (or old Admin ID)')+'</label><input id="li" autocomplete="username" autocapitalize="none"><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password"><div class="err" id="le"></div><button class="btn w" type="submit">Log in</button></form>'+(lgRole==='admin'?'<button type="button" class="btn w" id="lgg" style="margin-top:10px;background:#fff;color:#0B1B4D;border:1px solid #CBD5E1">Continue with Google</button><p class="sm mut" style="margin-top:10px">Founder and student success manager: sign in with your VEDYA staff email.</p>':'')+
+ '<p class="sm mut" style="margin-top:14px">'+(TZ?'No Test ID yet? <a href="https://wa.me/918010996985?text='+encodeURIComponent('Hi VEDYA, I want a free test login. Name: ___ Class: ___ NEET / JEE / School: ___')+'" target="_blank" rel="noopener" style="font-weight:700">Get one free on WhatsApp</a>. ':'')+'Forgot your password? Message VEDYA on WhatsApp: +91 80109 96985.</p><p class="sm mut" style="margin-top:10px;font-size:11px;opacity:.7">Portal version 19 Dec 2026</p>'+
 
  '</div></div>';
  root.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{lgRole=b.dataset.r;login();});
  document.getElementById('lf').onsubmit=async e=>{e.preventDefault();const id=document.getElementById('li').value.trim().toLowerCase(),pw=document.getElementById('lp').value.trim();
   const er=document.getElementById('le');if(!id||!pw){er.textContent='Enter your ID and password.';return;}
+  if(lgRole==='admin'&&id.includes('@')){const b=e.target.querySelector('button[type=submit]');b.disabled=true;er.textContent='';try{await staffSignIn('email',id,document.getElementById('lp').value);}catch(x){b.disabled=false;er.textContent=x.code==='vedya/not-staff'?x.message:fbMsg(x);}return;}
   const a=DB.accounts.find(x=>x.login===id);const roleOk=a&&(lgRole==='admin'?['founder','ssm'].includes(a.role):a.role===lgRole);
   if(!a||!roleOk||a.disabled||a.pass!==await hash(pw)){er.textContent='ID or password is not correct. Check the tab (Student, Teacher or Admin) too.';return;}
   ME=a;go(a.role==='student'?(isTestOnly()?'s-tests':'s-home'):a.role==='teacher'?'t-home':'a-home');};
+ const gg=document.getElementById('lgg');if(gg)gg.onclick=async()=>{const er=document.getElementById('le');gg.disabled=true;er.textContent='';try{await staffSignIn('google');}catch(x){gg.disabled=false;er.textContent=x.code==='vedya/not-staff'?x.message:fbMsg(x);}};
  document.getElementById('li').focus();}
 document.addEventListener('click',e=>{const b=e.target.closest('#qpgo');if(!b)return;const c=(document.getElementById('qpc').value||'').trim().toUpperCase();const er=document.getElementById('qpe');if(!/^[A-Z0-9]{6}$/.test(c)){er.textContent='Enter the 6-character code VEDYA shared.';return;}er.textContent='';const st=myStudent();location.href=qpLink(c,st.name,st.id);});
 /* ============ SHELL ============ */

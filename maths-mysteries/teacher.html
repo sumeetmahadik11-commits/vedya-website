@@ -64,7 +64,7 @@ const P={lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V
 const I=(n,c)=>'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="'+(c||'currentColor')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[n]||'')+'</svg>';
 const CL=window.MM_CLUBS,CT=window.MM_CONTENT,BK=window.MM_BANK,R=window.MMR,S=window.MMS;
 const SK='vedya_mm_teach';
-let CK='',ENRL={},MKS={},TV=null,KEY=null,club='c67',day=1,view='plans',students=null,sErr='';
+let ROLE='',CK='',ENRL={},MKS={},TV=null,KEY=null,club='c67',day=1,view='plans',students=null,sErr='';
 function b64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
 async function unlock(pass){const V=window.MM_VAULT,s=crypto.subtle,enc=new TextEncoder();
  const base=await s.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);
@@ -152,7 +152,7 @@ async function stuView(){const app=$('#app');
   $('#tf').onsubmit=e=>{e.preventDefault();go(()=>S.login($('#te').value.trim(),$('#tp').value));};$('#tg').onclick=()=>go(()=>S.google());return;}
  try{students=await S.listStudents();sErr='';}catch(e){students=localProfiles();sErr=String(e&&e.code||e&&e.message||e).indexOf('permission')>=0?'perm':'offline';}
  await loadExtra();table();}
-async function loadExtra(){try{ENRL=await S.enrolList();}catch(e){ENRL={};}try{MKS=await S.allMarks();}catch(e){MKS={};}if(CK&&!sErr)try{await S.putCourseKey(CK);}catch(e){}}
+async function loadExtra(){try{ROLE=await S.staffRole();}catch(e){ROLE='';}try{ENRL=await S.enrolList();}catch(e){ENRL={};}try{MKS=await S.allMarks();}catch(e){MKS={};}if(CK&&!sErr)try{await S.putCourseKey(CK);}catch(e){}}
 const hxp=m=>{const v=parseFloat(m&&m.m),of=parseFloat(m&&m.of)||10;return isNaN(v)?0:Math.round(Math.max(0,Math.min(v,of))/of*50);};
 function toMark(p){const m=MKS[p.uid]||{},hd=p.hwDone||{};return Object.keys(hd).filter(k=>hd[k]&&!(m[k]&&m[k].m!=null&&m[k].m!=='')).length;}
 async function setAccess(p,on,btn){if(on===false&&!confirm('Lock the full course for '+(p.name||p.email)+'? They keep their progress, but only Day 1 and Day 2 stay open.'))return;
@@ -168,19 +168,39 @@ function marksView(p){const m=JSON.parse(JSON.stringify(MKS[p.uid]||{})),hd=p.hw
    if(v!==''||r||n)out[k]={r:r||v!=='',m:v===''?null:parseFloat(v),of:10,note:n,at:Date.now()};});
   if(bad){box.querySelector('#he').textContent=bad;return;}
   const b=box.querySelector('#hs');b.disabled=true;try{await S.setMarks(p.uid,out);MKS[p.uid]=out;close();table();}catch(e){b.disabled=false;box.querySelector('#he').textContent='Could not save. Check that you are signed in with a VEDYA staff account.';}};}
+const RL={founder:'Founder',ssm:'Student success manager',teacher:'Teacher'};
+async function teamView(){const box=document.createElement('div');box.className='mdl';document.body.appendChild(box);const close=()=>box.remove();
+ const draw=async()=>{let list=[],err='';try{list=await S.listStaff();}catch(e){err='Could not load the team. Check that you are signed in with your founder account.';}
+  box.innerHTML='<div class="mb" style="max-width:640px"><button class="x" aria-label="Close">'+I('x')+'</button><span class="kick">Founder only</span><h2 style="font-size:28px;margin-top:6px">VEDYA team</h2>'+
+  '<p class="mut sm-t" style="margin:4px 0 14px">People on this list can open student records on vedya.live. A founder has full control. A student success manager can unlock students and give homework marks, but cannot change this list.</p>'+
+  (err?'<p class="err">'+esc(err)+'</p>':'')+
+  '<div class="scroll"><table class="tbl"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr></thead><tbody>'+
+  '<tr><td><b>You</b></td><td>'+esc(S.user.email||'')+'</td><td><span class="chip ok">Founder</span></td><td></td></tr>'+
+  list.filter(x=>x.email!==String(S.user.email||'').toLowerCase()).map(x=>'<tr><td>'+esc(x.name||'')+'</td><td>'+esc(x.email)+'</td><td><span class="chip">'+esc(RL[x.role]||x.role)+'</span></td><td><button class="btn gh sm" data-rm="'+esc(x.email)+'">Remove</button></td></tr>').join('')+
+  '</tbody></table></div><h3 style="margin:18px 0 6px">Add a person</h3><form id="tmf"><label for="tmn">Name</label><input id="tmn" required><label for="tme">Email they sign in with</label><input id="tme" type="email" required autocapitalize="none">'+
+  '<label for="tmr">Role</label><select id="tmr"><option value="ssm">Student success manager</option><option value="teacher">Teacher</option><option value="founder">Founder</option></select>'+
+  '<div class="row" style="margin-top:14px"><button class="btn" type="submit">Add to team</button><span class="err" id="tmerr" role="alert"></span></div></form>'+
+  '<p class="sm-t mut" style="margin-top:12px">Before you add someone, create their login in Firebase: Authentication, Users, Add user. A Gmail address can also sign in with Continue with Google.</p></div>';
+  box.querySelector('.x').onclick=close;
+  box.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove '+b.dataset.rm+' from the VEDYA team? They will lose access to student records.'))return;b.disabled=true;try{await S.removeStaff(b.dataset.rm);draw();}catch(e){b.disabled=false;alert('Could not remove. Check that you are signed in with your founder account.');}});
+  box.querySelector('#tmf').onsubmit=async e=>{e.preventDefault();const em=box.querySelector('#tme').value.trim().toLowerCase(),nm=box.querySelector('#tmn').value.trim(),rl=box.querySelector('#tmr').value,er=box.querySelector('#tmerr');
+   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){er.textContent='Enter a full email address.';return;}
+   if(rl==='founder'&&!confirm('Make '+em+' a founder? Founders have full control, including this team list.'))return;
+   try{await S.putStaff(em,{name:nm,role:rl});draw();}catch(e){er.textContent='Could not save. Check that you are signed in with your founder account.';}};};
+ draw();}
 function table(){const sb=$('#sb');const fil=sb.dataset.f||'all';const list=(students||[]).filter(p=>p&&p.club&&(fil==='all'||p.club===fil)).sort((a,b)=>(b.updated||0)-(a.updated||0));
  let note='';if(sErr==='perm')note='<div class="trap" style="margin-bottom:12px">This account is not on the VEDYA teacher list yet, so only reports saved on this device are shown. Ask VEDYA to add your email.</div>';
  else if(sErr==='offline')note='<div class="trap" style="margin-bottom:12px">Could not reach VEDYA, so only reports saved on this device are shown.</div>';
  const allTM=(students||[]).filter(p=>p&&p.club).reduce((a,p)=>a+toMark(p),0),nEn=(students||[]).filter(p=>p&&ENRL[p.uid]).length,nAll=(students||[]).filter(p=>p&&p.club).length;
  note+='<div class="grid g3" style="margin-bottom:14px"><div class="card stat"><b>'+nAll+'</b><span>Students registered</span></div><div class="card stat"><b>'+nEn+'</b><span>Enrolled (full course)</span></div><div class="card stat"><b>'+allTM+'</b><span>Homework to mark</span></div></div>';
  sb.innerHTML=note+'<div class="row" style="justify-content:space-between;margin-bottom:12px"><div class="seg" id="sf"><button data-f="all" class="'+(fil==='all'?'on':'')+'">All</button>'+Object.keys(CL).map(k=>'<button data-f="'+k+'" class="'+(fil===k?'on':'')+'">'+esc(CL[k].name)+'</button>').join('')+'</div>'+
- (S.user&&!S.user.local?'<button class="btn gh sm" id="so">'+I('user')+'Sign out</button>':'')+'</div>'+
+ '<div class="row" style="gap:8px">'+(ROLE?'<span class="chip ok">'+esc(RL[ROLE]||ROLE)+'</span>':'')+(ROLE==='founder'?'<button class="btn gh sm" id="team">'+I('user')+'VEDYA team</button>':'')+(S.user&&!S.user.local?'<button class="btn gh sm" id="so">'+I('user')+'Sign out</button>':'')+'</div></div>'+
  (list.length?'<div class="scroll"><table class="tbl"><thead><tr><th>Student</th><th>Club</th><th>Access</th><th>Homework</th><th>Solved</th><th>Accuracy</th><th>Daily 60</th><th>Rank</th><th>Last active</th></tr></thead><tbody>'+
  list.map((p,i)=>{const T=R.totals(p),dd=Object.values(p.daily||{}).filter(x=>x&&x.a&&x.b).length;const en=!!ENRL[p.uid],tm=toMark(p),mk=Object.values(MKS[p.uid]||{}).filter(x=>x&&x.m!=null).length;return '<tr class="stt" data-i="'+i+'"><td><b>'+esc(p.name||p.email)+'</b><div class="sm-t mut">Class '+esc(p.cls)+' · '+esc(p.email||'')+'</div></td><td>'+esc((CL[p.club]||{}).name||'')+'</td>'+
   '<td><span class="chip '+(en?'ok':'o')+'">'+(en?'Enrolled':'Free trial')+'</span><br><button class="btn '+(en?'gh ':'')+'sm" data-acc="'+i+'" style="margin-top:6px">'+(en?'Lock':'Unlock full course')+'</button></td>'+
   '<td>'+(tm?'<span class="chip o">'+tm+' to mark</span>':'<span class="mut sm-t">'+mk+' marked</span>')+'<br><button class="btn gh sm" data-hw="'+i+'" style="margin-top:6px">'+I('pen')+'Marks</button></td><td>'+esc(R.TR[p.track]||'–')+'</td><td>'+T.n+'</td><td>'+(T.n?R.pct(T.c,T.n)+'%':'–')+'</td><td>'+dd+' / 15</td><td>'+esc(R.rank(p.xp||0).name)+'</td><td>'+esc(p.lastActive||'–')+'</td></tr>';}).join('')+
  '</tbody></table></div><p class="sm-t mut">Tap a student to open the full report.</p>':'<p class="mut" style="margin:0">No student reports yet. They appear here once students register and start practising.</p>');
- sb.querySelectorAll('#sf button').forEach(b=>b.onclick=()=>{sb.dataset.f=b.dataset.f;table();});
+ sb.querySelectorAll('#sf button').forEach(b=>b.onclick=()=>{sb.dataset.f=b.dataset.f;table();});const tb=sb.querySelector('#team');if(tb)tb.onclick=teamView;
  const so=$('#so');if(so)so.onclick=async()=>{await S.logout();stuView();};
  sb.querySelectorAll('.stt').forEach(r=>r.onclick=()=>open(list[+r.dataset.i]));
  sb.querySelectorAll('[data-acc]').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=list[+b.dataset.acc];setAccess(p,!ENRL[p.uid],b);});
