@@ -236,6 +236,40 @@ async function staffSignIn(how,email,pw){const {A,F,auth,db}=await fbLoad();
  try{const d=await F.getDoc(F.doc(db,'vedya_staff',String(u.email||'').toLowerCase()));if(d.exists()){const x=d.data();if(!role)role=x.role;if(x.name)name=x.name;}}catch(e){}
  if(role!=='founder'&&role!=='ssm'){try{await A.signOut(auth);}catch(e){}const er=new Error('This account is not on the VEDYA admin list. Ask the founder to add you.');er.code='vedya/not-staff';throw er;}
  ME={login:String(u.email||u.uid).toLowerCase(),email:u.email||'',role,name:name||u.email,staff:true};go('a-home');}
+/* ============ Student self sign-up (Firebase) ============ */
+const COURSES=[['neet','NEET'],['jee','JEE'],['foundation','Foundation (Classes 1–10)'],['mm','Maths Mysteries (short course)'],['other','Other / not sure']];
+function stuBlock(){return '<div id="sfb"><button type="button" class="btn w" id="sgg" style="margin-top:14px;background:#fff;color:#0B1B4D;border:1px solid #CBD5E1">Continue with Google</button>'+
+ '<p class="sm mut" style="text-align:center;margin:12px 0 0">or use your email</p><form id="sfm" novalidate><label for="sem">Email</label><input id="sem" type="email" autocomplete="username" autocapitalize="none"><label for="spw">Password</label><input id="spw" type="password" autocomplete="current-password">'+
+ '<div class="err" id="ser"></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn" style="flex:1" type="submit">Log in</button><button class="btn" type="button" id="scr" style="flex:1;background:#fff;color:#1D4ED8;border:1px solid #BFD0FF">Create account</button></div>'+
+ '<button type="button" id="sfp" style="background:none;border:0;color:#1D4ED8;font-weight:600;margin-top:10px;cursor:pointer;padding:0">Forgot password?</button></form></div>';}
+function wireStu(){const er=()=>document.getElementById('ser'),em=()=>document.getElementById('sem').value.trim(),pw=()=>document.getElementById('spw').value;
+ const run=async f=>{er().style.color='';er().textContent='';try{const {A,auth}=await fbLoad();const r=await f(A,auth);await stuGate(r.user);}catch(x){er().textContent=x.code==='auth/email-already-in-use'?'This email already has an account. Use Log in.':x.code==='auth/weak-password'?'Use a password of at least 6 characters.':fbMsg(x);}};
+ document.getElementById('sgg').onclick=()=>run((A,auth)=>A.signInWithPopup(auth,new A.GoogleAuthProvider()));
+ document.getElementById('sfm').onsubmit=e=>{e.preventDefault();if(!em()||!pw()){er().textContent='Enter your email and password.';return;}run((A,auth)=>A.signInWithEmailAndPassword(auth,em(),pw()));};
+ document.getElementById('scr').onclick=()=>{if(!em()||!pw()){er().textContent='Type your email and choose a password, then tap Create account.';return;}run((A,auth)=>A.createUserWithEmailAndPassword(auth,em(),pw()));};
+ document.getElementById('sfp').onclick=async()=>{if(!em()){er().textContent='Type your email above first.';return;}try{const {A,auth}=await fbLoad();await A.sendPasswordResetEmail(auth,em());er().style.color='#166534';er().textContent='A reset link is on its way to '+em()+'.';}catch(x){er().textContent=fbMsg(x);}};}
+async function stuGate(u){const {F,db}=FB;let prof=null,acc=null;
+ try{const d=await F.getDoc(F.doc(db,'vedya_students',u.uid));prof=d.exists()?d.data():null;}catch(e){}
+ if(!prof||!prof.name)return stuProfile(u,prof||{});
+ try{const d=await F.getDoc(F.doc(db,'vedya_access',u.uid));acc=d.exists()?d.data():null;}catch(e){}
+ const pid=acc&&acc.portalId;const a=pid&&DB.accounts.find(x=>x.role==='student'&&String(x.refId).toUpperCase()===String(pid).toUpperCase());
+ if(a){ME=Object.assign({},a,{email:u.email||a.email,fbUid:u.uid});go(isTestOnly()?'s-tests':'s-home');return;}
+ stuWait(prof);}
+function stuProfile(u,p){root.innerHTML='<div class="lg"><div class="lgc"><img src="../images/vedya-logo.png" alt="VEDYA" style="height:46px"><h1 style="margin-top:10px">Set up your profile</h1><p class="mut" style="margin:6px 0 0">Tell VEDYA who you are, so we can give you access to your course.</p>'+
+ '<form id="pf" novalidate><label for="pn">Student name</label><input id="pn" value="'+esc(p.name||u.displayName||'')+'" autocomplete="name"><label for="pcl">Class</label><select id="pcl">'+['','1','2','3','4','5','6','7','8','9','10','11','12','Dropper'].map(c=>'<option value="'+c+'"'+(String(p.cls||'')===c?' selected':'')+'>'+(c?(c==='Dropper'?'NEET / JEE dropper':'Class '+c):'Choose your class')+'</option>').join('')+'</select>'+
+ '<label for="pco">Course</label><select id="pco">'+COURSES.map(c=>'<option value="'+c[0]+'"'+(p.course===c[0]?' selected':'')+'>'+c[1]+'</option>').join('')+'</select>'+
+ '<label for="ppa">Parent WhatsApp number</label><input id="ppa" inputmode="tel" value="'+esc(p.parent||'')+'"><div class="err" id="pe"></div><button class="btn w" type="submit">Save and continue</button></form>'+
+ '<button type="button" id="pso" style="background:none;border:0;color:#55648A;margin-top:12px;cursor:pointer">Sign out</button></div></div>';
+ document.getElementById('pso').onclick=()=>login();
+ document.getElementById('pf').onsubmit=async e=>{e.preventDefault();const v=id=>document.getElementById(id).value.trim();const pe=document.getElementById('pe');
+  if(!v('pn')){pe.textContent='Enter the student name.';return;}if(!v('pcl')){pe.textContent='Choose your class.';return;}
+  const d={name:v('pn'),cls:v('pcl'),course:v('pco'),parent:v('ppa'),email:u.email||'',created:p.created||Date.now(),updated:Date.now()};
+  try{await FB.F.setDoc(FB.F.doc(FB.db,'vedya_students',u.uid),d);await stuGate(u);}catch(x){pe.textContent='Could not save. Check your internet and try again.';}};}
+function stuWait(p){root.innerHTML='<div class="lg"><div class="lgc"><img src="../images/vedya-logo.png" alt="VEDYA" style="height:46px"><h1 style="margin-top:10px">Thanks, '+esc(String(p.name||'').split(' ')[0])+'</h1>'+
+ '<p class="mut" style="margin:8px 0 0">Your VEDYA account is ready. The VEDYA team will give you access to your course soon, and your classes, tests and homework will then appear here.</p>'+
+ (p.course==='mm'?'<a class="btn w" href="../maths-mysteries/">Open Maths Mysteries</a>':'')+
+ '<a class="btn w" style="background:#fff;color:#0B1B4D;border:1px solid #CBD5E1" href="https://wa.me/918010996985?text='+encodeURIComponent('Hi VEDYA, I have created my VEDYA account. Name: '+(p.name||'')+'. Please give me access.')+'" target="_blank" rel="noopener">Message VEDYA on WhatsApp</a>'+
+ '<button type="button" id="wso" style="background:none;border:0;color:#55648A;margin-top:12px;cursor:pointer">Sign out</button></div></div>';document.getElementById('wso').onclick=()=>login();}
 /* ============ LOGIN ============ */
 let lgRole='student';
 function login(){ME=null;if(FB)try{FB.A.signOut(FB.auth);}catch(e){}const TZ=/^#tz/.test(location.hash);if(TZ)lgRole='student';document.title=TZ?'VEDYA Test Zone · Login':'VEDYA Portal · Login';
@@ -252,8 +286,9 @@ function login(){ME=null;if(FB)try{FB.A.signOut(FB.auth);}catch(e){}const TZ=/^#
   const a=DB.accounts.find(x=>x.login===id);const roleOk=a&&(lgRole==='admin'?['founder','ssm'].includes(a.role):a.role===lgRole);
   if(!a||!roleOk||a.disabled||a.pass!==await hash(pw)){er.textContent='ID or password is not correct. Check the tab (Student, Teacher or Admin) too.';return;}
   ME=a;go(a.role==='student'?(isTestOnly()?'s-tests':'s-home'):a.role==='teacher'?'t-home':'a-home');};
+ if(lgRole==='student'&&!TZ){const lf=document.getElementById('lf');const dt=document.createElement('details');dt.style.marginTop='16px';dt.innerHTML='<summary class="sm mut" style="cursor:pointer">Have an old VEDYA ID? Log in with it</summary>';lf.parentNode.insertBefore(dt,lf);dt.appendChild(lf);dt.insertAdjacentHTML('beforebegin',stuBlock());wireStu();document.querySelector('.lgc > p.mut').textContent='Log in or create your VEDYA account with your Gmail or email.';}
  const gg=document.getElementById('lgg');if(gg)gg.onclick=async()=>{const er=document.getElementById('le');gg.disabled=true;er.textContent='';try{await staffSignIn('google');}catch(x){gg.disabled=false;er.textContent=x.code==='vedya/not-staff'?x.message:fbMsg(x);}};
- document.getElementById('li').focus();}
+ if(!(lgRole==='student'&&!TZ))document.getElementById('li').focus();}
 document.addEventListener('click',e=>{const b=e.target.closest('#qpgo');if(!b)return;const c=(document.getElementById('qpc').value||'').trim().toUpperCase();const er=document.getElementById('qpe');if(!/^[A-Z0-9]{6}$/.test(c)){er.textContent='Enter the 6-character code VEDYA shared.';return;}er.textContent='';const st=myStudent();location.href=qpLink(c,st.name,st.id);});
 /* ============ SHELL ============ */
 const NAV={student:[['s-home','Home'],['s-profile','My profile'],['s-cal','Schedule'],['s-live','Live classes'],['s-tests','Tests'],['s-hw','Homework'],['s-notes','Study notes'],['s-games','Game Arena'],['s-lab','LabX'],['s-3d','3D Library']],

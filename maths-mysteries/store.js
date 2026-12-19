@@ -91,6 +91,13 @@ const api={
  async putStaff(email,o){await ready;email=String(email||'').trim().toLowerCase();if(!api.staffOnline||!email)throw new Error('offline');
   await F.setDoc(F.doc(db,'vedya_staff',email),{email,name:String(o.name||'').trim(),role:o.role,at:Date.now(),by:user.email||user.uid});},
  async removeStaff(email){await ready;if(!api.staffOnline)throw new Error('offline');await F.deleteDoc(F.doc(db,'vedya_staff',String(email).toLowerCase()));},
+ /* Live classes on Google Meet, one list per club (mm_live/{club}) */
+ async liveClasses(club){await ready;const k='vedya_mm_live_'+club;
+  if(A&&db&&user&&!user.local){try{const d=await F.getDoc(F.doc(db,'mm_live',club));const l=d.exists()?(d.data().classes||[]):[];localStorage.setItem(k,JSON.stringify(l));return l;}catch(e){}}
+  try{return JSON.parse(localStorage.getItem(k)||'[]');}catch(e){return [];}},
+ async setLive(club,list){await ready;list=JSON.parse(JSON.stringify(list||[]));
+  if(api.staffOnline)await F.setDoc(F.doc(db,'mm_live',club),{classes:list,at:Date.now(),by:user.email||user.uid});
+  localStorage.setItem('vedya_mm_live_'+club,JSON.stringify(list));},
  async listStudents(){await ready;if(!A||!db)throw new Error('offline');const s=await F.getDocs(F.collection(db,'mm_students'));const out=[];s.forEach(d=>out.push(d.data()));return out;}
 };
 window.addEventListener('pagehide',()=>{api.flush();});

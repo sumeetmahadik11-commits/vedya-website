@@ -224,3 +224,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--b);outline:none;box-s
 .chip.lockchip{background:#FFF1D6;color:#B45309;font-size:11px;padding:2px 8px}
 .markbar{display:flex;gap:12px;align-items:center;background:#ECFDF3;border:1.5px solid #A7F3C4;border-radius:18px;padding:12px 14px;margin:0 0 16px}
 .markbar>div{display:flex;flex-direction:column}.markbar span{font-size:13.5px;color:#166534}
+
+/* live classes */
+.live{margin-bottom:16px}.lvl{display:flex;flex-direction:column;gap:10px}.lvi{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:#F2F6FF}.lvi b{display:block;font-size:15.5px}.lvi span{font-size:13.5px;color:#55648A}
+.lvt input,.lvt select{min-width:110px;padding:8px 10px}.lvt td:nth-child(5) input{min-width:260px}

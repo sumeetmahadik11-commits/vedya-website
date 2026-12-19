@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>VEDYA Admin | Students and access</title>
+<link rel="icon" href="../favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font:400 15px/1.5 Inter,system-ui,sans-serif;color:#0B1B4D;background:#F5F8FF}
+a{color:#1D4ED8}h1,h2,h3{font-family:Poppins,sans-serif;margin:0;line-height:1.2}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(4vw,16px);background:#fff;border-bottom:1px solid #E2E8F5}
+.top img{height:42px;display:block}.top .tt{display:flex;flex-direction:column;margin-left:12px}.top .tt b{font:700 15px Poppins,sans-serif}.top .tt span{font-size:12.5px;color:#55648A}
+.brand{display:flex;align-items:center;text-decoration:none;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:22px max(4vw,16px) 60px}
+.card{background:#fff;border:1px solid #E6ECFA;border-radius:20px;padding:20px;box-shadow:0 10px 30px -18px rgba(11,27,77,.25)}
+.hero{border-radius:24px;padding:22px 24px;color:#fff;background:radial-gradient(500px 240px at 10% 0%,rgba(6,182,212,.45),transparent 60%),radial-gradient(500px 260px at 95% 100%,rgba(124,58,237,.55),transparent 60%),linear-gradient(160deg,#0A1A4F,#081233 70%);margin-bottom:16px}
+.hero h1{font-size:clamp(22px,3vw,30px)}.hero p{margin:6px 0 0;color:#C9D6FF}
+.kick{font:700 12px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#FDE68A}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:11px 18px;font:600 14.5px Inter,sans-serif;color:#fff;background:linear-gradient(90deg,#1D4ED8,#7C3AED);cursor:pointer;text-decoration:none}
+.btn.gh{background:#fff;color:#0B1B4D;border:1px solid #CBD5E1}.btn.sm{padding:7px 13px;font-size:13px}.btn:disabled{opacity:.55;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.tabs button:focus-visible{outline:3px solid #F59E0B;outline-offset:2px}
+label{display:block;font-weight:600;font-size:13.5px;margin:12px 0 5px}
+input,select{width:100%;padding:11px 13px;border:1px solid #CBD5E1;border-radius:12px;font:inherit;background:#fff;color:inherit}
+.err{color:#B91C1C;font-size:13.5px;min-height:18px;margin-top:8px}.mut{color:#55648A}.sm{font-size:13px}
+.login{max-width:440px;margin:6vh auto}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.tabs button{border:1px solid #D6DEF2;background:#fff;color:#0B1B4D;border-radius:999px;padding:8px 16px;font:600 14px Inter,sans-serif;cursor:pointer}
+.tabs button.on{background:#0B1B4D;color:#fff;border-color:#0B1B4D}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px}.stat b{display:block;font:700 26px Poppins,sans-serif}.stat span{color:#55648A;font-size:13px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#55648A;padding:10px;border-bottom:1px solid #E2E8F5;white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid #EEF2FB;vertical-align:top}td small{display:block;color:#55648A}
+.chip{display:inline-block;font:700 11.5px Inter,sans-serif;border-radius:999px;padding:3px 9px;background:#EEF2FB;color:#334E9C;white-space:nowrap}
+.chip.ok{background:#DCFCE7;color:#166534}.chip.wait{background:#FEF3C7;color:#92400E}
+.acc{display:flex;flex-direction:column;gap:6px;min-width:200px}.acc .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tg{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:13.5px}.tg input{width:18px;height:18px;margin:0}
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}.bar input{max-width:320px}
+.note{background:#EEF4FF;border-radius:14px;padding:12px 14px;font-size:13.5px;margin-bottom:12px}
+@media(max-width:640px){.top .tt span{display:none}.card{padding:16px}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="../index.html"><img src="../images/vedya-logo.png" alt="VEDYA" width="140" height="42"><span class="tt"><b>VEDYA Admin</b><span id="who">Founder and student success manager</span></span></a><div id="tr"></div></header>
+<main class="wrap" id="app"><div class="card">Loading…</div></main>
+<script src="../firebase-config.js"></script>
+<script type="module">
+const V='10.12.2',B='https://www.gstatic.com/firebasejs/'+V+'/';
+const FOUNDER='u8fa4fOsLFSCVA3cHywqnasYZpE3';
+const app=document.getElementById('app'),tr=document.getElementById('tr'),who=document.getElementById('who');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RL={founder:'Founder',ssm:'Student success manager',teacher:'Teacher'};
+const COURSE={neet:'NEET',jee:'JEE',foundation:'Foundation (Classes 1–10)',mm:'Maths Mysteries',other:'Other'};
+let A,F,auth,db,me=null,role='',tab='students',PORTAL=[];
+try{const [mA,mAu,mF]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+ const fapp=mA.initializeApp(window.VEDYA_FB);A=mAu;F=mF;auth=A.getAuth(fapp);db=F.getFirestore(fapp);}
+catch(e){app.innerHTML='<div class="card login"><h2>Could not connect</h2><p class="mut">Check your internet connection and refresh the page.</p></div>';throw e;}
+const msg=e=>({'auth/invalid-credential':'Email or password is not correct.','auth/wrong-password':'Email or password is not correct.','auth/user-not-found':'Email or password is not correct.','auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/popup-closed-by-user':'The Google window was closed. Try again.','auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups and try again.','auth/network-request-failed':'No internet connection. Check it and try again.'}[e&&e.code])||'Could not sign in. Please try again.';
+
+async function portalStudents(){try{const t=await fetch('../portal/index.html',{cache:'no-cache'}).then(r=>r.text());const i=t.indexOf('const SEED=');const j=t.indexOf('\n',i);
+ const d=JSON.parse(t.slice(i+11,j).trim().replace(/;$/,''));return (d.students||[]).map(s=>({id:s.id,name:s.name,cls:s.cls}));}catch(e){return [];}}
+
+function loginView(err){me=null;role='';tr.innerHTML='';who.textContent='Founder and student success manager';
+ app.innerHTML='<div class="card login"><span class="kick" style="color:#7C3AED">Staff only</span><h1 style="font-size:28px;margin-top:6px">Sign in to VEDYA Admin</h1><p class="mut" style="margin:6px 0 0">Use the email that is on the VEDYA team list.</p>'+
+ '<form id="lf"><label for="le">Email</label><input id="le" type="email" autocomplete="username" autocapitalize="none" required><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password" required>'+
+ '<button class="btn" style="width:100%;margin-top:16px" type="submit">Sign in</button></form><button class="btn gh" id="lg" style="width:100%;margin-top:10px">Continue with Google</button>'+
+ '<button class="btn gh sm" id="fp" style="margin-top:12px;border:0">Forgot password?</button><div class="err" id="er" role="alert">'+esc(err||'')+'</div></div>';
+ const er=document.getElementById('er');
+ document.getElementById('lf').onsubmit=async e=>{e.preventDefault();er.textContent='';try{await A.signInWithEmailAndPassword(auth,document.getElementById('le').value.trim(),document.getElementById('lp').value);}catch(x){er.textContent=msg(x);}};
+ document.getElementById('lg').onclick=async()=>{er.textContent='';try{await A.signInWithPopup(auth,new A.GoogleAuthProvider());}catch(x){er.textContent=msg(x);}};
+ document.getElementById('fp').onclick=async()=>{const em=document.getElementById('le').value.trim();if(!em){er.textContent='Type your email above first.';return;}try{await A.sendPasswordResetEmail(auth,em);er.style.color='#166534';er.textContent='A reset link is on its way to '+em+'.';}catch(x){er.textContent=msg(x);}};}
+
+A.onAuthStateChanged(auth,async u=>{if(!u){loginView();return;}me=u;role=u.uid===FOUNDER?'founder':'';
+ try{const d=await F.getDoc(F.doc(db,'vedya_staff',String(u.email||'').toLowerCase()));if(d.exists()&&!role)role=d.data().role||'';}catch(e){}
+ if(role!=='founder'&&role!=='ssm'){await A.signOut(auth);loginView('This account is not on the VEDYA admin list. Ask the founder to add you.');return;}
+ who.textContent=RL[role]+' · '+(u.email||'');tr.innerHTML='<button class="btn gh sm" id="so">Sign out</button>';document.getElementById('so').onclick=()=>A.signOut(auth);
+ PORTAL=await portalStudents();draw();});
+
+function draw(){const tabs=[['students','Students and access']];if(role==='founder')tabs.push(['team','VEDYA team']);
+ app.innerHTML='<div class="hero"><span class="kick">'+esc(RL[role])+'</span><h1>Students and access</h1><p>Everyone who signs up on vedya.live appears here. Give each student access to their course.</p></div>'+
+ '<div class="tabs" role="tablist">'+tabs.map(t=>'<button role="tab" data-t="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div><div id="tv"></div>';
+ app.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw();});
+ (tab==='team'&&role==='founder'?teamView:studentsView)();}
+
+async function studentsView(){const tv=document.getElementById('tv');tv.innerHTML='<div class="card">Loading students…</div>';
+ const people={},add=(id,o)=>{people[id]=Object.assign(people[id]||{uid:id},o);};
+ let err='';
+ try{(await F.getDocs(F.collection(db,'vedya_students'))).forEach(d=>add(d.id,Object.assign({src:'site'},d.data())));}catch(e){err='Could not load sign-ups. Check the Firestore rules.';}
+ try{(await F.getDocs(F.collection(db,'mm_students'))).forEach(d=>{const x=d.data();add(d.id,{name:people[d.id]&&people[d.id].name||x.name,email:people[d.id]&&people[d.id].email||x.email,cls:people[d.id]&&people[d.id].cls||x.cls,mm:true,mmClub:x.club,created:people[d.id]&&people[d.id].created||x.created});});}catch(e){}
+ const ACC={},MME={};
+ try{(await F.getDocs(F.collection(db,'vedya_access'))).forEach(d=>{ACC[d.id]=d.data();});}catch(e){}
+ try{(await F.getDocs(F.collection(db,'mm_enrol'))).forEach(d=>{MME[d.id]=1;});}catch(e){}
+ const list=Object.values(people).sort((a,b)=>(b.created||0)-(a.created||0));
+ const nAcc=list.filter(p=>(ACC[p.uid]&&ACC[p.uid].portalId)||MME[p.uid]).length;
+ const opts=id=>'<option value="">Not linked</option>'+PORTAL.map(s=>'<option value="'+esc(s.id)+'"'+(s.id===id?' selected':'')+'>'+esc(s.id)+' · '+esc(s.name)+'</option>').join('');
+ tv.innerHTML=(err?'<div class="note" style="background:#FEE2E2">'+esc(err)+'</div>':'')+
+ '<div class="stats"><div class="card stat"><b>'+list.length+'</b><span>Signed up</span></div><div class="card stat"><b>'+nAcc+'</b><span>Have course access</span></div><div class="card stat"><b>'+(list.length-nAcc)+'</b><span>Waiting for access</span></div></div>'+
+ '<div class="card"><div class="bar"><h2 style="font-size:20px">All sign-ups</h2><input id="q" placeholder="Search name or email" aria-label="Search name or email"></div>'+
+ '<div class="note">Portal: link the student to their VEDYA record (for example VED-1001) so they see their batch, tests and homework. Maths Mysteries: turn on to open the full 15 days.</div>'+
+ (list.length?'<div class="scroll"><table><thead><tr><th>Student</th><th>Wants</th><th>Joined</th><th>Access</th></tr></thead><tbody id="tb"></tbody></table></div>':'<p class="mut">No sign-ups yet. Students sign up at vedya.live/portal or on the Maths Mysteries page.</p>')+'</div>';
+ const tb=document.getElementById('tb');if(!tb)return;
+ const row=p=>{const a=ACC[p.uid]||{},mm=!!MME[p.uid],has=a.portalId||mm;
+  return '<tr data-u="'+esc(p.uid)+'"><td><b>'+esc(p.name||'(no name yet)')+'</b><small>'+esc(p.email||'')+'</small><small>'+esc(p.cls?('Class '+String(p.cls).replace(/^Class\s*/i,'')):'')+(p.parent?' · Parent '+esc(p.parent):'')+'</small></td>'+
+  '<td>'+esc(COURSE[p.course]||(p.mm?'Maths Mysteries':'—'))+(p.mmClub?'<small>'+esc(p.mmClub.replace('c','Club ').replace('67','6–7').replace('78','7–8'))+'</small>':'')+'</td>'+
+  '<td>'+(p.created?new Date(p.created).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'—')+'</td>'+
+  '<td><div class="acc"><span class="chip '+(has?'ok':'wait')+'">'+(has?'Has access':'Waiting')+'</span>'+
+  '<div class="row"><label class="sm" style="margin:0" for="pi-'+esc(p.uid)+'">Portal</label><select id="pi-'+esc(p.uid)+'" data-pi style="max-width:220px;padding:7px 10px">'+opts(a.portalId||'')+'</select></div>'+
+  '<label class="tg"><input type="checkbox" data-mm'+(mm?' checked':'')+'> Maths Mysteries full course</label><span class="err sm" style="margin:0;min-height:0"></span></div></td></tr>';};
+ const paint=()=>{const q=(document.getElementById('q').value||'').toLowerCase();tb.innerHTML=list.filter(p=>!q||String(p.name||'').toLowerCase().includes(q)||String(p.email||'').toLowerCase().includes(q)).map(row).join('');
+  tb.querySelectorAll('tr').forEach(r=>{const uid=r.dataset.u,er=r.querySelector('.err');
+   r.querySelector('[data-pi]').onchange=async e=>{const v=e.target.value;e.target.disabled=true;er.textContent='';try{await F.setDoc(F.doc(db,'vedya_access',uid),{portalId:v,at:Date.now(),by:me.email||me.uid},{merge:true});ACC[uid]=Object.assign(ACC[uid]||{},{portalId:v});paint();}catch(x){e.target.disabled=false;er.textContent='Could not save.';}};
+   r.querySelector('[data-mm]').onchange=async e=>{const on=e.target.checked;e.target.disabled=true;er.textContent='';try{const ref=F.doc(db,'mm_enrol',uid);if(on)await F.setDoc(ref,{on:true,at:Date.now(),by:me.email||me.uid});else await F.deleteDoc(ref);if(on)MME[uid]=1;else delete MME[uid];paint();}catch(x){e.target.disabled=false;e.target.checked=!on;er.textContent='Could not save.';}};});};
+ document.getElementById('q').oninput=paint;paint();}
+
+async function teamView(){const tv=document.getElementById('tv');tv.innerHTML='<div class="card">Loading team…</div>';
+ let list=[],err='';try{(await F.getDocs(F.collection(db,'vedya_staff'))).forEach(d=>list.push(Object.assign({email:d.id},d.data())));}catch(e){err='Could not load the team. Check the Firestore rules.';}
+ const mine=String(me.email||'').toLowerCase();
+ tv.innerHTML='<div class="card">'+(err?'<div class="note" style="background:#FEE2E2">'+esc(err)+'</div>':'')+'<h2 style="font-size:20px">VEDYA team</h2><p class="mut sm" style="margin:4px 0 12px">Founders have full control, including this list. A student success manager can see every student, give course access and mark homework, but cannot change the team.</p>'+
+ '<div class="scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr></thead><tbody>'+
+ '<tr><td><b>You</b></td><td>'+esc(me.email||'')+'</td><td><span class="chip ok">Founder</span></td><td></td></tr>'+
+ list.filter(x=>x.email!==mine).map(x=>'<tr><td>'+esc(x.name||'')+'</td><td>'+esc(x.email)+'</td><td><span class="chip">'+esc(RL[x.role]||x.role)+'</span></td><td><button class="btn gh sm" data-rm="'+esc(x.email)+'">Remove</button></td></tr>').join('')+
+ '</tbody></table></div><h3 style="margin:20px 0 4px;font-size:17px">Add a person</h3><form id="tf" style="max-width:520px"><label for="tn">Name</label><input id="tn" required><label for="te">Email they sign in with</label><input id="te" type="email" required autocapitalize="none">'+
+ '<label for="trl">Role</label><select id="trl"><option value="ssm">Student success manager</option><option value="teacher">Teacher</option><option value="founder">Founder</option></select>'+
+ '<button class="btn" style="margin-top:14px" type="submit">Add to team</button><div class="err" id="te2" role="alert"></div></form>'+
+ '<p class="mut sm" style="margin-top:10px">They then sign in at vedya.live/admin with that email: Continue with Google for a Gmail, or Forgot password to set their own password.</p></div>';
+ tv.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove '+b.dataset.rm+' from the VEDYA team?'))return;b.disabled=true;try{await F.deleteDoc(F.doc(db,'vedya_staff',b.dataset.rm));teamView();}catch(e){b.disabled=false;alert('Could not remove.');}});
+ document.getElementById('tf').onsubmit=async e=>{e.preventDefault();const em=document.getElementById('te').value.trim().toLowerCase(),nm=document.getElementById('tn').value.trim(),rl=document.getElementById('trl').value,er=document.getElementById('te2');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){er.textContent='Enter a full email address.';return;}
+  if(rl==='founder'&&!confirm('Make '+em+' a founder? Founders have full control, including this team list.'))return;
+  try{await F.setDoc(F.doc(db,'vedya_staff',em),{email:em,name:nm,role:rl,at:Date.now(),by:me.email||me.uid});teamView();}catch(x){er.textContent='Could not save.';}};}
+</script>
+</body>
+</html>

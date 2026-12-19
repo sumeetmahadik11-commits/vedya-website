@@ -54,7 +54,7 @@
 (function(){
 const $=s=>document.querySelector(s),root=$('#root');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const P={lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',book:'<path d="M4 19.5V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6"/>',chart:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>',
+const P={cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',book:'<path d="M4 19.5V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6"/>',chart:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>',
  bolt:'<path d="M13 2L3 14h9l-1 8 10-12h-9z"/>',q:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>',bulb:'<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',
  star:'<path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7L12 17.8 5.7 21.2l1.5-7L2 9.4l7-.8z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
  print:'<path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>',
@@ -88,10 +88,10 @@ function lockScreen(msg){$('#lockBtn').hidden=true;
 
 function start(){$('#lockBtn').hidden=false;
  root.innerHTML='<div class="shell"><nav class="nav" id="nav" aria-label="Teacher area"></nav><main class="main" id="app"></main></div>';draw();}
-const VIEWS=[['plans','Lesson plans','book'],['dl','Downloads','down'],['students','Students and homework','chart'],['help','How it works','info']];
+const VIEWS=[['plans','Lesson plans','book'],['dl','Downloads','down'],['students','Students and homework','chart'],['live','Live classes','cal'],['help','How it works','info']];
 function draw(){const nav=$('#nav');nav.innerHTML=VIEWS.map(v=>'<button data-v="'+v[0]+'" class="'+(view===v[0]?'on':'')+'">'+I(v[2])+v[1]+'</button>').join('');
  nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{view=b.dataset.v;draw();window.scrollTo(0,0);});
- ({plans,dl:downloads,students:stuView,help})[view]();}
+ ({plans,dl:downloads,students:stuView,live:liveView,help})[view]();}
 function head(k,t,sub,right){return '<div class="ph"><div><span class="kick">'+k+'</span><h2>'+t+'</h2>'+(sub?'<p class="mut" style="margin:4px 0 0">'+sub+'</p>':'')+'</div>'+(right||'')+'</div>';}
 function clubSeg(){return '<div class="seg no-print" id="cs" style="margin-bottom:12px">'+Object.keys(CL).map(k=>'<button data-c="'+k+'" class="'+(k===club?'on':'')+'">'+esc(CL[k].name)+'</button>').join('')+'</div>';}
 function step(ic,col,time,name,body){return '<div class="st"><div class="tm"><span class="ic '+col+'">'+I(ic,'#fff')+'</span><b>'+time+'</b><span>minutes</span></div><div><h3>'+name+'</h3>'+body+'</div></div>';}
@@ -207,6 +207,26 @@ function table(){const sb=$('#sb');const fil=sb.dataset.f||'all';const list=(stu
  sb.querySelectorAll('[data-hw]').forEach(b=>b.onclick=e=>{e.stopPropagation();marksView(list[+b.dataset.hw]);});}
 function open(p){const m=document.createElement('div');m.className='mdl';m.innerHTML='<div class="card" style="max-width:980px;width:100%;max-height:90vh;overflow:auto"><div class="row" style="justify-content:space-between"><div><span class="kick">Student report</span><h2 style="font-size:28px;margin:2px 0">'+esc(p.name||p.email)+'</h2><p class="mut" style="margin:0">'+esc((CL[p.club]||{}).name||'')+' · Class '+esc(p.cls)+(p.parent?' · Parent '+esc(p.parent):'')+'</p></div><div class="row"><button class="btn gh sm" id="mp">'+I('print')+'Print</button><button class="btn gh sm" id="mx" aria-label="Close">'+I('x')+'</button></div></div><div style="margin-top:14px">'+R.render(p,{teacher:true,marks:MKS[p.uid]||{}})+'</div></div>';
  document.body.appendChild(m);const close=()=>m.remove();m.querySelector('#mx').onclick=close;m.onclick=e=>{if(e.target===m)close();};m.querySelector('#mp').onclick=()=>window.print();}
+const MEET=/^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}(\?[^\s<>"]*)?$/i;
+async function liveView(){const app=$('#app');
+ app.innerHTML=head('Live classes','Google Meet classes for each club','Add each class with its date, time, topic and Google Meet link. Students of that club see it in their Schedule with a Join the class button.')+clubSeg()+'<div id="lv"><div class="card">Loading…</div></div>';
+ $('#cs').querySelectorAll('button').forEach(b=>b.onclick=()=>{club=b.dataset.c;liveView();});
+ if(S.online&&(!S.user||S.user.local)){$('#lv').innerHTML='<div class="card"><p style="margin:0">Sign in with your VEDYA staff account under <b>Students and homework</b> first, then come back here to save live classes.</p></div>';return;}
+ let list=await S.liveClasses(club);list=list.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ const C=CL[club];const row=(x,i)=>'<tr data-i="'+i+'"><td><input type="date" data-k="date" value="'+esc(x.date||'')+'" aria-label="Date"></td><td><input type="time" data-k="time" value="'+esc(x.time||'')+'" aria-label="Time"></td>'+
+  '<td><select data-k="day" aria-label="Course day"><option value="">Day</option>'+Array.from({length:15},(_,k)=>'<option value="'+(k+1)+'"'+(String(x.day)===String(k+1)?' selected':'')+'>Day '+(k+1)+'</option>').join('')+'</select></td>'+
+  '<td><input data-k="topic" value="'+esc(x.topic||'')+'" placeholder="Topic" aria-label="Topic"></td><td><input data-k="link" value="'+esc(x.link||'')+'" placeholder="https://meet.google.com/abc-defg-hij" aria-label="Google Meet link" autocapitalize="none"></td>'+
+  '<td><button class="btn gh sm" data-rm="'+i+'" aria-label="Remove this class">'+I('x')+'</button></td></tr>';
+ const paint=()=>{$('#lv').innerHTML='<div class="card"><div class="scroll"><table class="tbl lvt"><thead><tr><th>Date</th><th>Time</th><th>Course day</th><th>Topic</th><th>Google Meet link</th><th></th></tr></thead><tbody>'+list.map(row).join('')+'</tbody></table></div>'+
+  (list.length?'':'<p class="mut" style="margin:8px 0">No live classes for '+esc(C.name)+' yet.</p>')+
+  '<div class="row" style="margin-top:14px;gap:10px"><button class="btn gh" id="la">'+I('cal')+'Add a class</button><button class="btn" id="ls">Save live classes</button><span class="err" id="le2" role="alert"></span></div></div>';
+  const read=()=>{$('#lv').querySelectorAll('tbody tr').forEach(r=>{const x=list[+r.dataset.i];r.querySelectorAll('[data-k]').forEach(f=>{x[f.dataset.k]=f.value.trim();});});};
+  $('#la').onclick=()=>{read();const last=list[list.length-1]||{};list.push({date:'',time:last.time||'',day:last.day?String(+last.day+1):'',topic:'',link:last.link||''});paint();};
+  $('#lv').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{read();list.splice(+b.dataset.rm,1);paint();});
+  $('#ls').onclick=async()=>{read();const er=$('#le2');er.style.color='';
+   for(let i=0;i<list.length;i++){const x=list[i];if(!x.date||!x.time){er.textContent='Class '+(i+1)+': add the date and time.';return;}if(!MEET.test(x.link)){er.textContent='Class '+(i+1)+': use a Google Meet link that starts with https://meet.google.com/';return;}}
+   const b=$('#ls');b.disabled=true;try{await S.setLive(club,list.map(x=>({date:x.date,time:x.time,day:x.day||'',topic:x.topic,link:x.link})));er.style.color='#166534';er.textContent='Saved. Students of '+C.name+' see these in their Schedule.';}catch(e){er.textContent='Could not save. Check that you are signed in with a VEDYA staff account.';}b.disabled=false;};};
+ paint();}
 function help(){$('#app').innerHTML=head('How it works','Running a Maths Mysteries class','')+
  '<div class="grid g2"><div class="card"><h3 style="font-size:21px">Every class is 60 minutes, in six steps</h3><ol class="steps"><li>Speed Sprint, 5 minutes</li><li>Mystery Hook, 5 minutes</li><li>Concept Clinic, 20 minutes</li><li>Trick of the Day, 10 minutes</li><li>Case Solving, 15 minutes</li><li>Score and Streak, 5 minutes</li></ol></div>'+
  '<div class="card"><h3 style="font-size:21px">What students do after class</h3><ul class="steps"><li>Read the day\'s notes on their dashboard.</li><li>Solve Daily 60: Part A, 30 easier questions, and Part B, 30 harder ones.</li><li>Play their focus track: Concept, Accuracy, Speed or Confidence.</li><li>Battle in the Vedyon Game Arena.</li><li>Do the day\'s homework in their notebook and upload one PDF from the Homework page.</li><li>Take the tests on Day 1, Day 8 and Day 15.</li></ul></div>'+
