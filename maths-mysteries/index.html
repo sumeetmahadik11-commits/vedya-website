@@ -33,6 +33,7 @@
 <script src="../firebase-config.js"></script>
 <script src="clubs.js"></script>
 <script src="vedyons.js"></script>
+<script src="../google-signin.js"></script>
 <script src="store.js"></script>
 <script>
 (function(){
@@ -79,7 +80,7 @@ async function doReg(){err('');const nm=$('#nm').value.trim().replace(/\s+/g,' '
  if(!/^\S+@\S+\.\S+$/.test(em))return err('Enter a valid email address.');if(pw.length<6)return err('Use a password of at least 6 characters.');
  regInfo={name:nm,...d};run(()=>MMS.register({name:nm,email:em,pass:pw}));}
 async function doLogin(){err('');const em=$('#em').value.trim(),pw=$('#pw').value;if(!em||!pw)return err('Enter your email and password.');run(()=>MMS.login(em,pw));}
-async function run(fn){const b=$('#go');if(b)b.disabled=true;try{await fn();}catch(e){err(e.message);if(b)b.disabled=false;}}
+async function run(fn){const b=$('#go');if(b)b.disabled=true;try{await fn();}catch(e){if(window.VG&&VG.isBrowserProblem(e))VG.show($('#er'));else err(e.message);if(b)b.disabled=false;}}
 let busy=false;
 async function after(u){if(!u){if(!busy)draw();return;}if(busy)return;busy=true;
  let p=await MMS.load(u);if(!p)p=MMS.blank(u);

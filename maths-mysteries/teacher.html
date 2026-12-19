@@ -49,6 +49,7 @@
 <script src="worksheets/worksheets.js"></script>
 <script src="course-lock.js"></script>
 <script src="lock.js"></script>
+<script src="../google-signin.js"></script>
 <script src="store.js"></script>
 <script src="report.js"></script>
 <script>
@@ -158,7 +159,7 @@ async function stuView(){const app=$('#app');
   sb.innerHTML='<h3 style="font-size:21px">Sign in to see student reports</h3><p class="mut">Use the teacher email that VEDYA has added. The lesson plans above need only the passcode.</p>'+
   '<form id="tf" style="max-width:420px"><input id="te" type="email" placeholder="Teacher email" required autocomplete="username" style="margin-bottom:10px;width:100%"><input id="tp" type="password" placeholder="Password" required autocomplete="current-password" style="margin-bottom:12px;width:100%">'+
   '<div class="row"><button class="btn">Sign in</button><button type="button" class="gbtn" id="tg">Continue with Google</button></div><div class="err" id="terr" role="alert"></div></form>';
-  const go=async f=>{$('#terr').textContent='';try{await f();stuView();}catch(e){$('#terr').textContent=e.message;}};
+  const go=async f=>{$('#terr').textContent='';try{await f();stuView();}catch(e){if(window.VG&&VG.isBrowserProblem(e))VG.show($('#terr'));else $('#terr').textContent=e.message;}};
   $('#tf').onsubmit=e=>{e.preventDefault();go(()=>S.login($('#te').value.trim(),$('#tp').value));};$('#tg').onclick=()=>go(()=>S.google());return;}
  try{students=await S.listStudents();sErr='';}catch(e){students=localProfiles();sErr=String(e&&e.code||e&&e.message||e).indexOf('permission')>=0?'perm':'offline';}
  await loadExtra();table();}

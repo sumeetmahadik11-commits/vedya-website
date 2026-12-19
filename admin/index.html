@@ -44,6 +44,7 @@ td{padding:11px 10px;border-bottom:1px solid #EEF2FB;vertical-align:top}td small
 <header class="top"><a class="brand" href="../index.html"><img src="../images/vedya-logo.png" alt="VEDYA" width="140" height="42"><span class="tt"><b>VEDYA Admin</b><span id="who">Founder and student success manager</span></span></a><div id="tr"></div></header>
 <main class="wrap" id="app"><div class="card">Loading…</div></main>
 <script src="../firebase-config.js"></script>
+<script src="../google-signin.js"></script>
 <script type="module">
 const V='10.12.2',B='https://www.gstatic.com/firebasejs/'+V+'/';
 const FOUNDER='u8fa4fOsLFSCVA3cHywqnasYZpE3';
@@ -55,7 +56,7 @@ let A,F,auth,db,me=null,role='',tab='students',PORTAL=[];
 try{const [mA,mAu,mF]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
  const fapp=mA.initializeApp(window.VEDYA_FB);A=mAu;F=mF;auth=A.getAuth(fapp);db=F.getFirestore(fapp);}
 catch(e){app.innerHTML='<div class="card login"><h2>Could not connect</h2><p class="mut">Check your internet connection and refresh the page.</p></div>';throw e;}
-const msg=e=>({'auth/invalid-credential':'Email or password is not correct.','auth/wrong-password':'Email or password is not correct.','auth/user-not-found':'Email or password is not correct.','auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/popup-closed-by-user':'The Google window was closed. Try again.','auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups and try again.','auth/network-request-failed':'No internet connection. Check it and try again.'}[e&&e.code])||'Could not sign in. Please try again.';
+const msg=e=>({'auth/invalid-credential':'Email or password is not correct.','auth/wrong-password':'Email or password is not correct.','auth/user-not-found':'Email or password is not correct.','auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/popup-closed-by-user':'The Google window was closed. Try again.','auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups and try again.','auth/network-request-failed':'No internet connection. Check it and try again.'}[e&&e.code])||(window.VG&&VG.text(e))||'Could not sign in. Please try again.';
 
 async function portalStudents(){try{const t=await fetch('../portal/index.html',{cache:'no-cache'}).then(r=>r.text());const i=t.indexOf('const SEED=');const j=t.indexOf('\n',i);
  const d=JSON.parse(t.slice(i+11,j).trim().replace(/;$/,''));return (d.students||[]).map(s=>({id:s.id,name:s.name,cls:s.cls}));}catch(e){return [];}}
@@ -67,7 +68,7 @@ function loginView(err){me=null;role='';tr.innerHTML='';who.textContent='Founder
  '<button class="btn gh sm" id="fp" style="margin-top:12px;border:0">Forgot password?</button><div class="err" id="er" role="alert">'+esc(err||'')+'</div></div>';
  const er=document.getElementById('er');
  document.getElementById('lf').onsubmit=async e=>{e.preventDefault();er.textContent='';try{await A.signInWithEmailAndPassword(auth,document.getElementById('le').value.trim(),document.getElementById('lp').value);}catch(x){er.textContent=msg(x);}};
- document.getElementById('lg').onclick=async()=>{er.textContent='';try{await A.signInWithPopup(auth,new A.GoogleAuthProvider());}catch(x){er.textContent=msg(x);}};
+ document.getElementById('lg').onclick=async()=>{er.textContent='';try{if(window.VG)VG.guard();await A.signInWithPopup(auth,window.VG?VG.provider(A):new A.GoogleAuthProvider());}catch(x){if(window.VG&&VG.isBrowserProblem(x))VG.show(er);else er.textContent=msg(x);}};
  document.getElementById('fp').onclick=async()=>{const em=document.getElementById('le').value.trim();if(!em){er.textContent='Type your email above first.';return;}try{await A.sendPasswordResetEmail(auth,em);er.style.color='#166534';er.textContent='A reset link is on its way to '+em+'.';}catch(x){er.textContent=msg(x);}};}
 
 A.onAuthStateChanged(auth,async u=>{if(!u){loginView();return;}me=u;role=u.uid===FOUNDER?'founder':'';

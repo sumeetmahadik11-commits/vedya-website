@@ -23,10 +23,9 @@ function msg(e){const c=(e&&e.code)||'';return ({
  'auth/too-many-requests':'Too many tries. Wait a few minutes and try again.',
  'auth/popup-closed-by-user':'The Google window was closed. Try again.',
  'auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups and try again.',
- 'auth/operation-not-allowed':'Google sign-in is not switched on yet. Please use email and password.',
- 'auth/unauthorized-domain':'Google sign-in is not set up for this website yet. Please use email and password.',
- 'auth/network-request-failed':'No internet connection. Check it and try again.'
-}[c])||'Something went wrong. Please try again.';}
+  'auth/network-request-failed':'No internet connection. Check it and try again.'
+}[c])||(window.VG&&VG.text(e))||'Something went wrong. Please try again.';}
+function fail(e){const x=new Error(msg(e));x.code=e&&e.code;x.vg=!!(e&&e.vg);return x;}
 
 const api={
  ready,
@@ -39,7 +38,8 @@ const api={
  async login(email,pass){await ready;if(!A)throw new Error('Could not reach VEDYA right now. Check your internet and refresh.');
   try{const r=await A.signInWithEmailAndPassword(auth,email,pass);return r.user;}catch(e){throw new Error(msg(e));}},
  async google(){await ready;if(!A)throw new Error('Could not reach VEDYA right now. Check your internet and refresh.');
-  try{const r=await A.signInWithPopup(auth,new A.GoogleAuthProvider());return r.user;}catch(e){throw new Error(msg(e));}},
+  if(window.VG)VG.guard();
+  try{const r=await A.signInWithPopup(auth,window.VG?VG.provider(A):new A.GoogleAuthProvider());return r.user;}catch(e){throw fail(e);}},
  async reset(email){await ready;if(!A)throw new Error('Could not reach VEDYA right now.');
   try{await A.sendPasswordResetEmail(auth,email);}catch(e){throw new Error(msg(e));}},
  localSignIn(o){const em=String(o.email||'').trim().toLowerCase();user={uid:'local_'+em.replace(/[^a-z0-9]/g,'_'),email:em,name:o.name||'',local:true};

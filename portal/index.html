@@ -99,6 +99,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 </head>
 <body>
 <div id="root"></div>
+<script src="../google-signin.js"></script>
 <script>
 {
 /* ============ DATA LAYER (preview: this browser only). DEVELOPER HOOK: replace load/save with Firebase/Firestore on vedya.live ============ */
@@ -229,9 +230,11 @@ async function fbLoad(){if(FB)return FB;
  if(!window.VEDYA_FB)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='../firebase-config.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc);});
  const B='https://www.gstatic.com/firebasejs/10.12.2/';const [a,au,f]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
  const app=a.initializeApp(window.VEDYA_FB,'vedya-portal');FB={A:au,F:f,auth:au.getAuth(app),db:f.getFirestore(app)};return FB;}
-function fbMsg(e){const c=(e&&e.code)||'';return ({'auth/invalid-credential':'Email or password is not correct.','auth/wrong-password':'Email or password is not correct.','auth/user-not-found':'Email or password is not correct.','auth/invalid-email':'Enter a full email address.','auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/popup-closed-by-user':'The Google window was closed. Try again.','auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups and try again.','auth/network-request-failed':'No internet connection. Check it and try again.'}[c])||'Could not sign in. Please try again.';}
+function fbMsg(e){const c=(e&&e.code)||'';return ({'auth/invalid-credential':'Email or password is not correct.','auth/wrong-password':'Email or password is not correct.','auth/user-not-found':'Email or password is not correct.','auth/invalid-email':'Enter a full email address.','auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/popup-closed-by-user':'The Google window was closed. Try again.','auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups and try again.','auth/network-request-failed':'No internet connection. Check it and try again.'}[c])||(window.VG&&VG.text(e))||'Could not sign in. Please try again.';}
+const gProv=A=>{if(window.VG){VG.guard();return VG.provider(A);}return new A.GoogleAuthProvider();};
+const gErr=(el,x,t)=>{if(window.VG&&VG.isBrowserProblem(x))VG.show(el);else el.textContent=t;};
 async function staffSignIn(how,email,pw){const {A,F,auth,db}=await fbLoad();
- const r=how==='google'?await A.signInWithPopup(auth,new A.GoogleAuthProvider()):await A.signInWithEmailAndPassword(auth,email,pw);const u=r.user;
+ const r=how==='google'?await A.signInWithPopup(auth,gProv(A)):await A.signInWithEmailAndPassword(auth,email,pw);const u=r.user;
  let role=u.uid===FOUNDER_UID?'founder':'',name=u.displayName||'';
  try{const d=await F.getDoc(F.doc(db,'vedya_staff',String(u.email||'').toLowerCase()));if(d.exists()){const x=d.data();if(!role)role=x.role;if(x.name)name=x.name;}}catch(e){}
  if(role!=='founder'&&role!=='ssm'){try{await A.signOut(auth);}catch(e){}const er=new Error('This account is not on the VEDYA admin list. Ask the founder to add you.');er.code='vedya/not-staff';throw er;}
@@ -243,8 +246,8 @@ function stuBlock(){return '<div id="sfb"><button type="button" class="btn w" id
  '<div class="err" id="ser"></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn" style="flex:1" type="submit">Log in</button><button class="btn" type="button" id="scr" style="flex:1;background:#fff;color:#1D4ED8;border:1px solid #BFD0FF">Create account</button></div>'+
  '<button type="button" id="sfp" style="background:none;border:0;color:#1D4ED8;font-weight:600;margin-top:10px;cursor:pointer;padding:0">Forgot password?</button></form></div>';}
 function wireStu(){const er=()=>document.getElementById('ser'),em=()=>document.getElementById('sem').value.trim(),pw=()=>document.getElementById('spw').value;
- const run=async f=>{er().style.color='';er().textContent='';try{const {A,auth}=await fbLoad();const r=await f(A,auth);await stuGate(r.user);}catch(x){er().textContent=x.code==='auth/email-already-in-use'?'This email already has an account. Use Log in.':x.code==='auth/weak-password'?'Use a password of at least 6 characters.':fbMsg(x);}};
- document.getElementById('sgg').onclick=()=>run((A,auth)=>A.signInWithPopup(auth,new A.GoogleAuthProvider()));
+ const run=async f=>{er().style.color='';er().textContent='';try{const {A,auth}=await fbLoad();const r=await f(A,auth);await stuGate(r.user);}catch(x){gErr(er(),x,x.code==='auth/email-already-in-use'?'This email already has an account. Use Log in.':x.code==='auth/weak-password'?'Use a password of at least 6 characters.':fbMsg(x));}};
+ document.getElementById('sgg').onclick=()=>run((A,auth)=>A.signInWithPopup(auth,gProv(A)));
  document.getElementById('sfm').onsubmit=e=>{e.preventDefault();if(!em()||!pw()){er().textContent='Enter your email and password.';return;}run((A,auth)=>A.signInWithEmailAndPassword(auth,em(),pw()));};
  document.getElementById('scr').onclick=()=>{if(!em()||!pw()){er().textContent='Type your email and choose a password, then tap Create account.';return;}run((A,auth)=>A.createUserWithEmailAndPassword(auth,em(),pw()));};
  document.getElementById('sfp').onclick=async()=>{if(!em()){er().textContent='Type your email above first.';return;}try{const {A,auth}=await fbLoad();await A.sendPasswordResetEmail(auth,em());er().style.color='#166534';er().textContent='A reset link is on its way to '+em()+'.';}catch(x){er().textContent=fbMsg(x);}};}
@@ -287,7 +290,7 @@ function login(){ME=null;if(FB)try{FB.A.signOut(FB.auth);}catch(e){}const TZ=/^#
   if(!a||!roleOk||a.disabled||a.pass!==await hash(pw)){er.textContent='ID or password is not correct. Check the tab (Student, Teacher or Admin) too.';return;}
   ME=a;go(a.role==='student'?(isTestOnly()?'s-tests':'s-home'):a.role==='teacher'?'t-home':'a-home');};
  if(lgRole==='student'&&!TZ){const lf=document.getElementById('lf');const dt=document.createElement('details');dt.style.marginTop='16px';dt.innerHTML='<summary class="sm mut" style="cursor:pointer">Have an old VEDYA ID? Log in with it</summary>';lf.parentNode.insertBefore(dt,lf);dt.appendChild(lf);dt.insertAdjacentHTML('beforebegin',stuBlock());wireStu();document.querySelector('.lgc > p.mut').textContent='Log in or create your VEDYA account with your Gmail or email.';}
- const gg=document.getElementById('lgg');if(gg)gg.onclick=async()=>{const er=document.getElementById('le');gg.disabled=true;er.textContent='';try{await staffSignIn('google');}catch(x){gg.disabled=false;er.textContent=x.code==='vedya/not-staff'?x.message:fbMsg(x);}};
+ const gg=document.getElementById('lgg');if(gg)gg.onclick=async()=>{const er=document.getElementById('le');gg.disabled=true;er.textContent='';try{await staffSignIn('google');}catch(x){gg.disabled=false;gErr(er,x,x.code==='vedya/not-staff'?x.message:fbMsg(x));}};
  if(!(lgRole==='student'&&!TZ))document.getElementById('li').focus();}
 document.addEventListener('click',e=>{const b=e.target.closest('#qpgo');if(!b)return;const c=(document.getElementById('qpc').value||'').trim().toUpperCase();const er=document.getElementById('qpe');if(!/^[A-Z0-9]{6}$/.test(c)){er.textContent='Enter the 6-character code VEDYA shared.';return;}er.textContent='';const st=myStudent();location.href=qpLink(c,st.name,st.id);});
 /* ============ SHELL ============ */
