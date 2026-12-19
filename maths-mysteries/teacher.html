@@ -46,6 +46,7 @@
 <script src="content.js"></script>
 <script src="bank.js"></script>
 <script src="teacher-vault.js"></script>
+<script src="worksheets/worksheets.js"></script>
 <script src="course-lock.js"></script>
 <script src="lock.js"></script>
 <script src="store.js"></script>
@@ -64,13 +65,14 @@ const P={cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M
 const I=(n,c)=>'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="'+(c||'currentColor')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[n]||'')+'</svg>';
 const CL=window.MM_CLUBS,CT=window.MM_CONTENT,BK=window.MM_BANK,R=window.MMR,S=window.MMS;
 const SK='vedya_mm_teach';
-let ROLE='',CK='',ENRL={},MKS={},TV=null,KEY=null,club='c67',day=1,view='plans',students=null,sErr='';
+let WSK=null,ROLE='',CK='',ENRL={},MKS={},TV=null,KEY=null,club='c67',day=1,view='plans',students=null,sErr='';
 function b64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
 async function unlock(pass){const V=window.MM_VAULT,s=crypto.subtle,enc=new TextEncoder();
  const base=await s.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);
  const key=await s.deriveKey({name:'PBKDF2',salt:b64(V.salt),iterations:V.it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
  const pt=await s.decrypt({name:'AES-GCM',iv:b64(V.iv)},key,b64(V.ct));KEY=key;
  try{CK=await MML.fromPass(pass);await MML.open(CK);}catch(e){}
+ try{WSK=await s.deriveKey({name:'PBKDF2',salt:enc.encode('vedya-mm-worksheet-keys-v1'),iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);}catch(e){WSK=null;}
  return JSON.parse(new TextDecoder().decode(pt));}
 
 function lockScreen(msg){$('#lockBtn').hidden=true;
@@ -128,9 +130,17 @@ function downloads(){const app=$('#app'),F=(TV&&TV.files)||[];
  const list=F.filter(f=>f.club===club);
  h+='<div class="grid g2">'+(list.length?list.map(f=>'<div class="card"><div class="lk"><span class="ic '+col[f.kind]+'">'+I(icon[f.kind]||'file','#fff')+'</span><div><h3>'+esc(f.title)+'</h3><p>'+esc(f.club_name)+' · '+fmtSize(f.size)+'</p></div></div>'+
   '<button class="btn sm" style="margin-top:14px" data-f="'+esc(f.path)+'">'+I('down','#fff')+'Download</button></div>').join(''):'<div class="card"><p class="mut" style="margin:0">No files yet.</p></div>')+'</div>';
+ const WS=window.MM_WS||{classes:{},keys:{}},wcl=({c67:['6','7'],c78:['7','8'],c9:['9']})[club]||[];
+ h+='<h3 style="margin:22px 0 10px;font-size:21px">Puzzle worksheets</h3><div class="grid g2">'+wcl.map(cl=>{const k=WS.keys[cl],l=WS.classes[cl]||[];return '<div class="card"><div class="lk"><span class="ic g">'+I('file','#fff')+'</span><div><h3>Class '+cl+' worksheets</h3><p>'+l.length+' printable sheets · students of Class '+cl+' see these on their dashboard</p></div></div>'+
+  '<div class="sm-t" style="margin-top:10px;line-height:1.9">'+l.map(w=>'<a href="'+esc(w.path)+'" target="_blank" rel="noopener">'+w.n+'. '+esc(w.title)+'</a>').join('<br>')+'</div>'+
+  (k?'<button class="btn sm" style="margin-top:14px" data-wk="'+cl+'">'+I('down','#fff')+'Answer key (all 5 sheets)</button>':'')+'</div>';}).join('')+'</div>';
  h+='<p class="sm-t mut" style="margin-top:14px">Please keep the teacher guide and its answers private. The class slides, decks and homework sheets have no answers, so you can show or send them to students.</p>';
  app.innerHTML=h;
  app.querySelectorAll('#cs button').forEach(b=>b.onclick=()=>{club=b.dataset.c;downloads();});
+ app.querySelectorAll('[data-wk]').forEach(b=>b.onclick=async()=>{const k=(window.MM_WS||{keys:{}}).keys[b.dataset.wk];if(!k||!WSK)return;const old=b.innerHTML;b.disabled=true;b.textContent='Preparing…';
+  try{const r=await fetch(k.path,{cache:'no-store'});if(!r.ok)throw new Error('http');const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(k.iv)},WSK,await r.arrayBuffer());
+   const url=URL.createObjectURL(new Blob([pt],{type:'application/pdf'})),a=document.createElement('a');a.href=url;a.download=k.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);b.innerHTML=I('down','#fff')+'Downloaded';}
+  catch(e){b.innerHTML=old;alert('This file could not be downloaded. Check your internet connection and try again.');}finally{b.disabled=false;}});
  app.querySelectorAll('[data-f]').forEach(b=>b.onclick=async()=>{const f=F.find(x=>x.path===b.dataset.f);if(!f||!KEY)return;const old=b.innerHTML;b.disabled=true;b.textContent='Preparing…';
   try{const r=await fetch(f.path,{cache:'no-store'});if(!r.ok)throw new Error('http '+r.status);
    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(f.iv)},KEY,await r.arrayBuffer());
