@@ -1,0 +1,15 @@
+/* English Explorer on vedya.live: full-page layout */
+body{background:#F6F8FE}
+#site{height:auto;min-height:100vh;overflow:visible;background:#F6F8FE}
+.stop a.br{text-decoration:none;color:inherit}
+.hwl{margin:6px 0 4px;padding-left:22px}
+.hwl li{margin:4px 0;line-height:1.5}
+.hwc.lk{opacity:.75}
+.wsl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:10px}
+.wsi{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;text-decoration:none;color:var(--ink)}
+.wsi:hover{border-color:var(--a)}
+.wsi .wsn{flex:none;width:38px;height:38px;border-radius:12px;background:var(--a);color:#fff;display:grid;place-items:center;font-weight:800;font-family:"Baloo 2"}
+.wsi span:nth-child(2){flex:1;display:flex;flex-direction:column}
+.wsi em{font-style:normal;color:var(--mut);font-size:13px}
+.wsi .i{transform:rotate(180deg);color:var(--a)}
+@container (max-width:560px){.stop .lo{display:none}.uchip{max-width:140px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}}
