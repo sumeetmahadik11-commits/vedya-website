@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My dashboard | VEDYA Science Detectives</title>
+<meta name="description" content="Student dashboard for VEDYA Science Detectives: today's case, schedule, case files with labs and a writing desk, class notes, homework, the Vedyon Game Arena with a class picker, and a progress report. Light VEDYA theme with a left menu like Maths Mysteries.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/jugnu.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="games.css">
+<link rel="stylesheet" href="labs.css">
+</head>
+<body data-mode="student">
+<a class="skip" href="#app">Skip to content</a>
+<header class="top"><div class="in"><a class="logo" href="#home"><img src="img/vedya-logo.webp" alt="VEDYA"><div><b>Science Detectives</b><span id="sub"></span></div></a><nav class="nav" id="nav"></nav></div></header>
+<div class="shell"><nav class="side" id="side" aria-label="Menu"></nav><main class="main" id="app" tabindex="-1"><div class="card">Loading…</div></main></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="firebase-config.js"></script>
+<script src="google-signin.js"></script>
+<script src="store.js"></script>
+<script src="schedule.js"></script>
+<script src="games.js"></script>
+<script src="labs.js"></script>
+<script src="labx-map.js"></script>
+<script src="material.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

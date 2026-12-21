@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VEDYA LabX · Chemical Reactions Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--b:#1e63ff;--c:#14c4e6;--v:#7b3fe4;--ink:#1b2340;--mut:#5d6785;--bg:#f2f5ff;--card:#fff;--ok:#16a34a;--bad:#e11d48;--g:linear-gradient(120deg,#1e63ff,#14c4e6 52%,#7b3fe4)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Poppins,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent;line-height:1.45}
+button{font-family:inherit;cursor:pointer;border:0}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px 48px}
+.top{background:var(--g);color:#fff;padding:20px 18px 22px;border-radius:0 0 24px 24px;max-width:560px;margin:0 auto}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{font-weight:800;font-size:26px;letter-spacing:.5px}
+.logo span{background:#fff;color:var(--v);border-radius:8px;padding:0 8px;margin-left:6px;font-size:22px}
+.sub{opacity:.92;font-size:13px;margin-top:2px}
+.mute{background:rgba(255,255,255,.2);color:#fff;border-radius:50%;width:38px;height:38px;font-size:18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.stat{background:rgba(255,255,255,.17);border-radius:14px;padding:8px 10px;text-align:center}
+.stat b{display:block;font-size:18px}
+.stat small{font-size:11px;opacity:.9}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:16px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;background:#fff;color:var(--mut);border:1.5px solid #dfe5f5;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600}
+.chip.on{background:var(--b);color:#fff;border-color:var(--b)}
+.chhead{font-weight:700;font-size:14px;color:var(--v);margin:16px 2px 8px}
+.card{background:var(--card);border-radius:16px;padding:13px 14px;margin-bottom:10px;display:flex;gap:12px;align-items:center;box-shadow:0 2px 10px rgba(30,60,160,.07);width:100%;text-align:left;color:var(--ink)}
+.num{flex:0 0 42px;height:42px;border-radius:12px;background:var(--g);color:#fff;font-weight:700;display:grid;place-items:center;font-size:15px}
+.card.done .num{background:var(--ok)}
+.ct{font-weight:600;font-size:14.5px}
+.tag{display:inline-block;font-size:11px;font-weight:600;color:var(--b);background:#e8efff;border-radius:6px;padding:1px 7px;margin-top:3px}
+.xpbit{margin-left:auto;font-size:12px;font-weight:700;color:var(--ok);white-space:nowrap}
+.hidden{display:none!important}
+/* lab */
+.labtop{display:flex;align-items:center;gap:10px;padding:14px 0 6px}
+.back{background:#fff;border-radius:12px;width:40px;height:40px;font-size:20px;color:var(--ink);box-shadow:0 2px 8px rgba(30,60,160,.08)}
+.lt{font-weight:700;font-size:17px;line-height:1.25}
+.box{background:#fff;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 2px 10px rgba(30,60,160,.07)}
+.box h4{font-size:13px;color:var(--v);margin-bottom:6px;text-transform:uppercase;letter-spacing:.6px}
+.aim{font-size:14px}
+.mats{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mat{font-size:12px;background:#f1f4fb;border-radius:8px;padding:3px 8px;color:var(--mut)}
+.safe{font-size:13px;background:#fff6e6;border-left:4px solid #f59e0b;border-radius:10px;padding:9px 11px;margin-top:10px}
+.squad{display:flex;gap:9px;align-items:flex-start;margin-bottom:10px}
+.av{flex:0 0 38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:#eef2ff}
+.bub{background:#f1f4fb;border-radius:4px 14px 14px 14px;padding:8px 11px;font-size:13.5px}
+.bub b{color:var(--v)}
+.opt{display:block;width:100%;text-align:left;background:#f7f9ff;border:1.5px solid #dfe5f5;border-radius:12px;padding:10px 12px;margin:7px 0;font-size:14px;color:var(--ink)}
+.opt.right{background:#e8f8ee;border-color:var(--ok);color:#0f5a2c;font-weight:600}
+.opt.wrong{background:#fdecef;border-color:var(--bad);color:#8b0f2c}
+.opt:disabled{cursor:default}
+.fb{font-size:13px;margin-top:6px;font-weight:600}
+.bench{background:linear-gradient(#fbfcff,#eef2fb);border-radius:16px;position:relative;overflow:hidden}
+.bench svg{display:block;width:100%;height:auto}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
+.tool{background:#f1f4ff;color:var(--b);border:1.5px solid #cfdaf8;border-radius:12px;padding:9px 4px;font-size:12.5px;font-weight:700;line-height:1.25}
+.tool:disabled{opacity:.4;cursor:default}
+.zbar #zReplay{display:none}.bench.cine #zReplay{display:block}
+.bench.cine .zbottom #zNext{display:none!important}
+#cbadges{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+.ztoast .eq{font-size:14px;padding:6px}
+.pcard .pn{font-weight:700;font-size:15px;color:var(--v)}.pcard .pf{font-size:21px;font-weight:800;margin:1px 0 4px}.pcard .pnote{margin-top:5px;color:var(--mut);font-size:13px}
+.rxm{position:fixed;inset:0;background:rgba(15,20,45,.6);z-index:70;display:flex;align-items:center;justify-content:center;padding:12px}
+.rxin{background:#fff;border-radius:18px;width:100%;max-width:560px;padding:14px;max-height:100%;overflow:auto}
+.rxh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:15px}
+.rxh button{background:#f1f4fb;border-radius:50%;width:38px;height:38px;font-size:16px;color:var(--ink)}
+#rxs{width:100%;height:auto;display:block;background:radial-gradient(#fdfdff,#eaeffb);border-radius:14px;margin-top:10px}
+.rxcap{text-align:center;font-weight:600;font-size:14px;min-height:44px;margin-top:10px;color:var(--v)}
+.bench.zoom{position:fixed;inset:0;z-index:60;border-radius:0;cursor:crosshair;display:flex;flex-direction:column;background:linear-gradient(#fbfcff,#e9eefa)}
+.bench.zoom svg{flex:1;min-height:0;height:100%}
+.zbar,.zbottom{display:none}
+.bench.zoom .zbar{display:flex;gap:8px;position:absolute;top:12px;right:12px;z-index:2}
+.zbar button{width:44px;height:44px;border-radius:50%;background:#fff;font-size:20px;box-shadow:0 2px 10px rgba(0,0,0,.15);color:var(--ink)}
+.bench.zoom .zhint{display:none}
+.bench.zoom .zbottom{display:block;padding:10px 14px 18px}
+.ztoast{background:#fff;border-radius:12px;padding:8px 12px;font-size:13.5px;margin-bottom:8px;box-shadow:0 2px 10px rgba(30,60,160,.1)}
+.zbottom .step{width:100%}
+.badges{display:flex;flex-wrap:wrap;gap:6px;min-height:6px;padding:8px 2px 0}
+.badge{font-size:12.5px;font-weight:600;background:#eef2ff;color:var(--v);border-radius:999px;padding:4px 10px;animation:pop .35s ease}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.steps{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.step{background:#fff;border:2px solid #dfe5f5;color:var(--mut);border-radius:14px;padding:12px 14px;font-size:14.5px;font-weight:600;text-align:left}
+.step.next{background:var(--g);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(30,99,255,.25);animation:pulse 1.8s infinite}
+.step.used{background:#f0faf3;border-color:#bfe8cc;color:#2b7a46}
+.step:disabled{cursor:default}
+@keyframes pulse{50%{transform:scale(1.015)}}
+.log{list-style:none;font-size:13.5px}
+.log li{padding:7px 0 7px 22px;border-bottom:1px dashed #e3e8f5;position:relative;animation:pop .35s}
+.log li:before{content:"";position:absolute;left:0;top:7px;font-size:12px}
+.log li:last-child{border:0}
+.empty{color:#9aa3bd;font-size:13px}
+.big{display:block;width:100%;background:var(--g);color:#fff;border-radius:14px;padding:13px;font-size:15px;font-weight:700;margin-top:12px}
+.big.alt{background:#fff;color:var(--b);border:2px solid var(--b)}
+.eq{font-size:16px;font-weight:600;text-align:center;padding:12px 6px;background:#f5f7ff;border-radius:12px;line-height:1.9;word-break:break-word}
+.cond{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:10.5px;color:var(--v);line-height:1;margin:0 3px}
+.cond i{font-style:normal;font-size:18px;line-height:.9}
+.why{font-size:13.5px;margin-top:10px}
+.done{text-align:center}
+.done .xp{font-size:34px;font-weight:800;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+.foot{text-align:center;font-size:11.5px;color:#8d96b2;margin-top:22px}
+@keyframes flick{0%,100%{transform:scaleY(1) scaleX(1)}50%{transform:scaleY(1.08) scaleX(.94)}}
+.flame{transform-origin:160px 262px;animation:flick .18s infinite}
+</style>
+</head>
+<body>
+<div class="flash" id="flash"></div>
+
+<!-- HOME -->
+<section id="home">
+  <div class="top">
+    <div class="brand">
+      <div>
+        <div class="logo">VEDYA<span>LabX</span></div>
+        <div class="sub">Class 10 Chemistry · Virtual Lab · CBSE (NCERT)</div>
+      </div>
+      <button class="mute" id="muteBtn" aria-label="Sound on/off"></button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sXp">0</b><small>Total XP</small></div>
+      <div class="stat"><b id="sDone">0/16</b><small>Experiments</small></div>
+      <div class="stat"><b id="sRank">Vedu</b><small>Lab Rank</small></div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="chips" id="chips"></div>
+    <div id="list"></div>
+    <div class="foot">VEDYA · We Don't Just Teach! We Do Care!<br>Virtual experiments are for learning. Do real practicals only under a teacher's guidance.</div>
+  </div>
+</section>
+
+<!-- LAB -->
+<section id="lab" class="hidden">
+  <div class="wrap">
+    <div class="labtop">
+      <button class="back" id="backBtn" aria-label="Back">←</button>
+      <div><div class="lt" id="lTitle"></div><span class="tag" id="lTag"></span></div>
+    </div>
+
+    <div class="box">
+      <h4>Aim</h4>
+      <div class="aim" id="lAim"></div>
+      <div class="mats" id="lMats"></div>
+      <div class="safe" id="lSafe"></div>
+    </div>
+
+    <div class="box" id="predictBox">
+      <h4>Predict first</h4>
+      <div class="squad"><div class="av"></div><div class="bub"><b>Jiggu asks:</b> <span id="pQ"></span></div></div>
+      <div id="pOpts"></div>
+      <div class="fb" id="pFb"></div>
+    </div>
+
+    <div class="box" id="benchBox">
+      <h4>Lab bench</h4>
+      <div class="bench" id="bench"><svg id="svg" viewBox="0 0 320 320" aria-label="Virtual lab bench"></svg>
+        <div class="zbar"><button id="zReplay" aria-label="Replay"></button><button id="zIn" aria-label="Zoom in">＋</button><button id="zOut" aria-label="Zoom out">－</button><button id="zClose" aria-label="Close zoom">✕</button></div>
+        <div class="zbottom"><div id="cbadges"></div><div class="ztoast" id="ztoast">Tap any part of the bench to look closer.</div><button class="step next" id="zNext"></button></div>
+      </div>
+      <div class="tools"><button class="tool" id="bVideo">▶ Watch<br>Video</button><button class="tool" id="bRx">Reaction<br>Animation</button><button class="tool" id="bZoom" disabled>Zoom<br>Product</button></div>
+      <div class="badges" id="badges"></div>
+      <div class="steps" id="steps"></div>
+    </div>
+
+    <div class="box">
+      <h4>Observations</h4>
+      <ul class="log" id="log"><li class="empty" style="padding-left:0">Make your prediction, then do the steps to see what happens.</li></ul>
+    </div>
+
+    <div id="after" class="hidden">
+      <div class="box">
+        <h4>Chemical equation</h4>
+        <div class="eq" id="lEq"></div>
+        <div class="squad" style="margin-top:12px;margin-bottom:0"><div class="av"></div><div class="bub"><b>Dhyanu's key point:</b> <span id="lWhy"></span></div></div>
+      </div>
+      <div class="box" id="checkBox">
+        <h4>Check your understanding</h4>
+        <div id="checks"></div>
+      </div>
+      <div class="box done hidden" id="doneBox">
+        <div class="squad" style="justify-content:center"><div class="av"></div><div class="bub"><b>Joshu:</b> Experiment complete!</div></div>
+        <div class="xp" id="xpGot"></div>
+        <div style="font-size:13px;color:var(--mut)" id="xpNote"></div>
+        <button class="big" id="nextBtn">Next experiment →</button>
+        <button class="big alt" id="redoBtn">Do it again</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="rxm hidden" id="rxm"><div class="rxin">
+  <div class="rxh"><b>Reaction Animation</b><button id="rxClose" aria-label="Close">✕</button></div>
+  <div class="eq" id="rxEq"></div>
+  <svg id="rxs" viewBox="0 0 360 200"></svg>
+  <div class="rxcap" id="rxCap"></div>
+  <button class="big" id="rxPlay">Replay</button>
+</div></div>
+
+<script>
+/* ============ DATA: one entry per reaction ============ */
+const CH={1:"Chemical Reactions & Equations",2:"Acids, Bases & Salts",3:"Metals & Non-metals",4:"Carbon & its Compounds"};
+const A=c=>`<span class="cond">${c}<i>⟶</i></span>`; const R=' ⟶ ';
+const EXP=[
+{id:"mg",ch:1,t:"Burning of magnesium ribbon",type:"Combination",vessel:"tongs",
+ aim:"To observe what happens when magnesium ribbon burns in air.",mats:["Magnesium ribbon","Sandpaper","Tongs","Burner"],
+ safe:"Never look straight at burning magnesium — the bright light can hurt your eyes. Hold it away from your body with tongs.",
+ init:[["solid","ribbon","#9aa0a6"]],
+ steps:[{b:"Clean the ribbon with sandpaper",fx:[["solidColor","#dfe3e8",800],["obs","The dull ribbon becomes shiny — the oxide layer on its surface is rubbed off."]]},
+  {b:"Hold it in the flame with tongs",fx:[["heat",1],["wait",1100],["hot",5000],["flash"],["ash"],["badge","Dazzling white flame"],["badge","Heat & light given out"],["obs","Magnesium burns with a dazzling white flame, giving out heat and light."]]},
+  {b:"Look at what is left",fx:[["heat",0],["label","MgO\n(white powder)",172,222,"r",172],["badge","White powder"],["obs","A white powder, magnesium oxide (MgO), is left behind on the tongs."]]}],
+ eq:"2Mg(s) + O₂(g)"+R+"2MgO(s)",why:"Magnesium combines with oxygen from the air to form magnesium oxide. Two substances form a single product, so this is a combination reaction.",
+ pq:["What will you see when the clean magnesium ribbon burns?",["A dazzling white flame and a white powder","A blue flame and a black residue","Brown fumes and a yellow residue","No change at all"]],
+ cq:[["What type of reaction is this?",["Combination","Decomposition","Displacement","Double displacement"]],["Why is the ribbon cleaned with sandpaper first?",["To remove the oxide layer on its surface","To make it shine for a photo","To add oxygen to it","To make it thin enough to melt"]]]},
+
+{id:"cao",ch:1,t:"Quicklime and water",type:"Combination · Exothermic",vessel:"beaker",
+ aim:"To observe the reaction of calcium oxide (quicklime) with water.",mats:["Calcium oxide","Water","Beaker"],
+ safe:"Quicklime reacts strongly with water and can burn skin. Add water slowly and never hold it in your hand.",
+ init:[["solid","lump","#f3f2ec"],["thermo"],["temp",0.15,10]],
+ steps:[{b:"Add water slowly",fx:[["pour","#d6e9ff",0.5,1300],["bubbles",1,2600],["fizz",2000],["hot",7000],["temp",0.95,4500],["fumes","#ffffff",4000],["badge","Temperature rises sharply"],["obs","A hissing sound is heard and the beaker becomes very hot — heat is released."],["solidFade"],["color","#efeee8",2600],["wait",1200],["obs","The quicklime turns into a milky suspension."]]},
+  {b:"Observe the product",fx:[["label","Ca(OH)₂\nslaked lime",185,200,"r",62],["badge","Exothermic"],["obs","Slaked lime, calcium hydroxide Ca(OH)₂, is formed. A dilute solution of it is used for whitewashing walls."]]}],
+ eq:"CaO(s) + H₂O(l)"+R+"Ca(OH)₂(aq) + Heat",why:"Calcium oxide combines with water to form calcium hydroxide and releases a lot of heat. This is an exothermic combination reaction.",
+ pq:["What will happen when water is added to quicklime?",["A lot of heat is released","The beaker becomes ice-cold","A yellow precipitate forms","A gas burns with a pop"]],
+ cq:[["The product formed is:",["Slaked lime, Ca(OH)₂","Limestone, CaCO₃","Quicklime, CaO","Gypsum, CaSO₄·2H₂O"]],["A reaction that releases heat is called:",["Exothermic","Endothermic","Photochemical","Neutral"]]]},
+
+{id:"feso4",ch:1,t:"Heating ferrous sulphate crystals",type:"Thermal decomposition",vessel:"tube",heat:true,
+ aim:"To observe the effect of heat on ferrous sulphate (FeSO₄) crystals.",mats:["Ferrous sulphate crystals","Dry test tube","Test-tube holder","Burner"],
+ safe:"Point the mouth of the test tube away from yourself and others. Do not smell the gases directly.",
+ init:[["solid","crystals","#86d17a"]],
+ steps:[{b:"Heat the tube gently",fx:[["heat",1],["wait",800],["fumes","#ffffff",2200],["drops"],["label","Water droplets",178,62,"r",62],["obs","Water droplets appear near the mouth of the tube — the crystals lose their water of crystallisation."],["solidColor","#e9ecdc",2000],["wait",1800]]},
+  {b:"Now heat strongly",fx:[["unlabel"],["fumes","#d4d4d4",4500],["solidColor","#8b3a1a",3000],["badge","Smell of burning sulphur"],["badge","Heat absorbed (endothermic)"],["wait",1500],["label","SO₂ + SO₃\ngases",166,22,"r",26],["obs","Gases with the smell of burning sulphur (SO₂ and SO₃) are given off."],["wait",1200],["label","Fe₂O₃ residue\n(reddish-brown)",172,212,"r",205],["obs","A reddish-brown solid, ferric oxide (Fe₂O₃), is left in the tube."],["wait",800],["heat",0]]}],
+ eq:"2FeSO₄(s) "+A("Heat")+" Fe₂O₃(s) + SO₂(g) + SO₃(g)",why:"On heating, a single substance breaks down into simpler substances. A decomposition caused by heat is called thermal decomposition.",
+ pq:["What colour change do you expect on strongly heating green ferrous sulphate crystals?",["Green → reddish brown","Green → bright blue","Green → pink","No colour change"]],
+ cq:[["This reaction is an example of:",["Thermal decomposition","Combination","Displacement","Neutralisation"]],["The smell of burning sulphur comes from:",["SO₂ and SO₃ gases","Hydrogen gas","Oxygen gas","Carbon dioxide"]]]},
+
+{id:"pbn",ch:1,t:"Heating lead nitrate",type:"Thermal decomposition",vessel:"tube",heat:true,
+ aim:"To observe the effect of heat on lead nitrate.",mats:["Lead nitrate powder","Boiling tube","Test-tube holder","Burner"],
+ safe:"Lead compounds are poisonous and NO₂ is toxic. Work in an open, ventilated area and wash your hands afterwards.",
+ init:[["solid","crystals","#fafafa"]],
+ steps:[{b:"Heat the tube",fx:[["heat",1],["wait",800],["crackle"],["badge","Crackling sound"],["obs","A crackling sound is heard as the crystals break up."],["fumes","#9c4a1e",5000],["badge","Brown fumes"],["badge","Heat absorbed (endothermic)"],["wait",900],["label","NO₂\nbrown fumes",168,22,"r",26],["obs","Brown fumes of nitrogen dioxide (NO₂) are given off."],["solidColor","#e6c13f",2500],["wait",1600],["label","PbO residue\n(yellowish)",172,212,"r",205],["obs","A yellowish residue of lead(II) oxide (PbO) is left."],["wait",1200],["heat",0]]}],
+ eq:"2Pb(NO₃)₂(s) "+A("Heat")+" 2PbO(s) + 4NO₂(g) + O₂(g)",why:"Lead nitrate breaks down on heating into lead oxide, nitrogen dioxide (the brown gas) and oxygen. This is thermal decomposition.",
+ pq:["What will you see on heating lead nitrate?",["Brown fumes","Green fumes","A gas that burns with a pop","Lime water turning milky"]],
+ cq:[["The brown fumes are of:",["Nitrogen dioxide (NO₂)","Oxygen (O₂)","Sulphur dioxide (SO₂)","Chlorine (Cl₂)"]],["Which two products are gases?",["NO₂ and O₂","PbO and O₂","PbO and NO₂","Pb and NO₂"]]]},
+
+{id:"cu",ch:1,t:"Heating copper powder in air",type:"Oxidation",vessel:"dish",heat:true,
+ aim:"To observe what happens when copper powder is heated in air.",mats:["Copper powder","China dish","Tripod stand","Burner"],
+ safe:"Hold the hot china dish only with tongs.",
+ init:[["solid","powder","#b8692e"]],
+ steps:[{b:"Heat the china dish",fx:[["heat",1],["wait",1000],["solidColor","#262626",3500],["wait",2600],["badge","Black coating"],["obs","The surface of the brown copper powder becomes coated with a black substance."],["heat",0]]},
+  {b:"Identify the black substance",fx:[["label","CuO\n(black coating)",195,210,"r",150],["obs","The black substance is copper(II) oxide (CuO), formed when copper combines with oxygen."]]}],
+ eq:"2Cu(s) + O₂(g) "+A("Heat")+" 2CuO(s)",why:"Copper gains oxygen and forms copper(II) oxide. Gaining oxygen is called oxidation.",
+ pq:["What happens to brown copper powder when it is heated in air?",["Its surface turns black","It turns green","It turns white","It melts into a liquid"]],
+ cq:[["The black substance is:",["Copper(II) oxide, CuO","Copper sulphate, CuSO₄","Carbon (soot)","Copper carbonate"]],["When hydrogen is passed over hot CuO, it turns brown again. Here CuO is:",["Reduced","Oxidised","Neutralised","Unchanged"]]]},
+
+{id:"zn",ch:1,t:"Zinc and dilute sulphuric acid",type:"Displacement",vessel:"tube",
+ aim:"To study the reaction of zinc with dilute sulphuric acid and test the gas formed.",mats:["Zinc granules","Dilute H₂SO₄","Test tube","Burning splint"],
+ safe:"Handle acids carefully. Keep flames away from large amounts of hydrogen.",
+ init:[["solid","granules","#9ea4ab"],["thermo"],["temp",0.15,10]],
+ steps:[{b:"Add dilute sulphuric acid",fx:[["pour","#dbeafe",0.5,1200],["bubbles",2,9000],["fizz",3000],["temp",0.45,4000],["wait",900],["label","H₂ gas\nbubbles",168,150,"r",115],["obs","Bubbles of a colourless gas form on the zinc granules."],["label","ZnSO₄\nsolution",170,190,"r",180],["badge","Tube becomes warm"]]},
+  {b:"Bring a burning splint near the mouth",fx:[["pop"],["obs","The gas burns with a 'pop' sound — it is hydrogen."]]}],
+ eq:"Zn(s) + H₂SO₄(aq)"+R+"ZnSO₄(aq) + H₂(g)",why:"Zinc is more reactive than hydrogen, so it displaces hydrogen from the acid.",
+ pq:["What will you see when dilute H₂SO₄ is added to zinc granules?",["Bubbles of gas on the zinc","A white precipitate","The solution turns blue","No change"]],
+ cq:[["The gas that burns with a 'pop' sound is:",["Hydrogen","Oxygen","Carbon dioxide","Nitrogen"]],["This reaction is an example of:",["Displacement","Combination","Decomposition","Double displacement"]]]},
+
+{id:"fecu",ch:1,t:"Iron nail in copper sulphate",type:"Displacement",vessel:"tube",
+ aim:"To show that iron displaces copper from copper sulphate solution.",mats:["Iron nail","Copper sulphate solution","Sandpaper","Test tube"],
+ safe:"Rub the nail with sandpaper first so its fresh surface can react.",
+ init:[["pour","#3f8bff",0.6,10]],
+ steps:[{b:"Drop a clean iron nail into the solution",fx:[["solid","nail","#8d939a"],["wait",700],["skip","⏱️ 20 minutes later…"],["color","#a6d897",3000],["solidColor","#9a4a1f",3000],["wait",2400],["label","FeSO₄ solution\n(light green)",172,140,"r",128],["obs","The blue colour of the solution fades to light green."],["label","Cu deposit\n(brown)",163,190,"r",195],["obs","A brownish coating of copper forms on the part of the nail in the solution."]]},
+  {b:"Compare with a nail kept aside",fx:[["obs","The nail kept aside is still grey, so the change was caused by the reaction."]]}],
+ eq:"Fe(s) + CuSO₄(aq)"+R+"FeSO₄(aq) + Cu(s)",why:"Iron is more reactive than copper, so it displaces copper from copper sulphate solution.",
+ pq:["What changes do you expect after an iron nail stays in blue copper sulphate solution?",["Solution turns light green; nail gets a brown coating","Solution turns dark blue; nail stays grey","Solution turns colourless; nail disappears","No change at all"]],
+ cq:[["Why does this reaction happen?",["Iron is more reactive than copper","Copper is more reactive than iron","Both are equally reactive","Because the solution is heated"]],["The light green colour is due to:",["Iron(II) sulphate, FeSO₄","Copper sulphate, CuSO₄","Iron(III) oxide, Fe₂O₃","Copper oxide, CuO"]]]},
+
+{id:"ba",ch:1,t:"Sodium sulphate and barium chloride",type:"Double displacement",vessel:"tube",
+ aim:"To observe the reaction between sodium sulphate and barium chloride solutions.",mats:["Sodium sulphate solution","Barium chloride solution","Test tube"],
+ safe:"Barium compounds are poisonous — do not taste, and wash your hands.",
+ init:[["pour","#dbeafe",0.35,10]],
+ steps:[{b:"Add barium chloride solution",fx:[["pour","#dbeafe",0.6,1000],["ppt","#ffffff"],["badge","White precipitate"],["obs","A white insoluble substance (precipitate) forms at once."]]},
+  {b:"⏳ Let it settle",fx:[["wait",800],["label","BaSO₄\n(white ppt)",172,216,"r",208],["label","NaCl\nsolution",172,150,"r",140],["obs","The white precipitate of barium sulphate (BaSO₄) settles at the bottom."]]}],
+ eq:"Na₂SO₄(aq) + BaCl₂(aq)"+R+"BaSO₄(s) + 2NaCl(aq)",why:"The ions swap partners. Insoluble barium sulphate separates out as a precipitate — a double displacement reaction.",
+ pq:["What will you see on mixing sodium sulphate and barium chloride solutions?",["A white precipitate","A yellow precipitate","Brisk effervescence","Brown fumes"]],
+ cq:[["The white precipitate is:",["Barium sulphate, BaSO₄","Sodium chloride, NaCl","Barium chloride, BaCl₂","Sodium sulphate, Na₂SO₄"]],["A reaction in which ions are exchanged is called:",["Double displacement","Combination","Decomposition","Oxidation"]]]},
+
+{id:"ki",ch:1,t:"Lead nitrate and potassium iodide",type:"Double displacement",vessel:"tube",
+ aim:"To observe the reaction between lead nitrate and potassium iodide solutions.",mats:["Lead nitrate solution","Potassium iodide solution","Test tube"],
+ safe:"Lead compounds are poisonous — wash your hands after the experiment.",
+ init:[["pour","#dbeafe",0.35,10]],
+ steps:[{b:"Add potassium iodide solution",fx:[["pour","#dbeafe",0.6,1000],["ppt","#f2c522"],["badge","Yellow precipitate"],["obs","A bright yellow precipitate forms at once."]]},
+  {b:"⏳ Let it settle",fx:[["wait",800],["label","PbI₂\n(yellow ppt)",172,216,"r",208],["label","KNO₃\nsolution",172,150,"r",140],["obs","The yellow precipitate is lead iodide (PbI₂). Potassium nitrate stays dissolved."]]}],
+ eq:"Pb(NO₃)₂(aq) + 2KI(aq)"+R+"PbI₂(s) + 2KNO₃(aq)",why:"Ions are exchanged and insoluble yellow lead iodide forms. This is a double displacement (precipitation) reaction.",
+ pq:["What will you see on adding potassium iodide to lead nitrate solution?",["A yellow precipitate","A white precipitate","A blue solution","A gas that burns with a pop"]],
+ cq:[["The yellow precipitate is:",["Lead iodide, PbI₂","Potassium nitrate, KNO₃","Lead nitrate, Pb(NO₃)₂","Potassium iodide, KI"]],["This reaction is a:",["Double displacement (precipitation) reaction","Decomposition reaction","Combination reaction","Combustion reaction"]]]},
+
+{id:"litmus",ch:2,t:"Testing acids and bases with litmus",type:"Indicator test",vessel:"tube",
+ aim:"To test dilute HCl and dilute NaOH with litmus paper.",mats:["Dilute HCl","Dilute NaOH","Blue & red litmus paper","Test tubes"],
+ safe:"Acids and bases can harm the skin and eyes. Handle them carefully.",
+ init:[["pour","#dbeafe",0.5,10]],
+ steps:[{b:"Dip blue litmus paper in dilute HCl",fx:[["solid","paper","#2f5fd0"],["wait",700],["paper","#e0413a"],["wait",1200],["label","Blue → red\n= acid",165,120,"r",110],["obs","Blue litmus turns red — HCl is an acid."]]},
+  {b:"Take a fresh tube of dilute NaOH",fx:[["reset"],["pour","#dbeafe",0.5,900],["obs","New test tube: dilute sodium hydroxide solution."]]},
+  {b:"Dip red litmus paper in NaOH",fx:[["solid","paper","#e0413a"],["wait",700],["paper","#2f5fd0"],["wait",1200],["label","Red → blue\n= base",165,120,"r",110],["obs","Red litmus turns blue — NaOH is a base."]]}],
+ eq:"In water:<br>HCl ⟶ H⁺ + Cl⁻ (turns blue litmus red)<br>NaOH ⟶ Na⁺ + OH⁻ (turns red litmus blue)",why:"Acids give H⁺ ions in water and turn blue litmus red. Bases give OH⁻ ions and turn red litmus blue.",
+ pq:["What will blue litmus paper do in dilute HCl?",["Turn red","Turn black","Stay blue","Turn green"]],
+ cq:[["Litmus is a natural indicator extracted from:",["Lichen","Turmeric","Red cabbage","China rose"]],["A solution turns red litmus blue. Its pH is most likely:",["More than 7","Exactly 7","Less than 7","Exactly 0"]]]},
+
+{id:"phth",ch:2,t:"Neutralisation with phenolphthalein",type:"Neutralisation",vessel:"tube",
+ aim:"To study the neutralisation of sodium hydroxide by hydrochloric acid using phenolphthalein.",mats:["Dilute NaOH","Dilute HCl","Phenolphthalein","Dropper","Test tube"],
+ safe:"Use a dropper and add the acid slowly. Wear goggles.",
+ init:[["pour","#dbeafe",0.35,10],["thermo"],["temp",0.15,10]],
+ steps:[{b:"Add 2 drops of phenolphthalein",fx:[["color","#ff5fae",1200],["wait",1000],["label","Pink\n= basic",170,180,"r",160],["obs","The solution turns pink — it is basic."]]},
+  {b:"Add dilute HCl drop by drop",fx:[["unlabel"],["pour","#ff5fae",0.55,1500],["color","#dbeafe",3000],["temp",0.35,3000],["wait",2600],["label","NaCl + H₂O\n(neutral)",170,150,"r",140],["badge","Slight warming (exothermic)"],["obs","The pink colour disappears — the acid has neutralised the base. The tube becomes slightly warm."]]},
+  {b:"Add one drop of NaOH again",fx:[["unlabel"],["color","#ff8cc4",1200],["wait",1000],["label","Pink again\n= basic",170,150,"r",140],["obs","The pink colour returns — the solution is basic again."]]}],
+ eq:"NaOH(aq) + HCl(aq)"+R+"NaCl(aq) + H₂O(l)",why:"Phenolphthalein is pink in basic solutions and colourless in acidic or neutral ones. An acid and a base neutralise each other to form salt and water.",
+ pq:["What colour will NaOH solution turn with phenolphthalein?",["Pink","Stays colourless","Blue","Yellow"]],
+ cq:[["Why does the pink colour disappear when HCl is added?",["The acid neutralises the base","Phenolphthalein evaporates","HCl is a base","The solution gets heated"]],["Acid + base gives:",["Salt + water","Salt + hydrogen","Only water","Oxide + hydrogen"]]]},
+
+{id:"na2co3",ch:2,t:"Sodium carbonate and dilute HCl",type:"Acid + metal carbonate",vessel:"tube",
+ aim:"To study the reaction of sodium carbonate with dilute HCl and test the gas formed.",mats:["Sodium carbonate","Dilute HCl","Test tube","Delivery tube","Lime water"],
+ safe:"Add the acid slowly — the fizzing can push liquid out of the tube.",
+ init:[["solid","powder","#fafafa"]],
+ steps:[{b:"Add dilute HCl",fx:[["pour","#dbeafe",0.45,1100],["solidFade"],["bubbles",3,9000],["fizz",3000],["wait",900],["label","CO₂ gas",150,140,"l",110],["label","NaCl\nsolution",148,195,"l",195],["obs","Brisk effervescence — lots of gas bubbles form."]]},
+  {b:"Pass the gas through lime water",fx:[["lime"],["label","CaCO₃ makes\nit milky",268,170,"c",80],["obs","Lime water turns milky — the gas is carbon dioxide."]]}],
+ eq:"Na₂CO₃(s) + 2HCl(aq)"+R+"2NaCl(aq) + H₂O(l) + CO₂(g)<br>Ca(OH)₂(aq) + CO₂(g)"+R+"CaCO₃(s) + H₂O(l)",why:"Metal carbonates react with acids to give a salt, water and carbon dioxide. CO₂ turns lime water milky because insoluble calcium carbonate forms.",
+ pq:["What will you see when dilute HCl is added to sodium carbonate?",["Brisk effervescence (bubbling)","A yellow precipitate","A pink colour","No change"]],
+ cq:[["The gas that turns lime water milky is:",["Carbon dioxide","Hydrogen","Oxygen","Chlorine"]],["Lime water turns milky because of:",["Calcium carbonate, CaCO₃","Calcium oxide, CaO","Sodium chloride, NaCl","Calcium hydroxide, Ca(OH)₂"]]]},
+
+{id:"na",ch:3,t:"Sodium and water",type:"Metal + water",vessel:"beaker",
+ aim:"To observe the reaction of sodium with cold water.",mats:["Small piece of sodium","Water","Beaker","Phenolphthalein"],
+ safe:"Teacher demonstration only, with a very small piece. Never touch sodium — it is stored under kerosene.",
+ init:[["pour","#d6e9ff",0.55,10],["thermo"],["temp",0.15,10]],
+ steps:[{b:"Drop a tiny piece of sodium into water",fx:[["solid","float","#c9cdd2"],["hot",6500],["temp",0.8,4500],["label","H₂ catches fire\n(heat given out)",160,128,"r",62],["dart",5000],["badge","Very exothermic"],["obs","Sodium darts around on the water surface, fizzing and melting into a ball."],["obs","So much heat is given out that the hydrogen gas catches fire."]]},
+  {b:"Add 2 drops of phenolphthalein",fx:[["unlabel"],["color","#ff5fae",1300],["wait",1000],["label","NaOH formed\n(pink = basic)",185,200,"r",62],["obs","The water turns pink — a base, sodium hydroxide, has formed."]]}],
+ eq:"2Na(s) + 2H₂O(l)"+R+"2NaOH(aq) + H₂(g) + Heat",why:"Sodium is very reactive. It displaces hydrogen from water, and the heat released sets the hydrogen on fire.",
+ pq:["What will happen when a small piece of sodium is dropped into water?",["It reacts violently, giving gas and heat","It sinks and nothing happens","It dissolves quietly with no heat","The water turns blue"]],
+ cq:[["Why is sodium stored under kerosene?",["It reacts vigorously with air and water and can catch fire","Kerosene makes it shiny","It is a non-metal","To keep it cold"]],["The solution formed is:",["Sodium hydroxide — basic","Hydrochloric acid — acidic","Sodium chloride — neutral","Sodium sulphate — acidic"]]]},
+
+{id:"cuag",ch:3,t:"Copper wire in silver nitrate",type:"Displacement",vessel:"tube",
+ aim:"To show that copper displaces silver from silver nitrate solution.",mats:["Clean copper wire","Silver nitrate solution","Test tube"],
+ safe:"Silver nitrate stains skin black — wear gloves.",
+ init:[["pour","#dbeafe",0.55,10]],
+ steps:[{b:"Put a copper wire into the solution",fx:[["solid","wire","#c87533"],["wait",700],["skip","⏱️ 30 minutes later…"],["color","#7aaaff",3500],["solidColor","#cfd3d8",3000],["wait",2600],["label","Cu(NO₃)₂\n(blue solution)",172,140,"r",126],["obs","The colourless solution slowly turns blue."],["label","Ag deposit\n(shiny grey)",166,190,"r",195],["obs","A shiny greyish-white coating of silver forms on the part of the wire in the solution."]]}],
+ eq:"Cu(s) + 2AgNO₃(aq)"+R+"Cu(NO₃)₂(aq) + 2Ag(s)",why:"Copper is more reactive than silver, so it displaces silver from silver nitrate solution.",
+ pq:["What will happen when a copper wire is kept in silver nitrate solution?",["Solution turns blue; shiny silver coats the wire","Solution turns green; wire turns black","Nothing — copper is less reactive","A white precipitate forms"]],
+ cq:[["The blue colour is due to:",["Copper nitrate, Cu(NO₃)₂","Silver nitrate, AgNO₃","Copper oxide, CuO","Silver oxide, Ag₂O"]],["This experiment shows that:",["Copper is more reactive than silver","Silver is more reactive than copper","Both are equally reactive","Copper is a non-metal"]]]},
+
+{id:"acetic",ch:4,t:"Ethanoic acid and sodium hydrogencarbonate",type:"Acid + hydrogencarbonate",vessel:"tube",
+ aim:"To study the reaction of ethanoic acid with sodium hydrogencarbonate.",mats:["Ethanoic acid","Sodium hydrogencarbonate","Test tube","Lime water"],
+ safe:"Ethanoic acid has a sharp vinegar smell — do not inhale it directly.",
+ init:[["solid","powder","#fafafa"]],
+ steps:[{b:"Add ethanoic acid",fx:[["pour","#dbeafe",0.45,1100],["solidFade"],["bubbles",3,9000],["fizz",3000],["wait",900],["label","CO₂ gas",150,140,"l",110],["label","CH₃COONa\nsolution",148,195,"l",195],["obs","Brisk effervescence is seen."]]},
+  {b:"Pass the gas through lime water",fx:[["lime"],["label","CaCO₃ makes\nit milky",268,170,"c",80],["obs","Lime water turns milky — carbon dioxide is released."]]}],
+ eq:"CH₃COOH + NaHCO₃"+R+"CH₃COONa + H₂O + CO₂",why:"Ethanoic acid is a weak acid. It reacts with hydrogencarbonates to give a salt, water and carbon dioxide.",
+ pq:["What happens when ethanoic acid is added to sodium hydrogencarbonate?",["Brisk effervescence","A fruity smell","A yellow precipitate","The solution turns pink"]],
+ cq:[["The gas released is:",["Carbon dioxide","Hydrogen","Oxygen","Methane"]],["The salt formed is:",["Sodium ethanoate (sodium acetate)","Sodium chloride","Ethyl ethanoate","Sodium carbonate"]]]},
+
+{id:"ester",ch:4,t:"Esterification",type:"Esterification",vessel:"tube",
+ aim:"To prepare an ester from ethanol and ethanoic acid.",mats:["Ethanol","Glacial ethanoic acid","Conc. H₂SO₄","Water bath","Beaker of water"],
+ safe:"Conc. H₂SO₄ is highly corrosive and ethanol catches fire easily. Warm only in a water bath, never over a direct flame.",
+ init:[["pour","#dbeafe",0.28,10]],
+ steps:[{b:"Add 1 mL glacial ethanoic acid",fx:[["pour","#dbeafe",0.42,1000],["obs","Ethanol and ethanoic acid are mixed."]]},
+  {b:"Add a few drops of conc. H₂SO₄",fx:[["wait",500],["obs","A few drops of concentrated sulphuric acid are added as a catalyst."]]},
+  {b:"Warm in a water bath for 5 minutes",fx:[["bath",1],["bubbles",1,4000],["fumes","#ffffff",3500],["wait",3500],["bath",0],["obs","The mixture is warmed gently in the water bath."]]},
+  {b:"Pour into water and waft the smell",fx:[["smell",5000],["label","Ethyl ethanoate\n(fruity smell)",162,34,"r",30],["badge","Sweet fruity smell"],["obs","A sweet-smelling substance, the ester ethyl ethanoate, has formed."]]}],
+ eq:"CH₃COOH + C₂H₅OH "+A("conc. H₂SO₄")+" CH₃COOC₂H₅ + H₂O",why:"A carboxylic acid reacts with an alcohol in the presence of an acid catalyst to form a sweet-smelling ester. This is called esterification.",
+ pq:["What do you expect when ethanol and ethanoic acid are warmed with conc. H₂SO₄?",["A sweet fruity smell","Brown fumes","A white precipitate","A pop sound"]],
+ cq:[["The sweet-smelling product is:",["Ethyl ethanoate (an ester)","Ethanoic acid","Ethanol","Sodium ethanoate"]],["The role of concentrated H₂SO₄ here is:",["Acid catalyst","Fuel","Indicator","To burn the ethanol"]]]}
+];
+
+/* ============ PRODUCT COLLECTION (petri dish / gas jar) ============ */
+const COLLECT={
+ mg:{b:"Collect the ash in a petri dish",k:"powder",c:"#f8f8f6",name:"Magnesium oxide",f:"MgO",st:"White powder (solid)",note:"A basic oxide — its solution in water turns red litmus blue.",from:[160,222]},
+ cao:{b:"Take some slaked lime in a petri dish",k:"paste",c:"#f1f0ea",name:"Calcium hydroxide (slaked lime)",f:"Ca(OH)₂",st:"White milky suspension",note:"Used for whitewashing. It reacts slowly with CO₂ in air to form a shiny coat of CaCO₃.",from:[160,200]},
+ feso4:{b:"Cool and collect the residue",k:"powder",c:"#8b3a1a",name:"Ferric oxide",f:"Fe₂O₃",st:"Reddish-brown solid",note:"Rust is mainly hydrated ferric oxide. The new colour shows a new substance has formed.",from:[160,212]},
+ pbn:{b:"Cool and collect the residue",k:"powder",c:"#e6c13f",name:"Lead(II) oxide",f:"PbO",st:"Yellowish solid",note:"Lead compounds are toxic — handle only with gloves.",from:[160,212]},
+ cu:{b:"Scrape the black powder into a petri dish",k:"powder",c:"#262626",name:"Copper(II) oxide",f:"CuO",st:"Black solid",note:"Passing hydrogen over hot CuO turns it brown again — CuO gets reduced.",from:[160,212]},
+ zn:{b:"Collect the gas in a gas jar",k:"gas",c:"#dbeafe",name:"Hydrogen gas",f:"H₂",st:"Colourless, odourless gas",note:"The lightest gas. It burns with a 'pop' sound.",from:[160,40]},
+ fecu:{b:"Scrape the copper coating into a petri dish",k:"flakes",c:"#a0522d",name:"Copper",f:"Cu",st:"Reddish-brown metal",note:"Displaced from CuSO₄ by the more reactive iron.",from:[160,190]},
+ ba:{b:"Filter and collect the precipitate",k:"paste",c:"#ffffff",name:"Barium sulphate",f:"BaSO₄",st:"White insoluble solid",note:"It does not dissolve in water, so it separates out as a precipitate.",from:[160,216]},
+ ki:{b:"Filter and collect the precipitate",k:"paste",c:"#f2c522",name:"Lead iodide",f:"PbI₂",st:"Bright yellow insoluble solid",note:"Lead compounds are toxic — wash your hands after handling.",from:[160,216]},
+ litmus:{b:"Place both litmus strips in a petri dish",k:"strips",c:"#e0413a",name:"Litmus test results",f:"Acid → red · Base → blue",st:"Red strip from HCl, blue strip from NaOH",note:"Litmus is a natural indicator extracted from lichen.",from:[160,120]},
+ phth:{b:"Evaporate a neutral sample in a petri dish",k:"crystals",c:"#ffffff",name:"Sodium chloride (common salt)",f:"NaCl",st:"White crystalline solid",note:"The salt formed when HCl neutralises NaOH.",from:[160,190]},
+ na2co3:{b:"Evaporate the solution in a petri dish",k:"crystals",c:"#ffffff",name:"Sodium chloride",f:"NaCl",st:"White crystalline solid",note:"Formed along with water and CO₂ (the gas that turned lime water milky).",from:[160,195]},
+ na:{b:"Take a little solution in a petri dish",k:"solution",c:"#ff5fae",name:"Sodium hydroxide solution",f:"NaOH(aq)",st:"Colourless solution (pink here due to phenolphthalein)",note:"A strong base — soapy to touch and corrosive.",from:[160,190]},
+ cuag:{b:"Scrape the silver coating into a petri dish",k:"flakes",c:"#cfd3d8",name:"Silver",f:"Ag",st:"Shiny greyish-white metal",note:"Displaced from AgNO₃ by the more reactive copper.",from:[160,190]},
+ acetic:{b:"Evaporate the solution in a petri dish",k:"crystals",c:"#ffffff",name:"Sodium ethanoate (sodium acetate)",f:"CH₃COONa",st:"White crystalline solid",note:"The sodium salt of ethanoic acid.",from:[160,195]},
+ ester:{b:"Pour a little ester into a petri dish",k:"oil",c:"#fff7d6",name:"Ethyl ethanoate (an ester)",f:"CH₃COOC₂H₅",st:"Colourless liquid with a sweet fruity smell",note:"Esters are used in perfumes and as flavouring agents.",from:[160,190]}
+};
+/* ============ REACTION ANIMATION DATA (particles keep their identity → balanced) ============ */
+const RX={
+ mg:{r:[["Mg"],["Mg"],["O","O"]],rl:["Mg","Mg","O₂"],p:[["Mg","O"],["Mg","O"]],pl:["MgO","MgO"]},
+ cao:{r:[["Ca","O"],["H","O","H"]],rl:["CaO","H₂O"],p:[["H","O","Ca","O","H"]],pl:["Ca(OH)₂"]},
+ feso4:{r:[["Fe","S","O","O","O","O"],["Fe","S","O","O","O","O"]],rl:["FeSO₄","FeSO₄"],p:[["O","Fe","O","Fe","O"],["O","S","O"],["O","S","O","O"]],pl:["Fe₂O₃","SO₂","SO₃"]},
+ pbn:{r:[["NO₂","O","Pb","O","NO₂"],["NO₂","O","Pb","O","NO₂"]],rl:["Pb(NO₃)₂","Pb(NO₃)₂"],p:[["Pb","O"],["Pb","O"],["NO₂"],["NO₂"],["NO₂"],["NO₂"],["O","O"]],pl:["PbO","PbO","NO₂","NO₂","NO₂","NO₂","O₂"],note:"Each NO₃ group splits into NO₂ + O. (NO₂ is shown as one particle for clarity.)"},
+ cu:{r:[["Cu"],["Cu"],["O","O"]],rl:["Cu","Cu","O₂"],p:[["Cu","O"],["Cu","O"]],pl:["CuO","CuO"]},
+ zn:{r:[["Zn"],["H","SO₄","H"]],rl:["Zn","H₂SO₄"],p:[["Zn","SO₄"],["H","H"]],pl:["ZnSO₄","H₂"],note:"Zinc pushes out hydrogen and takes its place with SO₄ — a displacement reaction."},
+ fecu:{r:[["Fe"],["Cu","SO₄"]],rl:["Fe","CuSO₄"],p:[["Fe","SO₄"],["Cu"]],pl:["FeSO₄","Cu"],note:"Iron is more reactive, so it takes copper's place beside SO₄."},
+ ba:{r:[["Na","SO₄","Na"],["Cl","Ba","Cl"]],rl:["Na₂SO₄","BaCl₂"],p:[["Ba","SO₄"],["Na","Cl"],["Na","Cl"]],pl:["BaSO₄","NaCl","NaCl"],note:"The partners are exchanged — a double displacement reaction."},
+ ki:{r:[["NO₃","Pb","NO₃"],["K","I"],["K","I"]],rl:["Pb(NO₃)₂","KI","KI"],p:[["I","Pb","I"],["K","NO₃"],["K","NO₃"]],pl:["PbI₂","KNO₃","KNO₃"],note:"The partners are exchanged — a double displacement reaction."},
+ litmus:{r:[["H","Cl"],["Na","OH"]],rl:["HCl (in tube 1)","NaOH (in tube 2)"],sep:"|",p:[["H"],["Cl"],["Na"],["OH"]],pl:["H⁺","Cl⁻","Na⁺","OH⁻"],note:"In water, acids give H⁺ ions (blue litmus → red) and bases give OH⁻ ions (red litmus → blue)."},
+ phth:{r:[["Na","OH"],["H","Cl"]],rl:["NaOH","HCl"],p:[["Na","Cl"],["H","OH"]],pl:["NaCl","H₂O"],note:"H⁺ from the acid joins OH⁻ from the base to make water — neutralisation."},
+ na2co3:{r:[["Na","CO₂","O","Na"],["H","Cl"],["H","Cl"]],rl:["Na₂CO₃","HCl","HCl"],p:[["Na","Cl"],["Na","Cl"],["H","O","H"],["CO₂"]],pl:["NaCl","NaCl","H₂O","CO₂"],note:"The carbonate (CO₃) breaks into CO₂ gas and O, which joins two H to form water."},
+ na:{r:[["Na"],["Na"],["H","OH"],["H","OH"]],rl:["Na","Na","H₂O","H₂O"],p:[["Na","OH"],["Na","OH"],["H","H"]],pl:["NaOH","NaOH","H₂"]},
+ cuag:{r:[["Cu"],["Ag","NO₃"],["Ag","NO₃"]],rl:["Cu","AgNO₃","AgNO₃"],p:[["NO₃","Cu","NO₃"],["Ag"],["Ag"]],pl:["Cu(NO₃)₂","Ag","Ag"],note:"Copper is more reactive, so it takes silver's place beside NO₃."},
+ acetic:{r:[["CH₃COO","H"],["Na","O","CO₂","H"]],rl:["CH₃COOH","NaHCO₃"],p:[["CH₃COO","Na"],["H","O","H"],["CO₂"]],pl:["CH₃COONa","H₂O","CO₂"]},
+ ester:{r:[["CH₃CO","OH"],["H","C₂H₅O"]],rl:["CH₃COOH","C₂H₅OH"],p:[["CH₃CO","C₂H₅O"],["H","OH"]],pl:["CH₃COOC₂H₅","H₂O"],note:"The –OH from the acid and the H from the alcohol leave as water; the rest join to form the ester."}
+};
+EXP.forEach(e=>{e.col=COLLECT[e.id];e.rx=RX[e.id];e.steps.push({b:e.col.b,fx:[["collect"]]})});
+
+/* ============ PROGRESS ============ */
+let P={};try{P=JSON.parse(localStorage.getItem("vedyaLabX10")||"{}")}catch(e){}
+function save(){try{localStorage.setItem("vedyaLabX10",JSON.stringify(P))}catch(e){}}
+function rank(){
+  const done=id=>P[id]&&P[id].done;
+  if(EXP.every(e=>done(e.id)))return"Vedyaraj";
+  if([1,2,3,4].some(c=>EXP.filter(e=>e.ch==c).every(e=>done(e.id))))return"Vedix";
+  return"Vedu";
+}
+
+/* ============ SOUND ============ */
+let AC=null,muted=false;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC}
+function noise(ms,freq,gain){if(typeof S!="undefined"&&S.silent)return;const a=ac();if(!a||muted)return;try{const n=a.sampleRate*ms/1000,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type="bandpass";f.frequency.value=freq;const g=a.createGain();g.gain.setValueAtTime(gain,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+ms/1000);s.connect(f).connect(g).connect(a.destination);s.start()}catch(e){}}
+function popSound(){if(S.silent)return;const a=ac();if(!a||muted)return;try{const o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(420,a.currentTime);o.frequency.exponentialRampToValueAtTime(60,a.currentTime+.15);g.gain.setValueAtTime(.6,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.18);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.2)}catch(e){}noise(120,900,.5)}
+
+/* ============ SVG ENGINE ============ */
+const NS="http://www.w3.org/2000/svg",svg=document.getElementById("svg");
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+let SPEED=1;const V={tok:null};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
+function tween(ms,fn){ms=Math.max(1,ms*SPEED);return new Promise(r=>{const t0=performance.now();(function f(t){const k=Math.max(0,Math.min(1,(t-t0)/ms));fn(k);k<1?requestAnimationFrame(f):r()})(t0)})}
+const VS={
+ tube:{cx:160,top:40,bot:227,w:44,clip:"M138,40 V205 A22,22 0 0 0 182,205 V40 Z",out:"M135,34 V205 A25,25 0 0 0 185,205 V34"},
+ beaker:{cx:160,top:100,bot:240,w:126,clip:"M97,100 V236 Q97,240 101,240 H219 Q223,240 223,236 V100 Z",out:"M90,92 L95,98 V238 Q95,245 102,245 H218 Q225,245 225,238 V98 L230,92"},
+ dish:{cx:160,top:185,bot:216,w:120,clip:"M96,190 Q160,246 224,190 Z",out:"M86,186 Q160,262 234,186"},
+ tongs:{cx:160,top:210,bot:226,w:60}
+};
+let S={};
+function build(exp){
+  svg.innerHTML="";const v=VS[exp.vessel];
+  S={v,exp,lvl:0,ly:v.bot+2,bubbles:[],srcs:[],fumes:[],fsrcs:[],waves:[],wsrcs:[],solids:[],solidKind:null,dartX:null,dartUntil:0,therm:null};
+  const d=el("defs",{},svg);
+  const cp=el("clipPath",{id:"vc"},d);if(v.clip)el("path",{d:v.clip},cp);else el("rect",{x:0,y:0,width:320,height:320},cp);
+  const rg=el("radialGradient",{id:"glow"},d);el("stop",{offset:"0","stop-color":"#fff","stop-opacity":"1"},rg);el("stop",{offset:".5","stop-color":"#fffbe0","stop-opacity":".8"},rg);el("stop",{offset:"1","stop-color":"#fff","stop-opacity":"0"},rg);
+  const hg=el("radialGradient",{id:"hotg"},d);el("stop",{offset:"0","stop-color":"#ff5a00","stop-opacity":".55"},hg);el("stop",{offset:".6","stop-color":"#ff9a2e","stop-opacity":".25"},hg);el("stop",{offset:"1","stop-color":"#ffb347","stop-opacity":"0"},hg);
+  el("rect",{x:0,y:296,width:320,height:24,fill:"#dfe5f2"},svg); // bench
+  S.glow=exp.vessel=="tongs"?el("circle",{cx:160,cy:222,r:70,fill:"url(#hotg)",opacity:0,style:"transition:opacity .8s"},svg):el("ellipse",{cx:v.cx,cy:(v.top+v.bot)/2,rx:v.w/2+44,ry:(v.bot-v.top)/2+34,fill:"url(#hotg)",opacity:0,style:"transition:opacity .8s"},svg);
+  S.bath=el("g",{opacity:0,style:"transition:opacity .6s"},svg);
+  el("rect",{x:112,y:150,width:96,height:110,rx:6,fill:"#cfe8ff",stroke:"#9ab8d8","stroke-width":2},S.bath);
+  el("text",{x:160,y:282,"text-anchor":"middle","font-size":10,fill:"#6b84a3"},S.bath).textContent="water bath";
+  // burner
+  S.burner=el("g",{opacity:(exp.heat||exp.vessel=="tongs")?1:0},svg);
+  el("rect",{x:128,y:296,width:64,height:8,rx:3,fill:"#5d6785"},S.burner);
+  el("rect",{x:151,y:262,width:18,height:36,rx:2,fill:"#8a93ad"},S.burner);
+  S.flame=el("g",{opacity:0,style:"transition:opacity .3s"},S.burner);
+  const fg=el("g",{class:"flame"},S.flame);
+  el("path",{d:"M160,226 C147,244 147,258 160,262 C173,258 173,244 160,226 Z",fill:"#ff9d2e",opacity:.85},fg);
+  el("path",{d:"M160,240 C153,250 153,258 160,261 C167,258 167,250 160,240 Z",fill:"#4f7dff"},fg);
+  // stands
+  if(exp.vessel=="tube"){el("rect",{x:40,y:296,width:60,height:8,rx:3,fill:"#5d6785"},svg);el("rect",{x:56,y:60,width:6,height:238,fill:"#8a93ad"},svg);el("rect",{x:59,y:66,width:78,height:6,rx:2,fill:"#8a93ad"},svg);el("rect",{x:132,y:60,width:56,height:16,rx:4,fill:"none",stroke:"#5d6785","stroke-width":3},svg)}
+  if(exp.vessel=="dish"){["M110,296 L128,212","M210,296 L192,212","M120,212 H200"].forEach(p=>el("path",{d:p,stroke:"#5d6785","stroke-width":4,fill:"none"},svg))}
+  if(exp.vessel=="tongs"){el("path",{d:"M30,170 L128,222",stroke:"#5d6785","stroke-width":5,"stroke-linecap":"round"},svg);el("path",{d:"M30,180 L128,226",stroke:"#5d6785","stroke-width":5,"stroke-linecap":"round"},svg)}
+  // contents
+  const g=el("g",{"clip-path":exp.vessel=="tongs"?"":"url(#vc)"},svg);
+  S.liq=el("rect",{x:v.cx-v.w/2-12,y:v.bot+2,width:v.w+24,height:320,fill:"#eaf4ff",style:"transition:fill 1.5s"},g);
+  S.cloud=el("rect",{x:v.cx-v.w/2-12,y:v.bot+2,width:v.w+24,height:320,fill:"#fff",opacity:0},g);
+  S.ppt=el("rect",{x:v.cx-v.w/2-12,y:v.bot+2,width:v.w+24,height:0,fill:"#fff"},g);
+  if(exp.vessel=="tongs"||exp.vessel=="dish")[S.liq,S.cloud,S.ppt].forEach(e=>e.style.display="none");
+  S.sg=el("g",{},exp.vessel=="tongs"?svg:g);
+  S.bg=el("g",{},g);
+  if(v.out)el("path",{d:v.out,fill:"none",stroke:"#7f8aa8","stroke-width":3,"stroke-linecap":"round","stroke-linejoin":"round"},svg);
+  if(exp.vessel=="tube")el("path",{d:"M141,48 V200",stroke:"#fff","stroke-width":3,opacity:.7,"stroke-linecap":"round"},svg);
+  S.limeG=el("g",{opacity:0,style:"transition:opacity .6s"},svg);
+  if(exp.col){S.dish=el("g",{},svg);const D=S.dish;
+    if(exp.col.k=="gas"){el("rect",{x:246,y:204,width:44,height:90,rx:4,fill:"rgba(225,236,252,.35)",stroke:"#8fa4c8","stroke-width":2},D);el("rect",{x:242,y:199,width:52,height:6,rx:2,fill:"#8fa4c8"},D);el("text",{x:268,y:311,"text-anchor":"middle","font-size":9,fill:"#6b7690"},D).textContent="Gas jar"}
+    else{el("ellipse",{cx:268,cy:288,rx:38,ry:9,fill:"rgba(210,228,250,.55)",stroke:"#8fa4c8","stroke-width":1.5},D);el("ellipse",{cx:268,cy:286,rx:34,ry:6.5,fill:"rgba(255,255,255,.35)",stroke:"#b7c6e0","stroke-width":1},D);el("text",{x:268,y:311,"text-anchor":"middle","font-size":9,fill:"#6b7690"},D).textContent="Petri dish"}
+    S.pg=el("g",{},D)}
+  S.thG=el("g",{},svg); S.fg=el("g",{},svg); S.wg=el("g",{},svg); S.lg=el("g",{},svg); S.top=el("g",{},svg);
+}
+function setLiq(y,s=S){s.ly=y;s.liq.setAttribute("y",y);s.cloud.setAttribute("y",y)}
+function addSolid(kind,color){
+  const v=S.v,cx=v.cx,b=v.bot,g=S.sg;S.solidKind=kind;let list=[];
+  const st=`transition:fill 1.5s,stroke 1.5s,opacity 1s`;
+  if(kind=="granules")[[-10,-8],[2,-6],[11,-9],[-3,-15],[7,-17]].forEach(([dx,dy])=>list.push(el("path",{d:`M${cx+dx-4},${b+dy} l4,-5 l5,2 l1,5 l-5,3 z`,fill:color,style:st},g)));
+  if(kind=="powder"){if(S.exp.vessel=="dish")list.push(el("ellipse",{cx,cy:212,rx:42,ry:7,fill:color,style:st},g));else list.push(el("rect",{x:cx-30,y:b-14,width:60,height:20,fill:color,style:st},g))}
+  if(kind=="crystals")[[-12,-6],[-3,-8],[6,-6],[13,-9],[-8,-15],[2,-17],[10,-16],[-2,-23]].forEach(([dx,dy])=>list.push(el("path",{d:`M${cx+dx},${b+dy-5} l4,5 l-4,5 l-4,-5 z`,fill:color,stroke:"rgba(0,0,0,.15)",style:st},g)));
+  if(kind=="nail"){const L=S.ly;list.push(el("rect",{x:cx-3,y:L,width:6,height:b-12-L,fill:color,style:st},g));el("rect",{x:cx-3,y:62,width:6,height:L-62,fill:color},g);el("rect",{x:cx-9,y:58,width:18,height:6,rx:2,fill:color},g)}
+  if(kind=="wire"){const L=S.ly;el("path",{d:`M${cx},50 V${L}`,stroke:color,"stroke-width":4,fill:"none"},g);list.push(el("path",{d:`M${cx},${L} V128 q-12,8 0,16 q12,8 0,16 q-12,8 0,16 q12,8 0,16 q-12,8 0,16`,stroke:color,"stroke-width":4,fill:"none",style:st},g))}
+  if(kind=="paper")list.push(el("rect",{x:cx-5,y:44,width:10,height:150,rx:2,fill:color,style:"transition:fill 1.6s"},g));
+  if(kind=="lump"){list.push(el("rect",{x:cx-26,y:b-24,width:30,height:24,rx:7,fill:color,style:st},g));list.push(el("rect",{x:cx+8,y:b-18,width:20,height:18,rx:6,fill:color,style:st},g))}
+  if(kind=="float"){list.push(el("rect",{x:cx-8,y:S.ly-6,width:16,height:9,rx:4,fill:color,style:st},g))}
+  if(kind=="ribbon")list.push(el("rect",{x:120,y:219,width:80,height:6,rx:2,fill:color,style:st},g));
+  S.solids=S.solids.concat(list);
+}
+function solidColor(c){S.solids.forEach(e=>{if(e.getAttribute("stroke")&&e.getAttribute("fill")=="none")e.style.stroke=c;else e.style.fill=c})}
+function addBubbleSrc(rate,ms,region){const v=S.v;S.srcs.push(Object.assign({rate,until:performance.now()+ms*SPEED,x0:v.cx-(S.exp.vessel=="tube"?14:v.w/2-10),x1:v.cx+(S.exp.vessel=="tube"?14:v.w/2-10),y0:v.bot-6,top:()=>S.ly+3},region||{}))}
+function addFumeSrc(color,ms,x,y){S.fsrcs.push({color,until:performance.now()+ms*SPEED,x:x??S.v.cx,y:y??S.v.top-4})}
+function loop(t){
+  for(const s of S.srcs||[]){if(t<s.until&&Math.random()<s.rate*.28){const r=1.5+Math.random()*2.6;S.bubbles.push({e:el("circle",{cx:0,cy:0,r,fill:"rgba(255,255,255,.55)",stroke:"rgba(120,150,190,.7)","stroke-width":1},s.g||S.bg),x:s.x0+Math.random()*(s.x1-s.x0),y:s.y0,v:.7+Math.random()*1.1,top:s.top})}}
+  S.bubbles=(S.bubbles||[]).filter(b=>{b.y-=b.v;b.x+=Math.sin(b.y/6)*.3;if(b.y<b.top()){b.e.remove();return false}b.e.setAttribute("cx",b.x);b.e.setAttribute("cy",b.y);return true});
+  for(const f of S.fsrcs||[]){if(t<f.until&&Math.random()<.35)S.fumes.push({e:el("circle",{r:3,fill:f.color,opacity:.75},S.fg),x:f.x+(Math.random()*10-5),y:f.y,life:0})}
+  S.fumes=(S.fumes||[]).filter(p=>{p.life++;p.y-=.6;p.x+=Math.sin(p.life/9)*.5;const k=p.life/110;if(k>=1){p.e.remove();return false}p.e.setAttribute("cx",p.x);p.e.setAttribute("cy",p.y);p.e.setAttribute("r",3+k*13);p.e.setAttribute("opacity",.75*(1-k));return true});
+  for(const w of S.wsrcs||[]){if(t<w.until&&Math.random()<w.rate){const x=w.x0+Math.random()*(w.x1-w.x0),y=w.y0+Math.random()*(w.y1-w.y0);S.waves.push({e:el("path",{d:"M0,0 q4,-5 0,-10 q-4,-5 0,-10",stroke:w.color,"stroke-width":1.8,fill:"none","stroke-linecap":"round"},S.wg),x,y,life:0})}}
+  S.waves=(S.waves||[]).filter(w=>{w.life++;const k=w.life/75;if(k>=1){w.e.remove();return false}w.e.setAttribute("transform",`translate(${w.x},${w.y-w.life*.5})`);w.e.setAttribute("opacity",k<.2?k*5:1-k);return true});
+  if(S.dartUntil&&t<S.dartUntil&&S.solids[0]){const x=S.v.cx-8+Math.sin(t/260)*44+Math.sin(t/97)*8;S.solids[0].setAttribute("x",x);S.solids[0].setAttribute("y",S.ly-6);if(S.fire){S.fire.setAttribute("cx",x+8);S.fire.setAttribute("cy",S.ly-12);S.fire.setAttribute("r",5+Math.random()*3)}}
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+function svgText(txt,y,size,color){const t=el("text",{x:160,y,"text-anchor":"middle","font-size":size,"font-weight":800,fill:color,"font-family":"Poppins,sans-serif",style:"transition:opacity .5s"},S.top);t.textContent=txt;return t}
+
+/* ============ EFFECTS ============ */
+const FX={
+ async pour(c,l,ms=1200){const s=S,v=s.v,y0=s.ly,y1=v.bot-l*(v.bot-v.top);s.liq.style.fill=c;await tween(ms,k=>setLiq(y0+(y1-y0)*k,s));s.lvl=l},
+ async color(c,ms=2000){S.liq.style.transition=`fill ${ms*SPEED}ms`;S.liq.style.fill=c;await sleep(200)},
+ async solid(k,c){addSolid(k,c);await sleep(300)},
+ async solidColor(c,ms=1500){S.solids.forEach(e=>e.style.transition=`fill ${ms*SPEED}ms,stroke ${ms*SPEED}ms`);solidColor(c);await sleep(200)},
+ async solidFade(){S.solids.forEach(e=>{e.style.transition="opacity 2.5s";e.style.opacity=0});await sleep(100)},
+ async paper(c){solidColor(c);await sleep(300)},
+ async bubbles(r,ms){addBubbleSrc(r,ms);await sleep(250)},
+ async fizz(ms){noise(ms,3000,.12);await sleep(50)},
+ async crackle(){for(let i=0;i<6;i++){noise(40,1800,.4);await sleep(90+Math.random()*120)}},
+ async ppt(c){const s=S;s.cloud.setAttribute("fill",c);s.ppt.setAttribute("fill",c);await tween(700,k=>s.cloud.setAttribute("opacity",.7*k));const b=s.v.bot;await tween(2200,k=>{s.ppt.setAttribute("y",b+2-22*k);s.ppt.setAttribute("height",22*k+4);s.cloud.setAttribute("opacity",.7-.55*k)})},
+ async heat(on){S.burner.setAttribute("opacity",1);S.flame.setAttribute("opacity",on?1:0);if(on)noise(600,500,.08);await sleep(300)},
+ async bath(on){S.bath.setAttribute("opacity",on?1:0);await sleep(500)},
+ async fumes(c,ms){addFumeSrc(c,ms);await sleep(300)},
+ async flash(){const fl=S.silent?{style:{}}:document.getElementById("flash");const c=el("circle",{cx:160,cy:222,r:0,fill:"url(#glow)"},S.top);noise(500,1200,.3);fl.style.opacity=.85;await tween(500,k=>c.setAttribute("r",120*k));fl.style.opacity=0;await sleep(1300);await tween(800,k=>c.setAttribute("opacity",1-k));c.remove()},
+ async pop(){const v=S.v;const s=el("g",{},S.top);el("line",{x1:290,y1:4,x2:v.cx+10,y2:v.top-10,stroke:"#a0703c","stroke-width":4,"stroke-linecap":"round"},s);const f=el("circle",{cx:v.cx+10,cy:v.top-13,r:6,fill:"#ff9d2e"},s);await sleep(900);popSound();f.remove();const t=svgText("POP!",28,26,"#e11d48");t.setAttribute("x",v.cx-40);await sleep(1300);t.style.opacity=0;s.style.transition="opacity .6s";s.style.opacity=0;await sleep(600);t.remove();s.remove()},
+ async lime(){const g=S.limeG;g.innerHTML="";const v=S.v,x=268;
+   el("path",{d:`M${v.cx},${v.top+4} V18 H${x} V200`,stroke:"#9aa6c3","stroke-width":4,fill:"none","stroke-linejoin":"round"},g);
+   const cp=el("clipPath",{id:"lc"},svg.querySelector("defs"));el("path",{d:`M${x-15},110 V210 A15,15 0 0 0 ${x+15},210 V110 Z`},cp);
+   const lg=el("g",{"clip-path":"url(#lc)"},g);const lq=el("rect",{x:x-20,y:150,width:40,height:100,fill:"#eef8ff",style:"transition:fill 3s"},lg);
+   const bg=el("g",{},lg);
+   el("path",{d:`M${x-17},106 V210 A17,17 0 0 0 ${x+17},210 V106`,fill:"none",stroke:"#7f8aa8","stroke-width":2.5},g);
+   el("text",{x,y:250,"text-anchor":"middle","font-size":10,fill:"#5d6785"},g).textContent="lime water";
+   g.setAttribute("opacity",1);await sleep(700);
+   const s=S;s.srcs.push({rate:2,until:performance.now()+4500*SPEED,x0:x-4,x1:x+4,y0:200,top:()=>152,g:bg});
+   await sleep(900);lq.style.fill="#e4e6ea";s.cloud2=el("rect",{x:x-20,y:150,width:40,height:100,fill:"#fff",opacity:0,style:"transition:opacity 3s"},lg);await sleep(50);s.cloud2.setAttribute("opacity",.75);await sleep(3200)},
+ async dart(ms){const s=S;s.fire=el("circle",{cx:0,cy:0,r:6,fill:"#ffc107",opacity:.9},s.top);s.dartUntil=performance.now()+ms*SPEED;addBubbleSrc(2,ms*SPEED,{y0:s.ly+4,x0:s.v.cx-50,x1:s.v.cx+50});noise(ms,2500,.15);await sleep(ms);if(s.fire)s.fire.remove();s.fire=null;s.solids.forEach(e=>{e.style.transition="opacity 1s";e.style.opacity=0})},
+ async skip(txt){const t=svgText(txt,24,15,"#7b3fe4");t.style.opacity=0;await sleep(30);t.style.opacity=1;await sleep(1400);t.style.opacity=0;await sleep(500);t.remove()},
+ async badge(txt){if(S.silent)return;if(S.video){const c=document.createElement("span");c.className="badge";c.textContent=txt;$("cbadges").appendChild(c);return}const b=document.createElement("span");b.className="badge";b.textContent=txt;document.getElementById("badges").appendChild(b);await sleep(250)},
+ async thermo(){const v=S.v,bk=S.exp.vessel=="beaker",bx=bk?110:174,top=bk?58:28,bb=bk?228:v.bot-14;const g=S.thG;
+   el("rect",{x:bx-3,y:top,width:6,height:bb-top,rx:3,fill:"#fff",stroke:"#8a93ad","stroke-width":1},g);
+   for(let i=1;i<6;i++){const y=bb-14-(bb-20-top)*i/6;el("line",{x1:bx+3,x2:bx+6,y1:y,y2:y,stroke:"#8a93ad"},g)}
+   const m=el("rect",{x:bx-1.3,y:bb-14,width:2.6,height:14,fill:"#e11d48"},g);el("circle",{cx:bx,cy:bb,r:4.8,fill:"#e11d48",stroke:"#8a93ad"},g);
+   S.therm={m,bb,top};await sleep(10)},
+ async temp(f,ms=3000){const T=S.therm;if(!T)return;const h0=+T.m.getAttribute("height"),h1=14+(T.bb-20-T.top)*f;tween(ms,k=>{const h=h0+(h1-h0)*k;T.m.setAttribute("height",h);T.m.setAttribute("y",T.bb-h)});await sleep(200)},
+ async hot(ms){const v=S.v,tg=S.exp.vessel=="tongs";S.glow.setAttribute("opacity",1);
+   S.wsrcs.push(tg?{rate:.35,until:performance.now()+ms*SPEED,x0:120,x1:200,y0:205,y1:215,color:"#ff7a1a"}:{rate:.3,until:performance.now()+ms*SPEED,x0:v.cx-v.w/2-16,x1:v.cx+v.w/2+16,y0:v.top+20,y1:v.bot,color:"#ff7a1a"});
+   const gl=S.glow;setTimeout(()=>gl.setAttribute("opacity",.15),ms*SPEED);await sleep(200)},
+ async smell(ms){const v=S.v;S.wsrcs.push({rate:.25,until:performance.now()+ms*SPEED,x0:v.cx-12,x1:v.cx+12,y0:v.top-6,y1:v.top,color:"#a855f7"});await sleep(200)},
+ async drops(){[[142,58,2.4],[144,74,2],[177,54,2.6],[176,70,2],[141,90,1.8],[178,86,2.2]].forEach(([x,y,r])=>el("circle",{cx:x,cy:y,r,fill:"#d6ecff",stroke:"#7fa6cf","stroke-width":.8},S.top));await sleep(400)},
+ async ash(){S.solids.forEach(e=>e.remove());S.solids=[];for(let i=0;i<14;i++)el("circle",{cx:122+i*5.6+Math.random()*2,cy:221+Math.random()*4,r:2+Math.random()*2.2,fill:"#fbfbfb",stroke:"#cfcfcf","stroke-width":.7},S.sg);await sleep(200)},
+ async label(text,px,py,side="r",ly){ly=ly??py;const lines=text.split("\n"),w=Math.max(...lines.map(l=>l.length))*5.1+12,h=lines.length*11+7;
+   let x0=side=="r"?Math.max(196,px+14):side=="l"?130-w:px-w/2;if(side=="l")x0=Math.max(64,x0);if(x0+w>318)x0=318-w;const y0=ly-h/2;
+   const g=el("g",{opacity:0,style:"transition:opacity .5s"},S.lg);const ax=side=="r"?x0:side=="l"?x0+w:px,ay=side=="c"?(ly>py?y0:y0+h):ly;
+   el("line",{x1:px,y1:py,x2:ax,y2:ay,stroke:"#7b3fe4","stroke-width":1.2},g);el("circle",{cx:px,cy:py,r:2.6,fill:"#7b3fe4",stroke:"#fff","stroke-width":1},g);
+   el("rect",{x:x0,y:y0,width:w,height:h,rx:5,fill:"#fff",stroke:"#7b3fe4","stroke-width":1.2},g);
+   lines.forEach((l,i)=>{el("text",{x:x0+6,y:y0+12+i*11,"font-size":9,"font-weight":i?500:700,fill:"#3b2a7a","font-family":"Poppins,sans-serif"},g).textContent=l});
+   await sleep(30);g.setAttribute("opacity",1);await sleep(450)},
+ async unlabel(){S.lg.innerHTML="";await sleep(10)},
+ async obs(txt){if(S.silent)return;if(S.video){$("ztoast").textContent=""+txt;await sleep(1700);return}const zt=document.getElementById("ztoast");if(zt)zt.textContent=""+txt;const log=document.getElementById("log");if(log.querySelector(".empty"))log.innerHTML="";const li=document.createElement("li");li.textContent=txt;log.appendChild(li);await sleep(500)},
+ async wait(ms){await sleep(ms)},
+ async collect(){const s=S,c=s.exp.col;if(!c)return;const [fx,fy]=c.from,dx=268,dy=c.k=="gas"?245:284;
+   if(!s.silent){const b=el("circle",{cx:fx,cy:fy,r:7,fill:c.c,stroke:"#7b3fe4","stroke-width":1.2},s.top);await tween(1300,k=>{b.setAttribute("cx",fx+(dx-fx)*k);b.setAttribute("cy",fy+(dy-fy)*k-70*Math.sin(Math.PI*k))});b.remove()}
+   drawProduct(c,s);s.collected=true;if(!s.video)$("bZoom").disabled=false;if(s.silent)return;
+   await FX.obs(`Product collected: ${c.name} (${c.f}).`);
+   if(s.video){Z.s=3.4;Z.cx=268;Z.cy=dy-6;animTo();$("ztoast").innerHTML=productCard(c);await sleep(4500);Z.s=1;Z.cx=Z.cy=160;animTo();await sleep(700)}
+   else{await sleep(400);zoomProduct()}},
+ async reset(){S.lg.innerHTML="";S.solids.forEach(e=>e.remove());S.solids=[];S.liq.style.transition="none";S.liq.style.fill="#eaf4ff";setLiq(S.v.bot+2);S.cloud.setAttribute("opacity",0);S.ppt.setAttribute("height",0);await sleep(300);S.liq.style.transition="fill 1.5s"}
+};
+async function run(list,tok){for(const [n,...a] of list){if(tok&&tok!==V.tok)return;await FX[n](...a)}}
+
+/* ============ UI ============ */
+const $=id=>document.getElementById(id);let filter=0,cur=null,stepI=0,busy=false,score=0;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function renderHome(){
+  const tot=Object.values(P).reduce((s,p)=>s+(p.best||0),0),dn=EXP.filter(e=>P[e.id]&&P[e.id].done).length;
+  $("sXp").textContent=tot;$("sDone").textContent=dn+"/"+EXP.length;$("sRank").textContent=rank();
+  $("chips").innerHTML="";[["All",0],["Ch 1",1],["Ch 2",2],["Ch 3",3],["Ch 4",4]].forEach(([l,v])=>{const b=document.createElement("button");b.className="chip"+(filter==v?" on":"");b.textContent=l;b.onclick=()=>{filter=v;renderHome()};$("chips").appendChild(b)});
+  const L=$("list");L.innerHTML="";let n=0;
+  [1,2,3,4].forEach(c=>{const ex=EXP.filter(e=>e.ch==c);if(filter&&filter!=c){n+=ex.length;return}
+    const h=document.createElement("div");h.className="chhead";h.textContent=`Chapter ${c} · ${CH[c]}`;L.appendChild(h);
+    ex.forEach(e=>{n++;const p=P[e.id]||{};const b=document.createElement("button");b.className="card"+(p.done?" done":"");
+      b.innerHTML=`<div class="num">${p.done?"✓":n}</div><div><div class="ct">${e.t}</div><span class="tag">${e.type}</span></div>${p.done?`<span class="xpbit">${p.best} XP</span>`:""}`;
+      b.onclick=()=>openExp(e.id);L.appendChild(b)})});
+}
+function mcq(box,q,opts,cb){
+  const wrap=document.createElement("div");if(q){const d=document.createElement("div");d.style.cssText="font-weight:600;font-size:14px;margin-top:6px";d.textContent=q;wrap.appendChild(d)}
+  const right=opts[0];const fb=document.createElement("div");fb.className="fb";
+  shuffle(opts).forEach(o=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>{
+    wrap.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.textContent==right)x.classList.add("right")});
+    const ok=o==right;if(!ok)b.classList.add("wrong");cb(ok,fb)};wrap.appendChild(b)});
+  wrap.appendChild(fb);box.appendChild(wrap);
+}
+function openExp(id){
+  cur=EXP.find(e=>e.id==id);stepI=0;score=0;busy=false;V.tok=null;SPEED=1;closeZoom(true);$("bZoom").disabled=true;$("ztoast").textContent="Tap any part of the bench to look closer.";
+  try{history.replaceState(null,"","#"+id)}catch(e){}
+  $("home").classList.add("hidden");$("lab").classList.remove("hidden");window.scrollTo(0,0);
+  $("lTitle").textContent=cur.t;$("lTag").textContent=`Ch ${cur.ch} · ${cur.type}`;$("lAim").textContent=cur.aim;
+  $("lMats").innerHTML=cur.mats.map(m=>`<span class="mat">${m}</span>`).join("");$("lSafe").textContent=""+cur.safe;
+  $("badges").innerHTML="";$("log").innerHTML='<li class="empty" style="padding-left:0">Make your prediction, then do the steps to see what happens.</li>';
+  $("after").classList.add("hidden");$("doneBox").classList.add("hidden");$("checks").innerHTML="";
+  $("pQ").textContent=cur.pq[0];$("pOpts").innerHTML="";$("pFb").textContent="";
+  mcq($("pOpts"),"",cur.pq[1],(ok,fb)=>{if(ok)score+=10;$("pFb").innerHTML=ok?'<span style="color:var(--ok)">Good guess! +10 XP. Now prove it on the bench </span>':'<span style="color:var(--bad)">Not quite. Do the experiment and see what really happens </span>';$("pFb").appendChild(fb);renderSteps();setTimeout(()=>$("benchBox").scrollIntoView({behavior:"smooth",block:"start"}),400)});
+  build(cur);run(cur.init);renderSteps(true);
+}
+function renderSteps(locked){
+  const box=$("steps");box.innerHTML="";
+  cur.steps.forEach((s,i)=>{const b=document.createElement("button");b.className="step"+(i<stepI?" used":"")+(!locked&&i==stepI?" next":"");b.textContent=(i<stepI?"✓ ":"")+s.b;b.disabled=locked||i!=stepI;
+    b.onclick=async()=>{if(busy)return;busy=true;ac();b.disabled=true;b.classList.remove("next");b.textContent="⏳ "+s.b;await run(s.fx);stepI++;busy=false;renderSteps();if(stepI==cur.steps.length)finishSteps()};box.appendChild(b)});
+  if(locked){const n=document.createElement("div");n.className="empty";n.textContent="Answer Jiggu's question to unlock the bench.";box.appendChild(n)}
+  if(typeof updZNext=="function")updZNext();
+}
+function finishSteps(){
+  $("after").classList.remove("hidden");$("lEq").innerHTML=cur.eq;$("lWhy").textContent=cur.why;
+  let answered=0;
+  cur.cq.forEach(([q,o])=>mcq($("checks"),q,o,(ok,fb)=>{answered++;if(ok){score+=10;fb.innerHTML='<span style="color:var(--ok)">Joshu: Correct! +10 XP</span>'}else fb.innerHTML='<span style="color:var(--bad)">Ulju: Exam trap! Check the green answer above.</span>';if(answered==cur.cq.length)complete()}));
+  setTimeout(()=>$("after").scrollIntoView({behavior:"smooth",block:"start"}),300);
+}
+function complete(){
+  const xp=score+20;const p=P[cur.id]||{};P[cur.id]={done:true,best:Math.max(p.best||0,xp)};save();
+  $("xpGot").textContent="+"+xp+" XP";$("xpNote").textContent=`Includes 20 XP for completing the experiment. Your best here: ${P[cur.id].best} XP · Rank: ${rank()}`;
+  $("doneBox").classList.remove("hidden");setTimeout(()=>$("doneBox").scrollIntoView({behavior:"smooth",block:"center"}),300);
+}
+function goHome(){V.tok=null;SPEED=1;closeZoom(true);S.srcs=[];S.fsrcs=[];$("lab").classList.add("hidden");$("home").classList.remove("hidden");try{history.replaceState(null,"","#")}catch(e){}renderHome();window.scrollTo(0,0)}
+$("backBtn").onclick=goHome;
+$("redoBtn").onclick=()=>openExp(cur.id);
+$("nextBtn").onclick=()=>{const i=EXP.indexOf(cur);i<EXP.length-1?openExp(EXP[i+1].id):goHome()};
+$("muteBtn").onclick=()=>{muted=!muted;$("muteBtn").textContent=muted?"":""};
+/* ============ PRODUCT IN DISH ============ */
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function drawProduct(c,s){const g=s.pg;if(!g)return;g.innerHTML="";const cx=268,cy=285;
+  const inE=(rx,ry)=>{let x,y;do{x=rnd(-1,1);y=rnd(-1,1)}while(x*x+y*y>1);return[cx+x*rx,cy+y*ry]};
+  if(c.k=="powder"){el("path",{d:`M243,288 Q268,${c.c=="#f8f8f6"?276:274} 293,288 Z`,fill:c.c,stroke:"rgba(0,0,0,.12)","stroke-width":.6},g);
+    for(let i=0;i<70;i++){const[x,y]=inE(25,5.5);el("circle",{cx:x,cy:y-2,r:rnd(.5,1.4),fill:c.c,stroke:"rgba(0,0,0,.18)","stroke-width":.25,opacity:rnd(.75,1)},g)}}
+  if(c.k=="paste"){el("ellipse",{cx,cy:cy+1,rx:26,ry:5.5,fill:c.c,stroke:"rgba(0,0,0,.18)","stroke-width":.6},g);for(let i=0;i<30;i++){const[x,y]=inE(22,4);el("circle",{cx:x,cy:y,r:rnd(.4,1),fill:"rgba(0,0,0,.08)"},g)}el("ellipse",{cx:cx-8,cy:cy-1,rx:7,ry:1.4,fill:"rgba(255,255,255,.7)"},g)}
+  if(c.k=="crystals"){for(let i=0;i<26;i++){const[x,y]=inE(26,5.5),z=rnd(1.8,3.6);const q=el("g",{transform:`translate(${x},${y}) rotate(${rnd(-25,25)})`},g);el("rect",{x:-z/2,y:-z/2,width:z,height:z,fill:"#fff",stroke:"#9fb0cc","stroke-width":.35},q);el("path",{d:`M${-z/2},${-z/2} l${z*.25},${-z*.25} h${z} l${-z*.25},${z*.25} z`,fill:"#e8eef8",stroke:"#9fb0cc","stroke-width":.3},q)}}
+  if(c.k=="flakes"){for(let i=0;i<16;i++){const[x,y]=inE(24,5),z=rnd(2,4.5);el("path",{d:`M${x-z},${y} l${z*.6},${-z*.7} l${z*1.2},${z*.2} l${z*.3},${z*.6} l${-z},${z*.4} z`,fill:c.c,stroke:"rgba(0,0,0,.35)","stroke-width":.35},g);el("line",{x1:x-z*.3,y1:y-z*.3,x2:x+z*.3,y2:y-z*.2,stroke:"#fff","stroke-width":.5,opacity:.85},g)}}
+  if(c.k=="solution"||c.k=="oil"){el("ellipse",{cx,cy:cy+1,rx:31,ry:6,fill:c.c,opacity:.85,stroke:c.k=="oil"?"#e6c96a":"none","stroke-width":.6},g);el("ellipse",{cx:cx-10,cy:cy-1,rx:9,ry:1.5,fill:"#fff",opacity:.6},g);
+    if(c.k=="oil"){for(let i=0;i<8;i++){const[x,y]=inE(24,4);el("circle",{cx:x,cy:y,r:rnd(.8,1.8),fill:"none",stroke:"#d9b84a","stroke-width":.35},g)}s.wsrcs.push({rate:.12,until:performance.now()+600000,x0:252,x1:284,y0:276,y1:280,color:"#a855f7"})}}
+  if(c.k=="strips"){const a=el("g",{transform:"rotate(-8 255 284)"},g);el("rect",{x:242,y:281,width:26,height:6,rx:1,fill:"#e0413a"},a);el("text",{x:255,y:285.6,"text-anchor":"middle","font-size":3.4,fill:"#fff","font-weight":700},a).textContent="HCl";
+    const b=el("g",{transform:"rotate(7 281 286)"},g);el("rect",{x:268,y:283,width:26,height:6,rx:1,fill:"#2f5fd0"},b);el("text",{x:281,y:287.6,"text-anchor":"middle","font-size":3.4,fill:"#fff","font-weight":700},b).textContent="NaOH"}
+  if(c.k=="gas"){el("rect",{x:248,y:207,width:40,height:85,rx:3,fill:"rgba(219,234,254,.55)"},g);for(let i=0;i<16;i++){const x=rnd(253,283),y=rnd(212,288),a=rnd(0,180);const m=el("g",{transform:`translate(${x},${y}) rotate(${a})`},g);el("circle",{cx:-1.3,cy:0,r:1.5,fill:"#fff",stroke:"#8fa4c8","stroke-width":.35},m);el("circle",{cx:1.3,cy:0,r:1.5,fill:"#fff",stroke:"#8fa4c8","stroke-width":.35},m)}
+    el("text",{x:268,y:250,"text-anchor":"middle","font-size":5,"font-weight":700,fill:"#5d6785"},g).textContent="H₂ molecules"}
+}
+function productCard(c){return `<div class="pcard"><div class="pn">${c.name}</div><div class="pf">${c.f}</div><div>${c.st}</div><div class="pnote">${c.note}</div></div>`}
+
+/* ============ ZOOM (product only) ============ */
+const Z={on:false,s:1,cx:160,cy:160,vb:[0,0,320]},bench=$("bench");
+function animTo(){const w=320/Z.s,x=Math.min(Math.max(Z.cx-w/2,0),320-w),y=Math.min(Math.max(Z.cy-w/2,0),320-w);const [x0,y0,w0]=Z.vb;
+  const sp=SPEED;SPEED=1;tween(450,k=>{const e=k*(2-k);Z.vb=[x0+(x-x0)*e,y0+(y-y0)*e,w0+(w-w0)*e];svg.setAttribute("viewBox",`${Z.vb[0]} ${Z.vb[1]} ${Z.vb[2]} ${Z.vb[2]}`)});SPEED=sp}
+function svgPt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=svg.getScreenCTM();return m?p.matrixTransform(m.inverse()):{x:160,y:160}}
+function updZNext(){const n=document.querySelector("#steps .step.next"),z=$("zNext");if(n&&Z.on&&!bench.classList.contains("cine")&&!S.collected){z.style.display="block";z.textContent=n.textContent}else z.style.display="none"}
+function openFull(){Z.on=true;bench.classList.add("zoom");document.body.style.overflow="hidden"}
+function closeZoom(noRestore){const wasCine=bench.classList.contains("cine");Z.on=false;bench.classList.remove("zoom","cine");document.body.style.overflow="";Z.s=1;Z.cx=Z.cy=160;Z.vb=[0,0,320];svg.setAttribute("viewBox","0 0 320 320");
+  if(wasCine){V.tok=null;SPEED=1;if(!noRestore)restore()}}
+function zoomProduct(){if(!S.collected)return;openFull();$("zNext").style.display="none";$("ztoast").innerHTML=productCard(cur.col);Z.s=3.6;Z.cx=268;Z.cy=cur.col.k=="gas"?246:282;animTo()}
+bench.addEventListener("click",e=>{if(e.target.closest(".zbar,.zbottom"))return;const p=svgPt(e);
+  if(Z.on&&!bench.classList.contains("cine")){Z.cx=p.x;Z.cy=p.y;animTo();return}
+  if(!Z.on&&S.collected&&p.x>220&&p.y>190)zoomProduct()});
+$("zIn").onclick=()=>{Z.s=Math.min(5,Z.s*1.4);animTo()};
+$("zOut").onclick=()=>{Z.s=Math.max(1,Z.s/1.4);animTo()};
+$("zClose").onclick=()=>closeZoom(false);
+$("zNext").onclick=()=>{const n=document.querySelector("#steps .step.next");$("zNext").style.display="none";if(n)n.click()};
+$("bZoom").onclick=zoomProduct;
+
+/* ============ VIDEO (auto-played, captioned replay) ============ */
+async function playVideo(){if(busy&&!V.tok)return;const tok=V.tok=Symbol();SPEED=1;busy=true;ac();
+  openFull();bench.classList.add("cine");Z.s=1;Z.cx=Z.cy=160;Z.vb=[0,0,320];svg.setAttribute("viewBox","0 0 320 320");$("cbadges").innerHTML="";
+  build(cur);S.video=true;const cap=h=>{if(V.tok===tok)$("ztoast").innerHTML=h};
+  cap(`<b>${cur.t}</b><br><span style="color:var(--mut);font-size:12.5px">${cur.aim}</span>`);await sleep(2200);if(V.tok!==tok)return;
+  cap("Apparatus: "+cur.mats.join(", "));await run(cur.init,tok);await sleep(1600);
+  for(const st of cur.steps){if(V.tok!==tok)return;cap(`<b>${st.b}</b>`);await sleep(1300);await run(st.fx,tok)}
+  if(V.tok!==tok)return;cap(`<div class="eq">${cur.eq}</div><div style="font-size:12.5px;color:var(--mut);margin-top:4px">Replay · ✕ Close</div>`)}
+async function restore(){const tok=V.tok=Symbol();busy=true;build(cur);S.silent=true;SPEED=.01;await run(cur.init,tok);
+  for(let i=0;i<stepI&&V.tok===tok;i++)await run(cur.steps[i].fx,tok);
+  if(V.tok===tok){SPEED=1;S.silent=false;busy=false;V.tok=null;$("bZoom").disabled=!S.collected}}
+$("bVideo").onclick=playVideo;$("zReplay").onclick=playVideo;
+
+/* ============ REACTION ANIMATION (particle level) ============ */
+const PC={Mg:"#a3a9b3",O:"#ef4444",Ca:"#22c55e",H:"#f8fafc",Fe:"#c2703d",S:"#facc15",Pb:"#4b5563","NO₂":"#a0522d","NO₃":"#3b82f6",Cu:"#d97706",Zn:"#94a3b8","SO₄":"#eab308",Na:"#a855f7",Cl:"#16a34a",Ba:"#14b8a6",K:"#8b5cf6",I:"#6d28d9",OH:"#f472b6","CO₂":"#374151",Ag:"#cbd5e1","CH₃COO":"#0ea5e9","C₂H₅O":"#f59e0b","CH₃CO":"#0ea5e9"};
+const RS=$("rxs");let RT=null;
+const rr=u=>u.length<=2?13:8+u.length*3.3;
+const light=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>165};
+function lay(groups){let x=0;const out=[],cen=[];groups.forEach((g,gi)=>{if(gi)x+=30;const xs=[],x0=x;g.forEach((u,ui)=>{const r=rr(u);if(ui)x-=5;xs.push(x+r);x+=2*r});out.push(xs);cen.push((x0+x)/2)});return{out,cen,tot:x}}
+async function playRx(){const tok=RT=Symbol(),R=cur.rx,ok=()=>RT===tok;SPEED=1;RS.innerHTML="";$("rxEq").innerHTML=cur.eq;
+  const L1=lay(R.r),L2=lay(R.p),W=Math.max(320,L1.tot+40,L2.tot+40),H=Math.max(200,W*.55),Y=H*.45,o1=(W-L1.tot)/2,o2=(W-L2.tot)/2;
+  RS.setAttribute("viewBox",`0 0 ${W} ${H}`);const cap=t=>{if(ok())$("rxCap").textContent=t};
+  const txt=(x,y,t,sz,col,p)=>{const e=el("text",{x,y,"text-anchor":"middle","font-size":sz,"font-weight":700,fill:col,"font-family":"Poppins,sans-serif"},p||RS);e.textContent=t;return e};
+  const units=[];R.r.forEach((g,gi)=>g.forEach((u,ui)=>{const x=o1+L1.out[gi][ui],c=PC[u]||"#888",G=el("g",{transform:`translate(${x},${Y})`,opacity:0},RS);
+    el("circle",{r:rr(u),fill:c,stroke:light(c)?"#94a3b8":"rgba(0,0,0,.25)","stroke-width":1.2},G);el("circle",{cx:-rr(u)*.35,cy:-rr(u)*.35,r:rr(u)*.3,fill:"#fff",opacity:.35},G);
+    const t=txt(0,3.5,u,u.length>3?8.5:10,light(c)?"#1b2340":"#fff",G);units.push({u,G,x,y:Y,gi,ui,n:g.length,used:false})}));
+  const rl=[],sepC=R.sep||"+";R.rl.forEach((l,i)=>{rl.push(txt(o1+L1.cen[i],Y+38,l,11,"#3b2a7a"));if(i)rl.push(txt(o1+(L1.cen[i-1]+L1.cen[i])/2,Y+6,sepC,18,"#7b3fe4"))});rl.forEach(e=>e.setAttribute("opacity",0));
+  cap("Reactants: "+R.rl.join(R.sep?"  |  ":" + "));
+  await tween(700,k=>{units.forEach(q=>q.G.setAttribute("opacity",k));rl.forEach(e=>e.setAttribute("opacity",k))});await sleep(1500);if(!ok())return;
+  cap(R.sep?"In water, the particles separate into ions…":"Bonds break — the particles separate…");
+  await tween(900,k=>units.forEach(q=>{const sx=(q.ui-(q.n-1)/2)*9*k+Math.sin(k*40+q.ui)*2*(1-k);q.G.setAttribute("transform",`translate(${q.x+sx},${q.y+Math.cos(k*35+q.gi)*2})`)}));
+  units.forEach(q=>q.x+=(q.ui-(q.n-1)/2)*9);await sleep(600);if(!ok())return;
+  R.p.forEach((g,gi)=>g.forEach((u,ui)=>{const q=units.find(z=>!z.used&&z.u==u);if(q){q.used=true;q.tx=o2+L2.out[gi][ui];q.ty=Y}}));
+  cap("Particles rearrange…");rl.forEach(e=>e.style.transition="opacity .5s");rl.forEach(e=>e.setAttribute("opacity",0));
+  await tween(2000,k=>{const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;units.forEach((q,i)=>{const x=q.x+(q.tx-q.x)*e,y=q.y+(q.ty-q.y)*e-(i%2?-1:1)*40*Math.sin(Math.PI*k);q.G.setAttribute("transform",`translate(${x},${y})`)})});
+  if(!ok())return;const pl=[];R.pl.forEach((l,i)=>{pl.push(txt(o2+L2.cen[i],Y+38,l,11,"#0f5a2c"));if(i)pl.push(txt(o2+(L2.cen[i-1]+L2.cen[i])/2,Y+6,sepC=="|"?"·":"+",18,"#16a34a"))});
+  pl.forEach(e=>e.setAttribute("opacity",0));await tween(600,k=>pl.forEach(e=>e.setAttribute("opacity",k)));
+  cap("Products: "+R.pl.join(" + "));await sleep(2200);if(!ok())return;
+  cap(R.note||"Atoms are only rearranged — none are created or destroyed. That is why the equation is balanced.")}
+$("bRx").onclick=()=>{$("rxm").classList.remove("hidden");document.body.style.overflow="hidden";playRx()};
+$("rxPlay").onclick=playRx;
+$("rxClose").onclick=()=>{RT=null;$("rxm").classList.add("hidden");document.body.style.overflow=""};
+
+renderHome();
+const h=location.hash.slice(1);if(h&&EXP.find(e=>e.id==h))openExp(h);
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student login | VEDYA Science Detectives</title>
+<meta name="description" content="Student login page for VEDYA Science Detectives, a 15-day live online science course for Classes 6 to 9. Students sign in with Google or email to open their own Science Detectives dashboard with today's case, notes, homework, the Game Arena and a progress report. Dark navy detective theme with an evolving Vedyon character.">
+<meta name="description" content="Log in or register for VEDYA Science Detectives, the 15-day live Science course for Classes 6 to 9.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/jugnu.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-mode="login">
+<header class="top"><div class="in"><a class="logo" href="../15-day-courses.html#science"><img src="img/vedya-logo.webp" alt="VEDYA"><div><b>Science Detectives</b><span>Student login</span></div></a><nav class="nav"><a class="nb" href="../15-day-courses.html#science">Course page</a><a class="nb" href="teacher.html">Teacher area</a></nav></div></header>
+<main class="in auth">
+  <section>
+    <span class="kick">VEDYA Science Detectives · Classes 6 to 9</span>
+    <h1>Every class is a <span>case to crack</span></h1>
+    <p class="lead">Log in to see today's case, your class timings, case notes, daily homework, the Game Arena and your progress report.</p>
+    <div class="vrow" id="vd"></div>
+    <div class="flow" style="margin-top:16px">
+      <div><b>Today's case</b><span>Clues, a virtual lab and your Vedyon</span></div>
+      <div><b>Writing desk</b><span>Give reasons and short answers, checked</span></div>
+      <div><b>Game Arena</b><span>Four games, open to every class</span></div>
+      <div><b>Progress report</b><span>Case Points, rank and next steps</span></div>
+    </div>
+  </section>
+  <section class="card form" id="box">Loading…</section>
+</main>
+<footer>VEDYA · We Don't Just Teach! We Do Care!</footer>
+<script src="firebase-config.js"></script>
+<script src="google-signin.js"></script>
+<script src="store.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),box=$('#box');
+$('#vd').innerHTML=['vyomu,vyomika,brahmandika','ionu,ionyx,rasayanox','leafu,chlorovyn,vanadhira'].map(k=>'<div><div class="evo" style="--s:120px">'+k.split(',').map(x=>'<img src="img/'+x+'.webp" alt="">').join('')+'</div><div class="dots"><i></i><i></i><i></i></div></div>').join('');
+const G='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
+const go=()=>{location.href='dashboard.html'};
+if(!SDS.LIVE){
+  box.innerHTML='<h2 style="font-size:28px">Student login</h2><p class="mut">This is a preview. On vedya.live this box has Continue with Google and email login, and every student gets their own Science Detectives dashboard.</p><button class="btn" id="pv" style="width:100%">Open the student dashboard (preview)</button><p class="note" style="margin-top:14px">Teachers: use the Teacher area link at the top.</p>';
+  $('#pv').onclick=()=>{SDS.preview('student','Preview student');go()};
+}else{
+  box.innerHTML='<h2 style="font-size:28px">Log in or register</h2><p class="mut">Use the same Google account or email every time. This login is only for Science Detectives.</p>'+
+   '<button class="gbtn" id="gB">'+G+'Continue with Google</button><div class="err" id="gE" role="alert"></div><div class="or">or use email</div>'+
+   '<form id="eF"><label for="nm">Student name (for new students)</label><input id="nm" autocomplete="name"><label for="em">Email</label><input id="em" type="email" autocomplete="email" required><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required minlength="6">'+
+   '<div class="row" style="margin-top:14px"><button class="btn">Log in</button><button type="button" class="btn gh" id="rB">Register</button></div><div class="err" id="eE" role="alert"></div></form>';
+  SDS.onUser(u=>{if(u)go()});
+  $('#gB').onclick=()=>{$('#gE').textContent='';SDS.google().catch(e=>{if(window.VG)VG.fail($('#gE'),e);else $('#gE').textContent=e.message})};
+  $('#eF').onsubmit=e=>{e.preventDefault();SDS.login($('#em').value.trim(),$('#pw').value).catch(x=>$('#eE').textContent=x.message)};
+  $('#rB').onclick=()=>{const em=$('#em').value.trim(),pw=$('#pw').value,nm=$('#nm').value.trim();if(!nm||!em||pw.length<6){$('#eE').textContent='Enter the student name, an email and a password of at least 6 characters, then press Register.';return}
+    SDS.register({email:em,pass:pw,name:nm}).catch(x=>$('#eE').textContent=x.message)};
+}
+}
+</script>
+</body>
+</html>
