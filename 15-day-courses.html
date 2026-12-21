@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VEDYA Short Courses | Maths Mysteries, English Explorer, Science Detectives</title>
+<meta name="description" content="VEDYA Short Courses: three 15-day live online courses. Maths Mysteries for Classes 6 to 9, English Explorer for Classes 1 to 10 and Science Detectives for Classes 6 to 9. Days 1 and 2 free, each course with its own student login and dashboard.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="images/brand/apple-touch-icon.png">
+<meta name="theme-color" content="#081233">
+<meta property="og:title" content="VEDYA Short Courses: Maths, English and Science in 15 days">
+<meta property="og:description" content="Three 15-day live courses from VEDYA. Days 1 and 2 free.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0B1B4D;--mut:#4A5878;--line:#E2E8F5;--night:#081233;--m:#1D4ED8;--e:#7C3AED;--s:#0D9488}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.6 Inter,system-ui,sans-serif;color:var(--ink);background:#F6F8FE;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:Poppins,sans-serif;line-height:1.12;margin:0}
+.in{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.svg{width:18px;height:18px;flex:none}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .in{display:flex;align-items:center;gap:14px;height:66px}
+.top img{height:38px;width:auto}
+.top nav{margin-left:auto;display:flex;gap:6px;overflow-x:auto}
+.top nav a{flex:none;text-decoration:none;font:600 14px Inter,sans-serif;padding:8px 12px;border-radius:999px;color:var(--ink)}
+.top nav a:hover{background:#EEF2FB}
+.top nav a.home{border:1px solid var(--line)}
+@media(max-width:760px){.top nav a:not(.home){display:none}}
+/* hero */
+.hero{position:relative;overflow:hidden;color:#fff;background:radial-gradient(700px 340px at 88% 0%,rgba(124,58,237,.5),transparent 60%),radial-gradient(600px 300px at 0% 100%,rgba(13,148,136,.45),transparent 60%),var(--night)}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+.hero .in{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:30px;align-items:center;padding-top:46px;padding-bottom:46px}
+.kick{display:inline-block;font:700 12.5px Inter,sans-serif;color:#FDE68A;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:5px 12px}
+.hero h1{font-size:clamp(32px,4.4vw,52px);margin:14px 0 12px}
+.hero h1 span{color:#FCD34D}
+.hero p.lead{color:#C9D6FF;font-size:17px;margin:0 0 18px;max-width:560px}
+.pts{display:flex;flex-wrap:wrap;gap:8px}
+.pts span{display:inline-flex;align-items:center;gap:7px;font:600 13.5px Inter,sans-serif;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 13px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.trio a{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:18px 10px 16px;border-radius:22px;text-decoration:none;background:linear-gradient(170deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.18);transition:transform .2s}
+.trio a:hover{transform:translateY(-4px)}
+.trio a::before{content:"";position:absolute;left:50%;top:22px;width:110px;height:110px;transform:translateX(-50%);border-radius:50%;background:var(--a);opacity:.45;filter:blur(18px)}
+.trio img{position:relative;height:130px;width:auto;object-fit:contain;filter:drop-shadow(0 10px 12px rgba(0,0,0,.35))}
+.trio b{position:relative;font:800 17px/1.15 Poppins,sans-serif}
+.trio em{position:relative;font:600 12.5px Inter,sans-serif;font-style:normal;color:#C9D6FF}
+@media(max-width:860px){.hero .in{grid-template-columns:1fr}.trio img{height:96px}}
+/* compare */
+.cmp{margin-top:-28px;position:relative;z-index:2}
+.cmp .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.cmp .c{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 14px 34px rgba(11,27,77,.08)}
+.cmp .c small{font:700 12px Inter,sans-serif;color:var(--a)}
+.cmp .c h3{font-size:20px;margin:4px 0 6px}
+.cmp .c p{margin:0;color:var(--mut);font-size:14.5px}
+@media(max-width:860px){.cmp .g{grid-template-columns:1fr}}
+/* course sections */
+.cs{padding:64px 0 10px}
+.cs .in{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:34px;align-items:start}
+.cs.flip .in{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
+.cs.flip .art{order:2}
+.art{position:relative;border-radius:28px;padding:30px 20px 22px;background:var(--t);text-align:center;overflow:hidden}
+.art::after{content:"";position:absolute;right:-50px;top:-50px;width:200px;height:200px;border-radius:50%;background:var(--a);opacity:.14}
+.art img{position:relative;height:230px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 16px 18px rgba(11,27,77,.22))}
+.art .facts{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.art .facts div{background:#fff;border-radius:14px;padding:10px 6px}
+.art .facts b{display:block;font:800 20px/1.1 Poppins,sans-serif;color:var(--a)}
+.art .facts span{font-size:12px;color:var(--mut)}
+.tag{display:inline-block;font:700 12.5px Inter,sans-serif;color:var(--a);background:var(--t);border-radius:999px;padding:5px 12px}
+.cs h2{font-size:clamp(28px,3.4vw,40px);margin:10px 0 6px}
+.cs h2 + p{color:var(--mut);font-size:17px;margin:0 0 16px}
+.feat{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.feat li{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:14.5px}
+.feat li i{flex:none;width:30px;height:30px;border-radius:10px;background:var(--t);color:var(--a);display:grid;place-items:center}
+.feat li b{display:block;font-size:15px}
+.feat li span{color:var(--mut)}
+@media(max-width:860px){.cs .in,.cs.flip .in{grid-template-columns:1fr}.cs.flip .art{order:0}.feat{grid-template-columns:1fr}.art img{height:170px}}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 18px;font:600 13.5px Inter,sans-serif}
+.flow span{background:var(--t);color:var(--a);border-radius:999px;padding:6px 12px}
+.flow i{color:var(--mut);font-style:normal}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 15px Inter,sans-serif;border-radius:999px;padding:13px 22px;text-decoration:none;border:2px solid transparent;min-height:48px}
+.btn.pri{background:var(--a);color:#fff;box-shadow:0 10px 22px color-mix(in srgb,var(--a) 35%,transparent)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.gh{border-color:var(--line);background:#fff;color:var(--ink)}
+.btn.gh:hover{border-color:var(--a)}
+.btn:focus-visible,.trio a:focus-visible,.top a:focus-visible{outline:3px solid #F59E0B;outline-offset:2px}
+.small{font-size:13px;color:var(--mut);margin:10px 0 0}
+.small a{color:var(--a);font-weight:600}
+/* how it works */
+.how{padding:70px 0 20px}
+.how h2,.faq h2{font-size:clamp(26px,3vw,36px);text-align:center;margin:8px 0 22px}
+.how .k,.faq .k{display:block;text-align:center;font:700 13px Inter,sans-serif;color:#DB2777}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;counter-reset:s}
+.steps div{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px}
+.steps div::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--night);color:#FCD34D;font:800 16px Poppins,sans-serif;margin-bottom:10px}
+.steps b{display:block;font-size:16px;margin-bottom:4px}
+.steps span{color:var(--mut);font-size:14.5px}
+@media(max-width:860px){.steps{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.steps{grid-template-columns:1fr}}
+.note{margin-top:16px;display:flex;gap:12px;align-items:flex-start;background:#FFF7E6;border:1px solid #FDE3A7;border-radius:18px;padding:14px 16px;font-size:14.5px}
+.note svg{color:#B45309;margin-top:2px}
+/* faq + cta */
+.faq{padding:60px 0 20px}
+.faq details{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin:0 auto 10px;max-width:860px}
+.faq summary{cursor:pointer;font-weight:700}
+.faq p{margin:8px 0 0;color:var(--mut)}
+.cta{margin:50px 0 0;color:#fff;background:radial-gradient(500px 260px at 90% 10%,rgba(124,58,237,.5),transparent 60%),var(--night)}
+.cta .in{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;padding-top:34px;padding-bottom:34px}
+.cta h2{font-size:clamp(24px,3vw,32px)}
+.cta p{margin:6px 0 0;color:#C9D6FF}
+.cta .btn.pri{--a:#F59E0B;color:#0B1B4D}
+footer{background:var(--night);color:#8FA0C9;font-size:13px;text-align:center;padding:0 16px 26px}
+footer a{color:#C9D6FF}
+@media(prefers-reduced-motion:reduce){.trio a{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><a href="./" aria-label="VEDYA home"><img src="images/vedya-logo.png" alt="VEDYA" width="160" height="48"></a>
+<nav aria-label="Short courses"><a href="#maths">Maths Mysteries</a><a href="#english">English Explorer</a><a href="#science">Science Detectives</a><a class="home" href="./">VEDYA home</a></nav></div></header>
+
+<section class="hero"><div class="in">
+ <div>
+  <span class="kick">VEDYA Short Courses · 15 days · Live online</span>
+  <h1>Maths, English and Science. <span>15 days each.</span></h1>
+  <p class="lead">Three short live courses that each build one subject the fun way: mystery cases, stories, labs and games, with a teacher in every class.</p>
+  <div class="pts">
+   <span><svg class="svg" viewBox="0 0 24 24" fill="none" stroke="#FCD34D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 10l5-3v10l-5-3z"/><rect x="2" y="6" width="13" height="12" rx="2"/></svg>Live online classes</span>
+   <span><svg class="svg" viewBox="0 0 24 24" fill="none" stroke="#FCD34D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 22V7M12 7H8a2 2 0 1 1 0-4c3 0 4 4 4 4zM12 7h4a2 2 0 1 0 0-4c-3 0-4 4-4 4z"/></svg>Days 1 and 2 free</span>
+   <span><svg class="svg" viewBox="0 0 24 24" fill="none" stroke="#FCD34D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Own login and dashboard for each course</span>
+  </div>
+ </div>
+ <div class="trio">
+  <a href="#maths" style="--a:#1D4ED8"><img src="images/squad/jiggu0.webp" alt="" width="300" height="360"><b>Maths Mysteries</b><em>Classes 6 to 9</em></a>
+  <a href="#english" style="--a:#7C3AED"><img src="english-explorer/images/vedyons/akshu.webp" alt="" width="200" height="240"><b>English Explorer</b><em>Classes 1 to 10</em></a>
+  <a href="#science" style="--a:#0D9488"><img src="images/short-courses/science-jugnu.webp" alt="" width="306" height="360"><b>Science Detectives</b><em>Classes 6 to 9</em></a>
+ </div>
+</div></section>
+
+<section class="cmp"><div class="in"><div class="g">
+ <div class="c" style="--a:#1D4ED8"><small>Maths Mysteries · Classes 6 to 9</small><h3>Speed, accuracy and confidence</h3><p>School Maths with tricks, mystery cases and 60 practice questions after every class.</p></div>
+ <div class="c" style="--a:#7C3AED"><small>English Explorer · Classes 1 to 10</small><h3>Sounds, reading and speaking</h3><p>Phonics and reading every day, plus speaking, vocabulary, grammar and writing in turn.</p></div>
+ <div class="c" style="--a:#0D9488"><small>Science Detectives · Classes 6 to 9</small><h3>Reasons, not rote</h3><p>Every class is a case: clues, a virtual lab and give-reason writing on school Science topics.</p></div>
+</div></div></section>
+
+<section class="cs" id="maths" style="--a:#1D4ED8;--t:#EAF0FF"><div class="in">
+ <div class="art"><img src="images/squad/jiggu0.webp" alt="Jiggu, the Maths Mysteries detective" width="300" height="360" loading="lazy"><div class="facts"><div><b>15</b><span>live classes</span></div><div><b>60</b><span>questions a day</span></div><div><b>3</b><span>clubs</span></div></div></div>
+ <div>
+  <span class="tag">Classes 6 to 9 · Club 6–7, Club 7–8, Club 9</span>
+  <h2>Maths Mysteries</h2>
+  <p>Crack school Maths like a detective, one case at a time.</p>
+  <ul class="feat">
+   <li><i><svg class="svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg></i><div><b>A mystery case every class</b><span>School topics taught with tricks and clues.</span></div></li>
+   <li><i><svg class="svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></i><div><b>60 questions after class</b><span>Part A easier, Part B harder.</span></div></li>
+   <li><i><svg class="svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/></svg></i><div><b>Four focus tracks</b><span>Concept, accuracy, speed and confidence.</span></div></li>
+   <li><i><svg class="svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="12" rx="5"/><path d="M7 11v4M5 13h4"/></svg></i><div><b>Vedyon Game Arena</b><span>Battles, chess and Trigo for every class.</span></div></li>
+  </ul>
+  <div class="flow"><span>Case</span><i>›</i><span>Tricks</span><i>›</i><span>60 questions</span><i>›</i><span>Puzzle worksheet</span><i>›</i><span>Report</span></div>
+  <div class="btns"><a class="btn pri" href="maths-mysteries/"><svg class="svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>Student login</a><a class="btn gh" href="short-courses.html">Full course details</a></div>
+  <p class="small">Teacher? <a href="maths-mysteries/teacher.html">Open the Maths Mysteries teacher area</a></p>
+ </div>
+</div></section>
+
+<section class="cs flip" id="english" style="--a:#7C3AED;--t:#F2ECFE"><div class="in">
+ <div class="art"><img src="english-explorer/images/vedyons/akshu.webp" alt="Akshu, the English Explorer parrot" width="200" height="240" loading="lazy"><div class="facts"><div><b>15</b><span>live classes</span></div><div><b>4</b><span>class groups</span></div><div><b>44</b><span>sounds</span></div></div></div>
+ <div>
+  <span class="tag">Classes 1 to 10 · Groups 1–3, 4–5, 6–8, 9–10</span>
+  <h2>English Explorer</h2>
+  <p>Sounds, reading and confident speaking, pitched to each age.</p>
+  <ul class="feat">
+   <li><i><svg class="svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></i><div><b>Placement test first</b><span>A short test puts your child in the right group.</span></div></li>
+   <li><i><svg class="svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4M7 7v10M11 4v16M15 8v8M19 11v2"/></svg></i><div><b>Phonics Lab</b><span>All 44 sounds with picture cards that speak.</span></div></li>
+   <li><i><svg class="svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg></i><div><b>Read-along stories</b><span>Vedyon stories that highlight each word.</span></div></li>
+   <li><i><svg class="svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></i><div><b>Homework and worksheets</b><span>Daily homework and printable sheets for each group.</span></div></li>
+  </ul>
+  <div class="flow"><span>Sound of the day</span><i>›</i><span>Reading</span><i>›</i><span>Speaking, vocabulary, grammar or writing</span><i>›</i><span>Homework</span></div>
+  <div class="btns"><a class="btn pri" href="english-explorer/#signup"><svg class="svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>Student login</a><a class="btn gh" href="english-explorer/">Full course details</a></div>
+  <p class="small">Teacher? <a href="english-explorer/#teacher">Open the English Explorer teacher area</a></p>
+ </div>
+</div></section>
+
+<section class="cs" id="science" style="--a:#0D9488;--t:#E6F5F3"><div class="in">
+ <div class="art"><img src="images/short-courses/science-jugnu.webp" alt="Jugnu, the Science Detectives firefly" width="306" height="360" loading="lazy"><div class="facts"><div><b>15</b><span>live classes</span></div><div><b>4</b><span>classes</span></div><div><b>4</b><span>arena games</span></div></div></div>
+ <div>
+  <span class="tag">Classes 6 to 9 · CBSE and ICSE topics</span>
+  <h2>Science Detectives</h2>
+  <p>Crack school Science one case at a time, with reasons you can write.</p>
+  <ul class="feat">
+   <li><i><svg class="svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg></i><div><b>Today's case</b><span>Clues and a myth to bust in every class.</span></div></li>
+   <li><i><svg class="svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6L4 19a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-10V3"/></svg></i><div><b>Virtual lab</b><span>Try the experiment on screen, step by step.</span></div></li>
+   <li><i><svg class="svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></i><div><b>Writing desk</b><span>Give-reason and short answers, checked.</span></div></li>
+   <li><i><svg class="svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i><div><b>Case Points and report</b><span>Notes, homework, Game Arena and a progress report.</span></div></li>
+  </ul>
+  <div class="flow"><span>Hook and myth</span><i>›</i><span>Clues</span><i>›</i><span>Live lab</span><i>›</i><span>Writing</span><i>›</i><span>Homework</span></div>
+  <div class="btns"><a class="btn pri" href="science-detectives/"><svg class="svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>Student login</a><a class="btn gh" href="https://wa.me/918010996985?text=Hi%20VEDYA!%20I%20want%20to%20know%20about%20Science%20Detectives%3A%20next%20batch%2C%20timings%20and%20fees." target="_blank" rel="noopener">Ask about the next batch</a></div>
+  <p class="small">Teacher? <a href="science-detectives/teacher.html">Open the Science Detectives teacher area</a></p>
+ </div>
+</div></section>
+
+<section class="how"><div class="in">
+ <span class="k">How joining works</span><h2>Start free, then join the full course</h2>
+ <div class="steps">
+  <div><b>Register</b><span>Open the course you want and register with Google or email.</span></div>
+  <div><b>Try Days 1 and 2</b><span>The first two days, the Game Arena and practice are free.</span></div>
+  <div><b>Enrol</b><span>Message VEDYA on WhatsApp. We unlock all 15 days on your dashboard.</span></div>
+  <div><b>Join live classes</b><span>VEDYA shares your batch timings, and you join each class online with your teacher.</span></div>
+ </div>
+ <div class="note"><svg class="svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><div><b>One login for each course.</b> A child taking two courses registers on each course's own page, because each course has its own class timings and its own dashboard.</div></div>
+</div></section>
+
+<section class="faq"><div class="in">
+ <span class="k">Questions parents ask</span><h2>Good to know</h2>
+ <details><summary>Can my child take more than one course?</summary><p>Yes. Each course runs on its own timetable, so a child can take two or all three. Register separately on each course's page.</p></details>
+ <details><summary>Are the classes live?</summary><p>Yes. Every course has 15 live online classes with a VEDYA teacher. Practice, homework and games stay on the dashboard.</p></details>
+ <details><summary>What do the free days include?</summary><p>Days 1 and 2 of the course, with their practice, plus the Game Arena. The rest unlocks when you enrol.</p></details>
+ <details><summary>What are the fees and timings?</summary><p>Message us on WhatsApp and we share the next batch dates, timings and fees.</p></details>
+</div></section>
+
+<section class="cta"><div class="in"><div><h2>Not sure which course fits?</h2><p>Tell us your child's class and we will suggest the right course and batch.</p></div><a class="btn pri" href="https://wa.me/918010996985?text=Hi%20VEDYA!%20Please%20help%20me%20choose%20a%20short%20course%20for%20my%20child." target="_blank" rel="noopener">Ask VEDYA on WhatsApp</a></div></section>
+<footer>VEDYA · We Don't Just Teach! We Do Care! · <a href="./">vedya.live</a></footer>
+</body>
+</html>
