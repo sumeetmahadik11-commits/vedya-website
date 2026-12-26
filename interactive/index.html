@@ -3121,6 +3121,133 @@ A["Hydrogen bond"]=[
 ["Why water boils high","Many such bonds hold water molecules together, so it needs more heat to boil.",
  w(254,188)+[0,1,2,3].map(i=>dot(209+i*7,159+i*6,V)).join("")+T(180,268,'water boils at 100 °C',R,14)]];
 return A})();
+DRAW.cell=(()=>{const {N,G,O,R,V,B,Y,GR,P,L,el,o,T,lb,arr}=SKT;const A={};
+const box=(x,y,w,h,c=N,f='none',sw=2.2,r=8)=>P(`M${x+r} ${y}h${w-2*r}q${r} 0 ${r} ${r}v${h-2*r}q0 ${r} ${-r} ${r}h${-(w-2*r)}q${-r} 0 ${-r} ${-r}v${-(h-2*r)}q0 ${-r} ${r} ${-r}z`,c,sw,f);
+const dots=(a,c,r=2.6)=>a.map(([x,y])=>o(x,y,r,c,c,1)).join("");
+const chip=(x,y,w,t,c,f)=>box(x,y,w,30,c,f)+T(x+w/2,y+20,t,c,12);
+const animal=(x,y,r)=>o(x,y,r,B,'#eef3ff',2.6)+o(x,y,r*.3,V,'#e3d6ff');
+const pair=(x,y,rx=26,ry=14)=>el(x,y,rx,ry,O,'#ffe9c4')+P(`M${x-rx+7} ${y}q5 ${-ry} 10 0t10 0t10 0t8 0`,O,1.6);
+const chloro=(x,y,s=1)=>el(x,y,60*s,32*s,G,'#e6f7f0')+[-30,0,30].map(d=>[-10,-3,4,11].map(j=>el(x+d*s,y+j*s,10*s,3*s,G,'#8fd3b6',1.4)).join("")).join("")+L(x-20*s,y,x-10*s,y,G,1.4)+L(x+10*s,y,x+20*s,y,G,1.4);
+const mito=(x,y,s=1)=>el(x,y,70*s,36*s,O,'#fff1d6',2.6)+P(`M${x-58*s} ${y}C${x-55*s} ${y-30*s} ${x-42*s} ${y-30*s} ${x-38*s} ${y-6*s}C${x-34*s} ${y+10*s} ${x-24*s} ${y-30*s} ${x-16*s} ${y-22*s}C${x-6*s} ${y+14*s} ${x+4*s} ${y-34*s} ${x+16*s} ${y-24*s}C${x+24*s} ${y+8*s} ${x+34*s} ${y-30*s} ${x+44*s} ${y-18*s}C${x+66*s} ${y+4*s} ${x+52*s} ${y+28*s} ${x+30*s} ${y+22*s}C${x+20*s} ${y-6*s} ${x+8*s} ${y+34*s} ${x-4*s} ${y+24*s}C${x-14*s} ${y-8*s} ${x-24*s} ${y+34*s} ${x-36*s} ${y+22*s}C${x-50*s} ${y+22*s} ${x-58*s} ${y+12*s} ${x-58*s} ${y}Z`,R,1.8,'#fde3ea');
+
+A["The cell"]=[
+["An animal cell","The cell is the basic unit of structure and function. It has a membrane, cytoplasm and a nucleus.",animal(105,130,80)+lb(105,30,'cell membrane',105,50,B)+lb(105,245,'nucleus',105,150,V)+lb(105,268,'cytoplasm',70,165,N)],
+["A plant cell","A plant cell also has a stiff cell wall, chloroplasts and a large vacuole.",box(205,62,135,150,G,'#dff3ea',5)+box(214,71,117,132,B,'#eef3ff',1.8)+box(232,92,70,80,B,'#d6e6ff',1.6)+o(318,188,10,V,'#e3d6ff')+el(318,90,8,13,G,'#8fd3b6')+el(230,188,13,8,G,'#8fd3b6')+lb(272,36,'cell wall',272,62,G)+lb(272,245,'vacuole',267,150,B)+lb(272,268,'chloroplast',232,192,G)]];
+A["Cell theory"]=[
+["Schleiden, 1838","All plants are made of different kinds of cells.",[0,1,2].map(i=>box(20+i*30,50,30,30,G,'#dff3ea')+box(20+i*30,80,30,30,G,'#dff3ea')).join("")+T(65,135,'Schleiden: plants',G)],
+["Schwann, 1839","Animals are also made of cells, and cells have a thin outer layer.",o(255,75,26,B,'#eef3ff')+o(300,95,22,B,'#eef3ff')+o(265,115,20,B,'#eef3ff')+dots([[255,75],[300,95],[265,115]],V,6)+T(275,155,'Schwann: animals',B)],
+["Virchow, 1855","New cells arise only from pre-existing cells: Omnis cellula-e cellula.",o(60,225,34,V,'#f1ecff')+dots([[60,225]],V,8)+arr(100,225,140,225)+P('M192 196C160 186 150 215 170 225C150 236 160 264 192 254C224 264 234 236 214 225C234 215 224 186 192 196Z',V,2.4,'#f1ecff')+dots([[192,208],[192,242]],V,7)+arr(234,225,268,225)+o(312,205,24,V,'#f1ecff')+o(312,256,24,V,'#f1ecff')+dots([[312,205],[312,256]],V,6)+T(150,290,'old cell makes new cells',V)]];
+A["Size and shape"]=[
+["Very different sizes","Mycoplasma is the smallest at about 0.3 µm. Bacteria are 3 to 5 µm. The ostrich egg is the largest single cell.",o(30,80,3,R,R)+el(95,80,20,9,G,'#dff3ea')+o(175,80,20,B,'#eef3ff')+el(285,80,55,66,O,'#fff1d6')+T(30,115,'PPLO',R,11)+T(95,115,'bacterium',G,11)+T(175,115,'RBC 7 µm',B,11)+T(285,165,'ostrich egg',O)],
+["Shape suits the work","A red blood cell is biconcave, a white blood cell changes shape, and a nerve cell is long and branched.",P('M20 215C30 190 55 200 62 208C69 200 94 190 104 215C94 240 69 230 62 222C55 230 30 240 20 215Z',R,2.4,'#fde3ea')+P('M135 205C150 180 175 200 190 192C205 205 185 220 195 238C172 250 165 230 148 240C130 232 148 220 135 205Z',B,2.4,'#eef3ff')+o(240,215,16,V,'#e3d6ff')+P('M256 215L325 215M232 201L218 188M230 225L215 240M325 215L342 200M325 215L342 230M325 215L345 215',V,2.6)+T(62,268,'RBC',R)+T(163,268,'WBC',B)+T(282,268,'nerve cell',V)]];
+A["General plan"]=[
+["Wall and membrane","A prokaryotic cell is small and simple. It has a cell wall outside its plasma membrane.",box(45,80,260,130,G,'#dff3ea',5,60)+box(56,91,238,108,B,'#fffdf7',2,50)+lb(80,45,'cell wall',95,82,G)+lb(285,45,'membrane',270,92,B)],
+["Nucleoid","The DNA is naked and lies in a region called the nucleoid. There is no nuclear membrane.",P('M110 140C130 100 160 170 180 130C200 100 225 165 200 170C170 185 180 110 150 150C130 180 95 165 110 140Z',V,2.6)+lb(150,245,'nucleoid (DNA)',150,168,V)],
+["Plasmid and ribosomes","Plasmids are small extra DNA circles. Ribosomes are present, but no membrane-bound organelles.",o(250,150,16,R)+dots([[90,120],[95,175],[215,115],[265,185],[235,185],[130,185],[190,185],[80,150]],O)+lb(285,245,'plasmid',255,165,R)+lb(60,268,'ribosomes',90,177,O)]];
+A["Cell envelope"]=[
+["Three layers","The envelope has glycocalyx outside, then the cell wall, then the plasma membrane.",box(30,60,300,160,O,'#fff1d6',5,70)+box(48,76,264,128,G,'#dff3ea',5,56)+box(64,91,232,98,B,'#fffdf7',2.4,44)+lb(52,30,'glycocalyx',60,64,O)+lb(180,30,'cell wall',180,78,G)+lb(312,30,'membrane',290,100,B)],
+["Mesosome","The membrane folds inward to form a mesosome. It helps in wall formation, DNA replication and respiration.",P('M110 188C112 150 130 158 132 140C136 118 156 128 150 148C146 166 162 164 158 188',B,2.4,'#d6e6ff')+lb(110,252,'mesosome',132,165,B)],
+["Capsule or slime layer","A thick, tough glycocalyx is a capsule. A loose sheath is a slime layer.",T(265,255,'thick: capsule',O)+T(265,273,'loose: slime layer',O)+arr(268,240,268,216,O)]];
+A["Flagella, pili, ribosomes and inclusions"]=[
+["Flagellum","Three parts: filament, hook and basal body. Flagella move the cell.",box(20,110,80,80,G,'#dff3ea',3,30)+o(100,150,9,N,'#8a93b2')+P('M108 150q14 -2 18 -20',N,4)+P('M126 130q20 -28 40 0t40 0t40 0t40 0',R,3)+lb(155,205,'basal body',104,157,N)+lb(150,88,'hook',122,136,N)+lb(268,88,'filament',255,120,R)],
+["Pili and fimbriae","Short surface hairs that help the bacterium attach to surfaces and hosts.",[34,50,66,82].map(x=>L(x,110,x-6,84,G,1.8)+L(x,190,x-6,216,G,1.8)).join("")+lb(120,52,'fimbriae',62,88,G)],
+["70S ribosome","A bacterial ribosome is 70S, made of a 50S and a 30S subunit.",el(280,235,32,24,O,'#ffe4a8')+el(280,267,23,14,O,'#fff1d6')+T(280,240,'50S',O,13)+T(280,271,'30S',O,12)+T(215,250,'70S =',O,14)],
+["Inclusion bodies","Reserve material such as phosphate and glycogen granules, not covered by a membrane.",dots([[40,135],[52,150],[40,165],[65,135]],V,5)+lb(55,268,'inclusions',41,167,V)]];
+const mem=()=>[...Array(16)].map((_,i)=>{const x=25+i*21;return o(x,95,8,B,'#cfe0ff')+L(x-3,103,x-3,145,O,1.6)+L(x+3,103,x+3,145,O,1.6)+L(x-3,155,x-3,197,O,1.6)+L(x+3,155,x+3,197,O,1.6)+o(x,205,8,B,'#cfe0ff')}).join("");
+A["Fluid mosaic model"]=[
+["Lipid bilayer","Two rows of phospholipids. Water-loving heads face out and water-hating tails face in.",mem()+lb(40,48,'head',46,87,B)+lb(40,258,'tail',49,175,O)],
+["Integral proteins","These are buried partly or fully in the bilayer. Some pass right through it.",box(128,72,44,156,R,'#f9c9d8',2.4,20)+box(255,78,38,70,R,'#f9c9d8',2.4,16)+lb(150,258,'integral protein',150,228,R)],
+["Peripheral proteins","These lie on the surface of the membrane.",el(210,76,22,13,V,'#e3d6ff')+el(300,222,24,13,V,'#e3d6ff')+lb(230,35,'peripheral protein',212,63,V)],
+["It is fluid","Lipids and proteins can move sideways. Singer and Nicolson gave this model in 1972.",arr(60,283,140,283,G)+arr(300,283,220,283,G)+T(180,287,'move',G)]];
+A.Transport=[
+["The membrane","The membrane lets some things pass easily and others only with help.",box(15,130,330,36,B,'#cfe0ff',2,4)+T(30,40,'outside: high',N,12,'start')+T(30,285,'inside: low',N,12,'start')],
+["Simple diffusion","Small non-polar molecules cross the lipid layer from high to low concentration. No energy.",dots([[35,75],[52,95],[65,70],[45,112],[72,105],[55,218]],G,5)+arr(55,110,55,205,G,3)+T(55,250,'diffusion',G)],
+["Facilitated diffusion","Polar molecules need a carrier protein. They still move from high to low, without energy.",box(140,115,46,66,O,'#ffe4a8',2.4,14)+dots([[140,75],[165,60],[185,88],[163,215]],O,5)+arr(163,95,163,205,O,3)+T(163,250,'carrier',O)],
+["Active transport","Molecules move against the gradient and use ATP. The Na⁺/K⁺ pump is an example.",box(258,115,46,66,R,'#fde3ea',2.4,14)+dots([[280,225],[260,200],[300,205],[282,70]],R,5)+arr(281,205,281,90,R,3)+T(330,150,'ATP',R,13)+T(281,250,'pump',R)]];
+A["Osmosis and tonicity"]=[
+["Isotonic","Same solute inside and outside. Water moves equally both ways, so no change.",o(62,120,38,R,'#fde3ea')+arr(8,120,34,120,B)+arr(90,120,116,120,B)+T(62,190,'isotonic',N)+T(62,207,'no change',N,11)],
+["Hypertonic","More solute outside. Water leaves the cell and it shrinks.",P('M180 92L188 108L206 106L198 122L208 140L188 134L180 152L172 134L152 140L162 122L154 106L172 108Z',R,2.4,'#fde3ea')+arr(160,88,135,66,B)+arr(200,88,225,66,B)+T(180,190,'hypertonic',N)+T(180,207,'shrinks',N,11)],
+["Hypotonic","Less solute outside. Water enters. An animal cell can burst; a plant cell becomes turgid because of its wall.",o(300,120,50,R,'#fde3ea')+arr(300,40,300,66,B)+arr(300,200,300,174,B)+T(300,230,'hypotonic',N)+T(300,247,'swells',N,11)]];
+A["Cell wall"]=[
+["The wall","A rigid layer outside the membrane. In plants it has cellulose, hemicellulose and pectin.",box(60,50,150,190,G,'#dff3ea',7)+box(74,64,122,162,B,'#eef3ff',2)+lb(305,70,'cell wall',208,85,G)+lb(305,160,'membrane',196,150,B)],
+["Middle lamella","A layer of calcium pectate that glues neighbouring cells together.",box(216,50,26,190,G,'#dff3ea',7)+L(213,52,213,238,Y,5)+lb(300,262,'middle lamella',213,225,Y)],
+["Plasmodesmata","Fine channels through the walls that connect the cytoplasm of neighbouring cells.",[105,145,185].map(y=>box(194,y,37,9,B,'#eef3ff',1.6,3)).join("")+lb(70,280,'plasmodesmata',212,190,B)]];
+A["Primary and secondary wall"]=[
+["Middle lamella first","The outermost layer, shared between two neighbouring cells.",box(40,40,280,220,Y,'#fff6cc',5,20)+lb(180,22,'middle lamella',180,40,Y)],
+["Primary wall","Laid in the young cell. It can still grow.",box(56,56,248,188,G,'#dff3ea',4,16)+T(180,76,'primary wall',G)],
+["Secondary wall","Laid inside the primary wall as the cell matures.",box(80,86,200,134,O,'#fff1d6',7,12)+T(180,108,'secondary wall',O)],
+["Plasma membrane","Innermost, around the living cytoplasm.",box(100,122,160,78,B,'#eef3ff',2.2,10)+T(180,165,'membrane, cytoplasm',B)]];
+A["Links between cells"]=[
+["Two neighbouring cells","Each cell has its own primary wall.",box(25,60,140,180,G,'#dff3ea',6)+box(195,60,140,180,G,'#dff3ea',6)+T(95,155,'cell 1',G,14)+T(265,155,'cell 2',G,14)],
+["Middle lamella","Calcium pectate between the two walls. It is the first layer formed and works like glue.",box(169,58,22,184,Y,'#ffe680',2,4)+lb(180,30,'middle lamella',180,58,Y)],
+["Plasmodesmata","Cytoplasmic channels that cross both walls and the lamella, for exchange.",[90,120,185,215].map(y=>box(158,y,44,10,B,'#cfe0ff',1.8,4)).join("")+arr(135,125,225,125,R)+lb(180,278,'plasmodesmata',180,226,B)]];
+const nuc=()=>o(65,150,50,V,'#e3d6ff')+o(65,150,42,V,'none',1.4)+o(80,138,10,V,V);
+A["Endoplasmic reticulum"]=[
+["Starts at the nucleus","The ER is a network continuous with the outer nuclear membrane.",nuc()+lb(65,240,'nucleus',65,200,V)],
+["Rough ER","Flat sacs with ribosomes on them. Well developed in cells that secrete proteins.",[80,125,170].map((y,i)=>box(125,y,95,24,B,'#eef3ff',2.2,12)+dots([0,1,2,3,4,5].map(j=>[134+j*15,y-3]),O,3)).join("")+L(112,130,126,130,B)+L(125,104,125,170,B)+lb(172,40,'rough ER',172,77,B)+lb(172,245,'ribosomes',164,196,O)],
+["Smooth ER","Tubules without ribosomes. It makes lipids, including steroid hormones.",P('M222 135C250 120 240 90 275 90C310 90 280 130 320 130M225 180C255 180 240 215 280 210C315 205 290 165 330 170M270 100C260 140 300 150 285 205',G,9)+P('M222 135C250 120 240 90 275 90C310 90 280 130 320 130M225 180C255 180 240 215 280 210C315 205 290 165 330 170M270 100C260 140 300 150 285 205','#dff3ea',4)+lb(290,50,'smooth ER',280,88,G)]];
+const golgi=(x)=>[0,1,2,3,4].map(i=>P(`M${x-70+i*4} ${105+i*24}q${70-i*4} ${22} ${140-i*8} 0`,O,11)+P(`M${x-70+i*4} ${105+i*24}q${70-i*4} ${22} ${140-i*8} 0`,'#ffe9b0',6)).join("");
+A["Golgi apparatus"]=[
+["Cisternae","A stack of flat sacs called cisternae. Camillo Golgi first saw it in 1898.",golgi(180)+lb(316,158,'cisternae',250,154,O)],
+["Cis face","The forming face. Vesicles from the ER arrive here.",o(120,48,9,B,'#cfe0ff')+o(175,38,9,B,'#cfe0ff')+o(230,50,9,B,'#cfe0ff')+arr(180,58,180,95,B)+lb(60,70,'cis face',115,103,B)],
+["Trans face","The maturing face. Modified and packed material leaves in vesicles. Glycoproteins and glycolipids are formed here.",o(130,262,10,R,'#fde3ea')+o(185,274,10,R,'#fde3ea')+o(235,260,10,R,'#fde3ea')+arr(180,233,180,258,R)+lb(60,250,'trans face',120,205,R)]];
+A["Journey of a secreted protein"]=[
+["Made on rough ER","The protein is made on ribosomes of the rough ER.",box(20,40,110,22,B,'#eef3ff',2,10)+box(20,72,110,22,B,'#eef3ff',2,10)+dots([[30,37],[50,37],[70,37],[90,37],[110,37]],O,3)+T(75,120,'1. rough ER',B)],
+["Vesicle to Golgi","A small vesicle carries it to the cis face of the Golgi.",o(160,70,12,V,'#e3d6ff')+dots([[160,70]],R,3)+arr(135,70,144,70,V)+arr(176,78,215,110,V)+T(175,45,'2. vesicle',V)],
+["Modified in Golgi","It is modified and packed while moving from the cis to the trans face.",[0,1,2,3].map(i=>P(`M205 ${120+i*18}q50 16 100 0`,O,9)).join("")+T(315,196,'3. Golgi',O,12,'end')],
+["Out of the cell","A vesicle leaves the trans face, fuses with the cell membrane and releases the protein.",o(215,215,12,V,'#e3d6ff')+dots([[215,215]],R,3)+arr(235,190,224,204,V)+arr(200,224,150,248,V)+P('M20 260H115Q135 290 155 260H340',B,4)+dots([[125,285],[136,292],[147,284]],R,4)+T(70,240,'4. release',R)+T(280,282,'cell membrane',B)]];
+A["Lysosomes and vacuoles"]=[
+["Lysosome","A membrane bag made by the Golgi, filled with acid hydrolases that work at acidic pH.",[0,1,2].map(i=>P(`M20 ${55+i*15}q35 12 70 0`,O,7)).join("")+arr(95,75,130,85,V)+o(180,105,42,R,'#fde3ea')+dots([[165,95],[190,90],[175,118],[196,112]],R,4)+T(55,120,'Golgi',O)+T(180,170,'lysosome',R)],
+["Digestion","It digests carbohydrates, proteins, lipids and nucleic acids.",P('M262 95l18 -8 10 16 -20 10z',G,2.4,'#dff3ea')+arr(258,103,228,105,G)+T(300,140,'food, waste',G)],
+["Vacuole","A sap-filled space bounded by the tonoplast. It holds water, sap and waste.",box(90,195,180,88,B,'#d6e6ff',3,30)+T(180,244,'vacuole',B,14)+lb(320,215,'tonoplast',270,230,B)]];
+A.Vacuoles=[
+["Large plant vacuole","It can take up to 90% of the volume of a plant cell. Its membrane is the tonoplast.",box(25,45,160,200,G,'#dff3ea',6)+box(45,65,122,160,B,'#d6e6ff',3,35)+o(176,70,11,V,'#e3d6ff')+T(106,150,'vacuole',B,14)+T(106,170,'cell sap',B,11)+lb(105,278,'tonoplast',105,225,B)],
+["Contractile vacuole","In Amoeba it removes excess water and waste.",P('M215 70C250 40 300 75 340 65C335 100 355 130 320 135C285 160 265 115 225 130C200 110 235 95 215 70Z',V,2.4,'#f1ecff')+o(300,100,17,B,'#cfe0ff')+arr(316,92,348,75,B)+T(280,170,'contractile vacuole',V,11)],
+["Food vacuole","Formed when a cell engulfs food.",o(275,230,42,O,'#fff1d6')+dots([[262,225],[285,238],[278,215]],G,6)+T(275,290,'food vacuole',O)]];
+A["The endomembrane system"]=[
+["Four members","ER, Golgi, lysosomes and vacuoles work in a coordinated way.",chip(20,40,90,'ER',B,'#eef3ff')+arr(112,55,140,55)+chip(142,40,90,'Golgi',O,'#fff1d6')+arr(187,72,120,108)+arr(187,72,250,108)+chip(65,110,110,'lysosome',R,'#fde3ea')+chip(195,110,110,'vacuole',V,'#f1ecff')+T(180,170,'work together',G,14)],
+["Not members","Mitochondria, chloroplasts and peroxisomes are not part of this system.",L(20,190,340,190,GR,1.5)+chip(15,210,110,'mitochondrion',GR,'#fff')+chip(130,210,105,'chloroplast',GR,'#fff')+chip(240,210,105,'peroxisome',GR,'#fff')+T(180,270,'not included',R,14)]];
+A.Mitochondria=[
+["Outer membrane","A double membrane organelle. The outer membrane is its smooth boundary.",el(180,150,140,80,O,'#fff1d6',3)+lb(70,45,'outer membrane',100,89,O)],
+["Inner membrane and cristae","The inner membrane folds into cristae, which give a large surface.",mito(180,150,1.8)+lb(285,45,'cristae',220,112,R)],
+["Matrix","The inner space. It has circular DNA, RNA and 70S ribosomes, so it can divide by fission.",o(150,152,9,V)+dots([[200,160],[210,150],[120,150],[190,168]],N,2.4)+lb(75,268,'circular DNA',148,162,V)+lb(280,268,'70S ribosomes',210,162,N)]];
+A.Plastids=[
+["Three kinds","Chloroplasts trap light, chromoplasts give colour, leucoplasts store food.",el(65,75,45,28,G,'#8fd3b6')+el(180,75,45,28,O,'#ffd978')+el(295,75,45,28,GR,'#fffdf7')+T(65,125,'chloroplast',G)+T(180,125,'chromoplast',O)+T(295,125,'leucoplast',GR)],
+["Inside a chloroplast","Thylakoids are stacked into grana. They lie in the stroma.",chloro(180,210,1.9)+lb(75,148,'grana',123,200,G)+lb(285,290,'stroma',250,235,G)],
+["Leucoplast types","Amyloplasts store starch, elaioplasts store oil, aleuroplasts store protein.",T(180,285,'',GR)+T(295,140,'starch, oil,',GR,11)+T(295,155,'protein',GR,11)]];
+A["Mitochondrion and chloroplast"]=[
+["Mitochondrion","Two membranes, cristae inside. It releases energy as ATP.",mito(95,110,1.15)+T(95,45,'mitochondrion',O,13)+T(95,180,'releases ATP',R)],
+["Chloroplast","Two membranes, thylakoids inside. It traps light energy.",el(265,110,84,50,G)+chloro(265,110,1.2)+T(265,45,'chloroplast',G,13)+T(265,180,'traps light',G)],
+["What they share","Both have their own DNA and 70S ribosomes, and both arise by division of earlier ones.",box(60,205,240,75,V,'#f1ecff')+T(180,230,'own DNA',V,13)+T(180,250,'70S ribosomes',V,13)+T(180,270,'divide themselves',V,13)]];
+A["Ribosomes and cytoskeleton"]=[
+["80S ribosome","In the cytoplasm of eukaryotes: 60S + 40S. It has no membrane.",el(80,80,45,32,O,'#ffe4a8')+el(80,124,32,19,O,'#fff1d6')+T(80,85,'60S',O,13)+T(80,129,'40S',O,13)+T(80,170,'80S (cytoplasm)',O)],
+["70S in organelles","Mitochondria and chloroplasts have smaller 70S ribosomes: 50S + 30S.",el(270,90,36,26,G,'#bfe9d8')+el(270,125,26,15,G,'#dff3ea')+T(270,95,'50S',G,13)+T(270,130,'30S',G,12)+T(270,170,'70S (organelles)',G)],
+["Cytoskeleton","A network of protein filaments, such as microtubules and microfilaments, for support, shape and movement.",box(20,190,320,90,B,'#eef3ff',2,30)+P('M30 210L320 260M35 265L325 205M60 195L250 278',B,3)+P('M30 235q20 -12 40 0t40 0t40 0t40 0t40 0t40 0t40 0',R,1.8)+T(180,297,'cytoskeleton',B,11)]];
+const ring=(cx,cy,r,n,fn)=>[...Array(n)].map((_,i)=>{const a=i*6.2832/n-1.5708;return fn(cx+r*Math.cos(a),cy+r*Math.sin(a),a)}).join("");
+A["Cilia, flagella and centrioles"]=[
+["Cilia and flagella","Cilia are many and short, and work like oars. Flagella are longer and fewer.",el(70,75,40,28,G,'#dff3ea')+ring(70,75,40,14,(x,y,a)=>L(x,y,x+12*Math.cos(a),y+9*Math.sin(a),G,1.6))+el(230,75,30,22,B,'#eef3ff')+P('M260 75q15 -22 30 0t30 0t25 0',B,2.6)+T(70,145,'cilia',G)+T(280,135,'flagellum',B)],
+["Axoneme: 9 + 2","A cross section shows nine doublets around two central microtubules.",o(95,220,62,N,'#fffdf7')+ring(95,220,46,9,(x,y,a)=>o(x,y,7,R,'#fde3ea',1.8)+o(x+8*Math.sin(a),y-8*Math.cos(a),6,R,'#fde3ea',1.8))+o(85,220,8,V,'#e3d6ff')+o(105,220,8,V,'#e3d6ff')+T(95,298,'9 + 2',N,13)],
+["Centriole: 9 triplets","A centriole has nine triplet fibrils and no central pair. The basal body of a cilium comes from it.",ring(270,220,46,9,(x,y,a)=>[-1,0,1].map(k=>o(x+10*k*Math.sin(a+.5),y-10*k*Math.cos(a+.5),5,O,'#ffe9b0',1.6)).join(""))+o(270,220,10,GR)+T(270,298,'9 triplets',O,13)]];
+const cent=(x,y,w,h)=>box(x,y,w,h,O,'#fff1d6',2.4,8)+(w<h?[1,2,3].map(i=>L(x+i*w/4,y+6,x+i*w/4,y+h-6,O,1.8)).join(""):[1,2,3].map(i=>L(x+6,y+i*h/4,x+w-6,y+i*h/4,O,1.8)).join(""));
+A["Centrosome and microbodies"]=[
+["Two centrioles","A centrosome has two centrioles lying at right angles to each other.",o(110,110,85,GR,'#f6f7fb',1.6)+cent(75,55,36,90)+cent(95,150,90,32)+lb(260,50,'centriole',112,70,O)+T(110,225,'centrosome',O,13)],
+["Spindle","In animal cells centrioles help to form the spindle fibres during division.",dots([[210,120],[345,120]],O,6)+[-45,-15,15,45].map(d=>P(`M210 120Q277 ${120+d*1.8} 345 120`,B,1.6)).join("")+T(277,190,'spindle',B)],
+["Microbodies","Small membrane sacs containing enzymes, found in plant and animal cells.",[[60,265],[120,278],[180,262]].map(([x,y])=>o(x,y,17,G,'#dff3ea')+dots([[x-4,y],[x+5,y-4]],G,3)).join("")+T(270,270,'microbodies',G)]];
+A.Nucleus=[
+["Nuclear envelope","Two membranes with a perinuclear space between them. The outer one is continuous with the ER.",o(150,150,105,V,'#f1ecff',3)+o(150,150,92,V,'#fffdf7',2.4)+P('M255 140q40 -15 70 5M254 162q40 -5 70 18',B,2.4)+lb(315,50,'2 membranes',235,88,V)+lb(315,250,'ER',300,172,B)],
+["Nuclear pores","Gaps through which RNA and proteins move in both directions.",[[150,52],[52,150],[150,248],[81,79],[220,220]].map(([x,y])=>o(x,y,8,R,'#fffdf7',3)).join("")+lb(40,30,'pore',80,74,R)],
+["Chromatin and nucleolus","Chromatin is DNA with protein. The nucleolus has no membrane and makes rRNA.",P('M100 120q30 -30 50 0t45 5M95 180q30 30 50 -5t55 15M110 150q20 20 40 -5',N,2)+o(185,120,24,O,'#ffd978')+lb(315,112,'nucleolus',207,120,O)+lb(65,285,'chromatin',110,188,N)]];
+const chr=(x,c,t,name)=>{const top=60,bot=220;return P(`M${x-9} ${top}Q${x-9} ${c-8} ${x-2} ${c}Q${x-9} ${c+8} ${x-9} ${bot}M${x+9} ${top}Q${x+9} ${c-8} ${x+2} ${c}Q${x+9} ${c+8} ${x+9} ${bot}M${x-9} ${top}q9 -10 18 0M${x-9} ${bot}q9 10 18 0`,V,2.6)+o(x,c,4,R,R)+T(x,252,name,N,11)+T(x,268,t,GR,10)};
+A.Chromosomes=[
+["Metacentric","The centromere is in the middle, so the two arms are equal.",chr(45,140,'middle','metacentric')+lb(60,28,'centromere',45,136,R)],
+["Sub-metacentric","The centromere is a little away from the middle.",chr(135,112,'off centre','sub-meta')],
+["Acrocentric","The centromere is near one end, giving one very short arm.",chr(225,82,'near end','acrocentric')],
+["Telocentric","The centromere is at the tip.",chr(315,58,'at the end','telocentric')]];
+A["Nucleolus and nuclear pores"]=[
+["Envelope with pores","Two membranes cross at each pore, which acts as a passage.",o(160,150,110,V,'#f1ecff',3)+o(160,150,97,V,'#fffdf7',2.4)+[[160,47],[57,150],[160,253],[263,150]].map(([x,y])=>box(x-11,y-11,22,22,R,'#fffdf7',2.4,4)).join("")+lb(45,40,'nuclear pore',150,45,R)],
+["Nucleolus","A dense body with no membrane, where ribosomal RNA is made.",o(130,140,32,O,'#ffd978')+lb(90,285,'nucleolus: makes rRNA',128,172,O)],
+["Traffic both ways","RNA and proteins pass through the pores in both directions.",arr(225,150,310,150,G,3)+arr(310,165,225,165,B,3)+T(325,140,'RNA',G,12)+T(315,192,'protein',B,12)]];
+return A})();
 /* physics: formula, definition, real life example for every topic */
 const PHY={
 units:{"Measurement":["Quantity = n × u","Measurement is comparing a quantity with a fixed standard called a unit.","Weighing rice: 2 kg means twice the 1 kg standard."],"Base and derived quantities":["speed unit = m ÷ s","Base quantities are independent; derived quantities are built from them.","A speedometer combines distance and time into km/h."],"Supplementary angles":["θ = arc ÷ radius","A plane angle in radian is arc length divided by radius.","A pizza slice whose crust equals its radius has an angle of 1 rad."],"Meaning":["digits = certain + first doubtful","Significant figures are the reliably known digits plus one uncertain digit.","A ruler reading 12.3 cm: the 3 is the doubtful digit."],"Rules for digits":["0.00520 → 3 significant figures","Leading zeros do not count; zeros after the decimal point at the end do.","A medicine label of 0.050 g tells how finely it was measured."],"Scientific notation":["N = a × 10ⁿ, 1 ≤ a < 10","A way of writing very large or small numbers with a power of ten.","Distance to the Sun is written 1.5 × 10¹¹ m."],"Rounding off":["2.745 → 2.74, 2.735 → 2.74","Dropping extra digits; a lone 5 rounds to the even digit.","A shop bill rounded to the nearest paisa."],"Multiply and divide":["answer: least significant figures","The result keeps as many significant figures as the weakest value.","Area from a rough length cannot be more exact than that length."],"Add and subtract":["answer: least decimal places","The result keeps the fewest decimal places.","Adding 2 kg of rice to 0.25 kg of spice."],"Dimensions":["[v] = [M⁰ L T⁻¹]","Dimensions are the powers of base quantities in a physical quantity.","Speed is always length per time, on a cycle or a rocket."],"Common formulae":["[F] = [M L T⁻²]","A dimensional formula shows which base quantities make up a quantity.","Force on a cricket bat: mass times acceleration."],"Dimensionless quantities":["strain = ΔL ÷ L","A ratio of like quantities has no dimensions.","A 10% stretch of a rubber band is just a number."],"Homogeneity":["[LHS] = [RHS]","Every term of a correct equation has the same dimensions.","You cannot add metres to seconds."],"Deriving relations":["T = k √(l/g)","Dimensions can give the form of a formula except pure numbers.","A longer swing takes more time for one round trip."],"Limitations":["2π cannot be found","The method cannot find pure numbers or separate sums.","It gives √(l/g) for a pendulum but misses the 2π."]},
