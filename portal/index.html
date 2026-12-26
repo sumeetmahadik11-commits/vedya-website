@@ -642,6 +642,101 @@ function lib3d(mn,flt){const stu=ME.role==='student';const tr=stu?stuTrack(myStu
  '<div class="tiles" style="margin-top:14px">'+items.map(m=>m.f?'<a class="tile" href="../3d/'+m.f+'" target="_blank" rel="noopener"><span class="row" style="gap:6px"><span class="pill ok">3D model</span>'+tag(m)+'</span><b>'+esc(m.t)+'</b><span class="sm mut">'+esc(m.d)+'</span><span class="sm" style="color:var(--b);font-weight:600">Open model →</span></a>':'<div class="tile" style="opacity:.75"><span class="row" style="gap:6px"><span class="pill wait">Coming soon</span>'+tag(m)+'</span><b>'+esc(m.t)+'</b><span class="sm mut">'+esc(m.d)+'</span></div>').join('')+'</div>';
  mn.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>lib3d(mn,b.dataset.f));}
 V['s-3d']=lib3d;V['t-3d']=lib3d;V['a-3d']=lib3d;
+/* ============ Holiday requests (Firestore: vedya_holidays) ============ */
+NAV.teacher.find(n=>n[0]==='t-leave')[1]='Apply for holiday';
+NAV.admin.splice(NAV.admin.findIndex(n=>n[0]==='a-approve'),0,['a-holidays','Holiday requests']);
+NAV.teacher.splice(1,0,['t-learn','Simulations & Games']);
+NAV.admin.splice(3,0,['a-learn','Simulations & Games']);
+NAV.student.splice(2,0,['s-learn','Chapters & Games']);
+const hdYmd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const hdDate=s=>new Date(s+'T00:00:00');
+const hdShort=s=>hdDate(s).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+const hdWhen=ms=>new Date(ms).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+const hdDays=(a,b)=>Math.round((hdDate(b)-hdDate(a))/864e5)+1;
+async function hdSession(){const fb=await fbLoad();const u=await new Promise(ok=>{const off=fb.A.onAuthStateChanged(fb.auth,x=>{setTimeout(()=>off(),0);ok(x);});});
+ if(!u)return {fb,u:null,role:''};let role=u.uid===FOUNDER_UID?'founder':'';
+ if(!role){try{const d=await fb.F.getDoc(fb.F.doc(fb.db,'vedya_staff',String(u.email||'').toLowerCase()));if(d.exists())role=d.data().role||'';}catch(e){}}
+ return {fb,u,role};}
+function hdSignIn(box,view,msg){box.innerHTML='<div class="card"><h2>Connect your Google account</h2><p class="sm mut" style="margin:4px 0 12px">'+esc(msg)+'</p><button class="btn" id="hdg">Continue with Google</button><div class="err" id="hde"></div></div>';
+ box.querySelector('#hdg').onclick=async()=>{const er=box.querySelector('#hde');try{const {A,auth}=await fbLoad();await A.signInWithPopup(auth,gProv(A));go(view);}catch(x){er.textContent=fbMsg(x);}};}
+const hdPill=r=>'<span class="pill '+(r.status==='approved'?'ok':r.status==='pending'?'wait':'live')+'">'+({approved:'Approved',pending:'Waiting',rejected:'Not approved',cancelled:'Cancelled'}[r.status]||'Waiting')+'</span>';
+/* classes on the timetable that fall inside the holiday */
+function hdClasses(from,to){const out=[];const sl=slotsFor(DB.batches.map(b=>b.id),myTids()).filter(x=>!isTestSlot(x));
+ for(let d=hdDate(from);hdYmd(d)<=to&&out.length<60;d.setDate(d.getDate()+1))sl.filter(x=>x.day===d.getDay()).forEach(x=>out.push(hdShort(hdYmd(d))+' · '+t12(x.start)+' · '+(x.subject||'Class')+' · '+x.batch.name));
+ return out.slice(0,60);}
+V['t-leave']=async mn=>{mn.innerHTML='<div class="top"><h1>Apply for holiday</h1></div><div id="hd"><div class="empty">Loading…</div></div>';const box=mn.querySelector('#hd');
+ let S0;try{S0=await hdSession();}catch(e){box.innerHTML='<div class="empty">Could not reach the VEDYA server. Check your internet and try again.</div>';return;}
+ if(!box.isConnected)return;const {fb,u,role}=S0;
+ if(!u){hdSignIn(box,'t-leave','Your request goes to the founders online, so sign in once with the Google account the founder added to the VEDYA team.');return;}
+ if(!['teacher','founder','ssm'].includes(role)){hdSignIn(box,'t-leave',(u.email||'This account')+' is not on the VEDYA team list. Ask the founder to add it as Teacher, or choose another account.');return;}
+ const {F,db}=fb;let mine=[],loadErr='';
+ try{(await F.getDocs(F.query(F.collection(db,'vedya_holidays'),F.where('uid','==',u.uid)))).forEach(d=>mine.push(Object.assign({id:d.id},d.data())));}catch(e){loadErr='Could not load your requests. Ask the founder to add the holiday rule in Firebase.';}
+ if(!box.isConnected)return;mine.sort((a,b)=>b.createdAt-a.createdAt);
+ const todayS=hdYmd(new Date());let view=new Date(new Date().getFullYear(),new Date().getMonth(),1),from='',to='';
+ box.innerHTML='<div class="card"><h2>Choose your dates</h2><p class="sm mut" style="margin:2px 0 10px">Tap the first day, then the last day. For one day, tap it once.</p><div id="cal"></div><p id="sel" style="font-weight:600;margin:10px 0 0"></p><div id="cls"></div><label for="hr">Reason for holiday</label><textarea id="hr" maxlength="600"></textarea><div class="err" id="he">'+esc(loadErr)+'</div><button class="btn" id="hs" style="margin-top:10px">Send to founders</button></div><div class="card" style="margin-top:14px"><h2>My requests</h2><div class="list">'+
+  (mine.length?mine.map(r=>'<div class="it"><div class="bd"><b>'+hdShort(r.from)+(r.to!==r.from?' to '+hdShort(r.to):'')+'</b> · '+r.days+(r.days>1?' days':' day')+'<div class="sm mut">'+esc(r.reason)+'</div><div class="sm">'+(r.seenAt?'Viewed by founder · '+hdWhen(r.seenAt):'Not viewed by founder yet')+(r.note?'<br>Founder note: '+esc(r.note):'')+'</div>'+(r.status==='pending'?'<button class="btn gh sm" data-cx="'+r.id+'">Cancel request</button>':'')+'</div>'+hdPill(r)+'</div>').join(''):'<div class="empty">No holiday requests yet.</div>')+'</div></div>';
+ const cal=box.querySelector('#cal');
+ const draw=()=>{const y=view.getFullYear(),m=view.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();
+  let h='<div style="display:flex;justify-content:space-between;align-items:center;max-width:380px"><button class="btn gh sm" id="pm" aria-label="Previous month">‹</button><b>'+view.toLocaleDateString('en-IN',{month:'long',year:'numeric'})+'</b><button class="btn gh sm" id="nm" aria-label="Next month">›</button></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:380px;margin-top:8px;text-align:center">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>'<span class="sm mut">'+d+'</span>').join('')+'<span></span>'.repeat(first);
+  for(let i=1;i<=n;i++){const s=hdYmd(new Date(y,m,i)),past=s<todayS,on=from&&s>=from&&s<=(to||from),r=mine.find(x=>(x.status==='pending'||x.status==='approved')&&s>=x.from&&s<=x.to);
+   h+='<button type="button" data-d="'+s+'"'+(past||r?' disabled':'')+(r?' title="Already requested"':'')+' style="min-height:40px;border-radius:10px;border:1px solid #CBD5E1;cursor:pointer;background:'+(on?'#4F46E5':r?(r.status==='approved'?'#BBF7D0':'#FDE68A'):'#fff')+';color:'+(on?'#fff':past?'#94A3B8':'#0B1B4D')+'">'+i+'</button>';}
+  cal.innerHTML=h+'</div><p class="sm mut" style="margin:8px 0 0">Yellow: waiting. Green: approved.</p>';
+  cal.querySelector('#pm').onclick=()=>{view=new Date(y,m-1,1);draw();};cal.querySelector('#nm').onclick=()=>{view=new Date(y,m+1,1);draw();};
+  cal.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const s=b.dataset.d;if(!from||to||s<from){from=s;to='';}else to=s;draw();info();});};
+ const info=()=>{const b=to||from;box.querySelector('#sel').textContent=from?hdShort(from)+(b!==from?' to '+hdShort(b):'')+' · '+hdDays(from,b)+(hdDays(from,b)>1?' days':' day'):'';
+  const c=from?hdClasses(from,b):[];box.querySelector('#cls').innerHTML=c.length?'<p class="sm mut" style="margin:6px 0 0">Your classes on these days ('+c.length+'): '+c.map(esc).join('; ')+'</p>':'';};
+ draw();
+ box.querySelector('#hs').onclick=async e=>{const er=box.querySelector('#he'),why=box.querySelector('#hr').value.trim(),b=to||from;
+  if(!from){er.textContent='Choose your date on the calendar.';return;}if(why.length<5){er.textContent='Write the reason for your holiday.';return;}
+  if(mine.some(r=>(r.status==='pending'||r.status==='approved')&&!(b<r.from||from>r.to))){er.textContent='You already have a request for some of these days.';return;}
+  e.target.disabled=true;er.textContent='';
+  try{await F.addDoc(F.collection(db,'vedya_holidays'),{uid:u.uid,email:String(u.email||'').toLowerCase(),name:ME.name,from,to:b,days:hdDays(from,b),reason:why,classes:hdClasses(from,b),status:'pending',createdAt:Date.now(),seenAt:0,seenBy:'',note:'',decidedBy:'',decidedAt:0});toast('Sent to the founders.');go('t-leave');}
+  catch(x){e.target.disabled=false;er.textContent='Could not send. Ask the founder to add the holiday rule in Firebase.';}};
+ box.querySelectorAll('[data-cx]').forEach(b=>b.onclick=async()=>{try{await F.updateDoc(F.doc(db,'vedya_holidays',b.dataset.cx),{status:'cancelled'});go('t-leave');}catch(x){toast('Could not cancel. It may already be decided.');}});};
+V['a-holidays']=async mn=>{mn.innerHTML='<div class="top"><h1>Holiday requests</h1></div><div id="hd"><div class="empty">Loading…</div></div>';const box=mn.querySelector('#hd');
+ let S0;try{S0=await hdSession();}catch(e){box.innerHTML='<div class="empty">Could not reach the VEDYA server. Check your internet and try again.</div>';return;}
+ if(!box.isConnected)return;const {fb,u,role}=S0;
+ if(!u||!['founder','ssm'].includes(role)){hdSignIn(box,'a-holidays','Sign in with a founder or student success manager Google account to see teachers\' requests.');return;}
+ const {F,db}=fb;let all=[];try{(await F.getDocs(F.collection(db,'vedya_holidays'))).forEach(d=>all.push(Object.assign({id:d.id},d.data())));}catch(e){box.innerHTML='<div class="empty">Could not load requests. Add the holiday rule in Firebase, then open this page again.</div>';return;}
+ /* a founder opening this page marks new requests as viewed */
+ if(role==='founder')await Promise.all(all.filter(r=>!r.seenAt).map(async r=>{const p={seenAt:Date.now(),seenBy:ME.name};try{await F.updateDoc(F.doc(db,'vedya_holidays',r.id),p);Object.assign(r,p,{fresh:true});}catch(e){}}));
+ if(!box.isConnected)return;all.sort((a,b)=>b.createdAt-a.createdAt);
+ const row=r=>'<div class="it"><div class="bd"><b>'+esc(r.name)+'</b>'+(r.fresh?' <span class="pill wait">New</span>':'')+' · '+hdShort(r.from)+(r.to!==r.from?' to '+hdShort(r.to):'')+' · '+r.days+(r.days>1?' days':' day')+'<div class="sm">Reason: '+esc(r.reason)+'</div><div class="sm mut">Sent '+hdWhen(r.createdAt)+' · '+esc(r.email)+' · '+(r.seenAt?'Viewed by founder '+hdWhen(r.seenAt):'Not viewed by founder')+(r.decidedBy?' · '+(r.status==='approved'?'Approved':'Not approved')+' by '+esc(r.decidedBy):'')+'</div>'+
+  ((r.classes||[]).length?'<details class="sm"><summary>Classes to cover ('+r.classes.length+')</summary>'+r.classes.map(esc).join('<br>')+'</details>':'')+
+  (r.status==='cancelled'?'':'<input data-n="'+r.id+'" placeholder="Note for the teacher (substitute, reschedule)" value="'+esc(r.note||'')+'" maxlength="300"><div class="row" style="gap:8px;margin-top:6px"><button class="btn ok sm" data-ok="'+r.id+'">Approve</button><button class="btn bad sm" data-no="'+r.id+'">Reject</button></div>')+'</div>'+hdPill(r)+'</div>';
+ const pend=all.filter(r=>r.status==='pending'),rest=all.filter(r=>r.status!=='pending');
+ box.innerHTML='<div class="card"><h2>To work on ('+pend.length+')</h2><div class="list">'+(pend.length?pend.map(row).join(''):'<div class="empty">Nothing waiting.</div>')+'</div></div><div class="card" style="margin-top:14px"><h2>History</h2><div class="list">'+(rest.length?rest.map(row).join(''):'<div class="empty">No past requests.</div>')+'</div></div>';
+ const decide=async(id,status)=>{try{await F.updateDoc(F.doc(db,'vedya_holidays',id),{status,note:box.querySelector('[data-n="'+id+'"]').value.trim(),decidedBy:ME.name,decidedAt:Date.now()});toast(status==='approved'?'Approved.':'Rejected.');go('a-holidays');}catch(x){toast('Could not save.');}};
+ box.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>decide(b.dataset.ok,'approved'));box.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>decide(b.dataset.no,'rejected'));};
+/* founder overview and approvals point to the new page; teacher home too */
+{const home=V['a-home'];V['a-home']=mn=>{home(mn);mn.insertAdjacentHTML('beforeend','<div class="card" style="margin-top:14px"><h2>Teacher holiday requests</h2><p class="sm mut" id="hdn" style="margin:4px 0 10px">Open to see what teachers have asked for.</p><button class="btn" id="hdo">Open holiday requests</button></div>');mn.querySelector('#hdo').onclick=()=>go('a-holidays');
+  const t=mn.querySelector('#hdn');hdSession().then(async({fb,u,role})=>{if(!u||!['founder','ssm'].includes(role))return;const s=await fb.F.getDocs(fb.F.query(fb.F.collection(fb.db,'vedya_holidays'),fb.F.where('status','==','pending')));t.textContent=s.size?s.size+(s.size>1?' requests are':' request is')+' waiting.':'Nothing waiting.';}).catch(()=>{});};
+ const ap=V['a-approve'];V['a-approve']=mn=>{ap(mn);mn.querySelectorAll('.card h2').forEach(h=>{if(h.textContent==='Teacher leave requests')h.parentElement.remove();});};
+ const th=V['t-home'];V['t-home']=mn=>{th(mn);mn.querySelectorAll('.stat').forEach(c=>{if(/Leave requests/.test(c.textContent)){c.innerHTML='<span class="mut">Holiday</span><button class="btn sm" id="hdt">Apply for holiday</button>';c.querySelector('#hdt').onclick=()=>go('t-leave');}});};}
+/* ============ Simulations, 3D and games by class and subject ============ */
+const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const LEARN_CH=[[10,'Chemistry','chem','Chemical Reactions and Equations'],[10,'Physics','light','Light: Reflection and Refraction'],[10,'Physics','elec','Electricity'],[10,'Biology','life','Life Processes'],[10,'Maths','math','Probability'],[10,'Maths','trig','Introduction to Trigonometry'],[10,'Maths','quad','Quadratic Equations'],[12,'Physics','emi','Electromagnetic Induction'],[12,'Chemistry','echem','Electrochemistry'],[12,'Biology','dna','Molecular Basis of Inheritance'],[12,'Maths','integ','Integrals']];
+const G=id=>RES_DEFAULT.find(r=>r.id===id);
+const LEARN_MORE=[
+ {c:[11,12],s:'Biology',k:'3D model',t:'Cockroach Dissection 3D',u:'../3d/cockroach.html'},{c:[11,12],s:'Biology',k:'3D model',t:'Frog Dissection 3D',u:'../3d/frog.html'},
+ {c:[10,11,12],s:'Biology',k:'3D model',t:'Nephron: Countercurrent Mechanism',u:'../3d/nephron-countercurrent.html'},{c:[10,11,12],s:'Biology',k:'3D model',t:'Human Heart 3D',u:'../3d/heart.html'},
+ {c:[10],s:'Physics',k:'3D model',t:'Human Eye and Lenses',u:'../3d/human-eye.html'},
+ {c:[10],s:'Chemistry',k:'Virtual lab',t:G('labx').title,u:G('labx').link},{c:[10],s:'Chemistry',k:'Game',t:'Carbon Quest',u:G('carbon').link},{c:[8,9,10,11,12],s:'Chemistry',k:'Game',t:'IUPAC Arena',u:G('iupac').link},
+ {c:[10],s:'Maths',k:'Game',t:'Trigo Arena',u:G('trigo').link},{c:[6,7,8,9,10],s:'Maths',k:'Game',t:'Trigo for your journey',u:'../maths-mysteries/games/trigo.html'},
+ {c:[10],s:'All subjects',k:'Game',t:'VEDYA Board Arena',u:G('board').link},{c:range(1,12),s:'All subjects',k:'Game',t:'Vedyon Battlefield',u:G('vedyon').link},
+ {c:range(1,5),s:'All subjects',k:'Game',t:'Little Explorers Game Zone',u:'../little-explorers-games.html'}];
+const learnItems=teach=>LEARN_CH.map(([c,s,id,t])=>({c:[c],s,k:'Interactive chapter',t,u:'../interactive/index.html?'+(teach?'teacher=1&':'')+'cls='+c+'&ch='+id})).concat(LEARN_MORE);
+let learnCls=0,learnSub='All';
+function learnView(mn){const stu=ME.role==='student';const own=stu?clsNum((myStudent()||{}).cls):0;const items=learnItems(!stu).filter(x=>!own||x.c.includes(own));
+ const classes=[...new Set(items.flatMap(x=>x.c))].sort((a,b)=>a-b);if(own)learnCls=own;else if(learnCls&&!classes.includes(learnCls))learnCls=0;
+ const subs=['All','Physics','Chemistry','Biology','Maths'];const show=items.filter(x=>(!learnCls||x.c.includes(learnCls))&&(learnSub==='All'||x.s===learnSub||x.s==='All subjects'));
+ const chip=(v,on,label,a)=>'<button class="btn sm '+(on?'':'gh')+'" data-'+a+'="'+v+'">'+label+'</button>';
+ mn.innerHTML='<div class="top"><h1>'+(stu?'Chapters & Games':'Simulations & Games')+'</h1></div><div class="card hero"><h2>'+(stu?'Learn session by session':'Teach with screen share')+'</h2><p class="mut" style="margin:4px 0 0">'+(stu?'Each chapter is split into sessions with what you will learn, an animation and questions.':'Open a chapter to see which topics to take in each session, then press Show on screen and share your screen.')+'</p></div>'+
+ (own?'':'<div class="row" style="gap:8px;margin-top:14px">'+chip(0,!learnCls,'All classes','c')+classes.map(c=>chip(c,learnCls===c,'Class '+c,'c')).join('')+'</div>')+
+ '<div class="row" style="gap:8px;margin-top:10px">'+subs.map(s=>chip(s,learnSub===s,s,'s')).join('')+'</div>'+
+ (show.length?'<div class="tiles" style="margin-top:14px">'+show.map(x=>'<a class="tile" href="'+esc(x.u)+'" target="_blank" rel="noopener"><span class="pill ok" style="align-self:flex-start">'+x.k+'</span><b>'+esc(x.t)+'</b><span class="sm mut">'+(x.c.length>1?'Classes '+x.c[0]+'–'+x.c[x.c.length-1]:'Class '+x.c[0])+' · '+x.s+'</span></a>').join('')+'</div>':'<div class="empty" style="margin-top:14px">Nothing here yet for this class and subject.</div>');
+ mn.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{learnCls=+b.dataset.c;learnView(mn);});mn.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{learnSub=b.dataset.s;learnView(mn);});}
+V['t-learn']=V['a-learn']=V['s-learn']=learnView;
 /* ---------- demo links (preview only): #demo-teacher, #demo-student, #demo-founder ----------
    Switched off automatically on vedya.live / vedya.online so nobody can skip the login there. */
 const DEMO_OK=/(^|\.)(claude\.ai|claudeusercontent\.com|anthropic\.com)$|^(localhost|127\.0\.0\.1)$/i.test(location.hostname);let DEMO=false;
