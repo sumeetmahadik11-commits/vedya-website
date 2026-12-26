@@ -1,0 +1,50 @@
+// Paste this INSIDE  match /databases/{database}/documents { ... }  in Firebase > Firestore > Rules,
+// below the holiday rules (it uses hdRole() and hdBoss() from holiday-rules.txt).
+// Keep all your existing rules. Then press Publish.
+
+function tsStaff() {
+  return request.auth != null && (hdBoss() || hdRole() == 'teacher');
+}
+function tsEnrolled() {
+  return request.auth != null &&
+    exists(/databases/$(database)/documents/vedya_access/$(request.auth.uid));
+}
+function tsMyClass() {
+  return get(/databases/$(database)/documents/vedya_students/$(request.auth.uid)).data.cls;
+}
+
+match /vedya_sessions/{id} {
+  allow create: if tsStaff() && request.resource.data.uid == request.auth.uid;
+  allow read: if hdBoss() || (tsStaff() && resource.data.uid == request.auth.uid);
+  allow update, delete: if hdBoss();
+}
+match /vedya_dpp/{id} {
+  allow create: if tsStaff() && request.resource.data.uid == request.auth.uid
+    && request.resource.data.status == 'pending';
+  allow read: if hdBoss()
+    || (tsStaff() && resource.data.uid == request.auth.uid)
+    || (tsEnrolled() && resource.data.status == 'approved' && resource.data.cls == tsMyClass());
+  allow update: if hdBoss()
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'note', 'decidedBy']);
+}
+match /vedya_dpp_sub/{id} {
+  allow create: if tsEnrolled() && request.resource.data.uid == request.auth.uid
+    && id == request.resource.data.hwId + '_' + request.auth.uid
+    && request.resource.data.marks == -1
+    && request.resource.data.teacherUid ==
+       get(/databases/$(database)/documents/vedya_dpp/$(request.resource.data.hwId)).data.uid;
+  allow read: if hdBoss() || (request.auth != null &&
+    (resource.data.uid == request.auth.uid || resource.data.teacherUid == request.auth.uid));
+  allow update: if (hdBoss() || (tsStaff() && resource.data.teacherUid == request.auth.uid))
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['marks', 'remark', 'checkedBy']);
+}
+match /vedya_dpp_pages/{id} {
+  allow create: if tsEnrolled() && request.resource.data.uid == request.auth.uid
+    && id.matches('.*_' + request.auth.uid + '_[0-3]')
+    && request.resource.data.img.size() < 500000;
+  allow update: if tsEnrolled() && resource.data.uid == request.auth.uid
+    && request.resource.data.uid == request.auth.uid
+    && !exists(/databases/$(database)/documents/vedya_dpp_sub/$(resource.data.sub));
+  allow read: if hdBoss() || (request.auth != null &&
+    (resource.data.uid == request.auth.uid || resource.data.teacherUid == request.auth.uid));
+}
