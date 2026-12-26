@@ -18,7 +18,7 @@ Nothing on this branch is live on vedya.live yet.
 
 ## Still pending
 - New session format for Class 10 chapters (they are not yet in Class sessions or DPP)
-- Remaining Class 11 and 12 chapters (16 of 56 and 8 of 50 built)
+- Remaining Class 11 and 12 chapters (20 of 56 and 8 of 50 built)
 - After adding chapters, regenerate `portal/dpp-bank.json` so they appear for teachers
 - Proper 2, 3 and 5 mark written questions
 - Homework goes to a whole class, not one batch
