@@ -20,6 +20,7 @@ Nothing on this branch is live on vedya.live yet.
 - New session format for Class 10 chapters (they are not yet in Class sessions or DPP)
 - Remaining Class 11 and 12 chapters (20 of 56 and 8 of 50 built)
 - After adding chapters, regenerate `portal/dpp-bank.json` so they appear for teachers
+- Picture story: done for DNA session 1 only. Hand-written teacher challenges: DNA 1, Work Energy 1, Bonding 3, Electricity (Class 10) 2
 - Proper 2, 3 and 5 mark written questions
 - Homework goes to a whole class, not one batch
 - Subject teacher check of answer keys
