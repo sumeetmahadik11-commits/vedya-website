@@ -1,0 +1,25 @@
+// Paste this INSIDE  match /databases/{database}/documents { ... }  in Firebase > Firestore > Rules.
+// Keep all your existing rules. Then press Publish.
+
+function hdRole() {
+  return exists(/databases/$(database)/documents/vedya_staff/$(request.auth.token.email.lower()))
+    ? get(/databases/$(database)/documents/vedya_staff/$(request.auth.token.email.lower())).data.role
+    : '';
+}
+function hdBoss() {
+  return request.auth != null &&
+    (request.auth.uid == 'u8fa4fOsLFSCVA3cHywqnasYZpE3' || hdRole() in ['founder', 'ssm']);
+}
+
+match /vedya_holidays/{id} {
+  allow create: if request.auth != null && (hdBoss() || hdRole() == 'teacher')
+    && request.resource.data.uid == request.auth.uid
+    && request.resource.data.status == 'pending'
+    && request.resource.data.seenAt == 0
+    && request.resource.data.decidedBy == '';
+  allow read: if hdBoss() || (request.auth != null && resource.data.uid == request.auth.uid);
+  allow update: if hdBoss() || (request.auth != null && resource.data.uid == request.auth.uid
+    && resource.data.status == 'pending'
+    && request.resource.data.status == 'cancelled'
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']));
+}
