@@ -2439,7 +2439,8 @@ M.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{if(!sel){$("#vxm").text
 if(P[+sel.dataset.l][1]===P[+b.dataset.r][1]){n++;[sel,b].forEach(z=>{z.classList.remove("sel");z.classList.add("good");z.disabled=true;z.dataset.n=n;z.insertAdjacentHTML("afterbegin",`<u>${n}</u>`)});sel=null;sfx.ok();addXP(2);$("#vxm").textContent="Correct.";if(n==P.length){$("#vxm").textContent=miss?`All matched, with ${miss} wrong ${miss>1?"tries":"try"}.`:"All matched without a mistake.";sfx.win();done()}}
 else{miss++;b.classList.add("bad");setTimeout(()=>b.classList.remove("bad"),600);$("#vxm").textContent="Not a pair. Try again.";sfx.tap()}})}
 /* flow chart: boxes appear one by one, and each new chart takes a new shape */
-const picOf=h=>(typeof PIC!="undefined"&&PIC[h])||"";
+const picOf=h=>{if(typeof PIC!="undefined"&&PIC[h])return PIC[h];const d=Object.values(DRAW).find(x=>x[h]);return d?`<svg class="apic" data-auto viewBox="0 0 360 300" aria-hidden="true">${d[h][0][2]}</svg>`:""};
+const fitPic=e=>e.querySelectorAll("svg[data-auto]").forEach(v=>{const b=v.getBBox();if(b.width)v.setAttribute("viewBox",`${b.x-4} ${b.y-4} ${b.width+8} ${b.height+8}`)});
 function flowChart(M,title,nodes,done){S.fs=S.fs||{};if(S.fs[title]===undefined){S.fs[title]=Object.keys(S.fs).length%3;save()}
 const shape=S.fs[title],N_=nodes.length,up=Math.ceil(N_/2);let n=0;
 const box=(j)=>{const [h,l]=nodes[j];return `<div class="vx-node c${j%4}" data-n="${j}" hidden>${picOf(h)}<b>${h}</b>${l.slice(0,shape==0?2:4).map(t=>`<span>${t}</span>`).join("")}</div>`};
@@ -2447,7 +2448,7 @@ const all_=[...nodes.keys()],hub=`<div class="fc-hub">${title}</div>`;
 M.innerHTML=shape==0?`<div class="vx-flow fc-map"><div class="fc-half up">${all_.slice(0,up).map(box).join("")}</div>${hub}<div class="fc-half down">${all_.slice(up).map(box).join("")}</div></div><button class="link" id="vxall">Show the whole chart</button>`
 :shape==1?`<div class="vx-flow fc-road">${all_.slice(0,up).map(box).join("")}${hub}${all_.slice(up).map(box).join("")}</div><button class="link" id="vxall">Show the whole chart</button>`
 :`<div class="vx-flow fc-steps">${all_.slice(0,up).map(box).join("")}${hub}${all_.slice(up).map(box).join("")}</div><button class="link" id="vxall">Show the whole chart</button>`;
-const add=()=>{const e=M.querySelector(`[data-n="${n++}"]`);e.hidden=false;return e};
+const add=()=>{const e=M.querySelector(`[data-n="${n++}"]`);e.hidden=false;fitPic(e);return e};
 const Q=$("#xq"),step=()=>{Q.innerHTML="";if(n>=N_){$("#vxall")?.remove();return done()}nextBtn(Q,"Next box",()=>{add().scrollIntoView({block:"nearest",behavior:"smooth"});step()})};
 add();$("#vxall").onclick=()=>{while(n<N_)add();step()};step()}
 /* classification tree with drawings; tap a branch to open it */
@@ -3385,6 +3386,362 @@ A.Mammalia=[
 ["Mammary glands","Mothers feed their young with milk. This gives the class its name.",el(160,190,13,8,R,'#f9c2d0')+el(186,188,13,8,R,'#f9c2d0')+lb(150,262,'mammary glands',172,195,R)],
 ["Examples","Most give birth to young. Platypus lays eggs, Pteropus is a bat, Balaenoptera is the blue whale.",P('M250 240q30 -34 80 -6l22 -18v44l-22 -14q-44 30 -80 -6Z',B,3,'#cfe0ff')+dot(268,238,3,N)+T(300,285,'whale: a mammal',B,11)]];
 thumb("Mammalia","45 40 205 180",rabbit(150,150));
+return A})();
+/* shared chemistry drawing kit */
+const CK=(()=>{const {N,G,O,R,V,B,Y,GR,P,L,el,o,T,lb,arr}=SKT;
+const F={[N]:'#eef1fa',[G]:'#d5f1e4',[O]:'#ffe8bd',[R]:'#fbd3de',[V]:'#e5dafd',[B]:'#d9e6ff',[Y]:'#fff1b8',[GR]:'#eef0f6'};
+const at=(x,y,s,c=N,r=16)=>o(x,y,r,c,F[c]||'#fff',2.4)+(s?T(x,y+r*.3,s,c,Math.max(9,Math.round(r*.82))):'');
+const dot=(x,y,c=N,r=3)=>o(x,y,r,c,c,1);
+const bond=(x1,y1,x2,y2,n=1,c=N,cut=15)=>{const d=Math.hypot(x2-x1,y2-y1),ax=(x2-x1)/d,ay=(y2-y1)/d,a=x1+ax*cut,b=y1+ay*cut,e=x2-ax*cut,f=y2-ay*cut;return [...Array(n)].map((_,i)=>{const k=(i-(n-1)/2)*6;return L(a-ay*k,b+ax*k,e-ay*k,f+ax*k,c,2.4)}).join("")};
+const box=(x,y,w,h,c=N,f='none',sw=2.4,r=8)=>P(`M${x+r} ${y}h${w-2*r}q${r} 0 ${r} ${r}v${h-2*r}q0 ${r} -${r} ${r}h-${w-2*r}q-${r} 0 -${r} -${r}v-${h-2*r}q0 -${r} ${r} -${r}Z`,c,sw,f);
+const beaker=(x,y,w,h,lv=.7,c=B)=>P(`M${x+2} ${y+h*(1-lv)}H${x+w-2}V${y+h-8}q0 6 -6 6H${x+8}q-6 0 -6 -6Z`,c,1.4,F[c]||'#d9e6ff')+P(`M${x-6} ${y}l6 6V${y+h-8}q0 8 8 8H${x+w-8}q8 0 8 -8V${y+6}l6 -6`,N,2.6);
+/* n particles scattered in a region, repeatable */
+const pts=(n,x,y,w,h,c,r=5)=>{const cols=Math.ceil(Math.sqrt(n*w/h)),rows=Math.ceil(n/cols);return [...Array(n)].map((_,i)=>{const j=((i*37+11)%7-3)/10,k=((i*53+5)%9-4)/12;return o(x+w*((i%cols)+.5+j)/cols,y+h*(Math.floor(i/cols)+.5+k)/rows,r,c,F[c]||c,1.8)}).join("")};
+const axes=(x,y,w,h,xl,yl)=>arr(x,y+h,x+w,y+h)+arr(x,y+h,x,y)+T(x+w,y+h+18,xl,N,12,'end')+T(x+4,y-8,yl,N,12,'start');
+const curve=(d,c=R,w=3)=>P(d,c,w);
+const eq=(y,s,c=N,size=15,x=180)=>T(x,y,s,c,size);
+const tag=(x,y,w,s,c=N,size=13)=>box(x-w/2,y-18,w,28,c,F[c]||'#fff',2)+T(x,y+1,s,c,size);
+return {F,at,dot,bond,box,beaker,pts,axes,curve,eq,tag}})();
+DRAW.mole=(()=>{const {N,G,O,R,V,B,Y,GR,P,L,el,o,T,lb,arr}=SKT;const {at,dot,bond,box,beaker,pts,axes,eq,tag}=CK;const A={};
+const jar=(x,y,w=90,h=100)=>box(x,y,w,h,N,'none',2.6,10);
+const water=(x,y,s=1)=>bond(x,y,x-26*s,y+20*s,1,N,12*s)+bond(x,y,x+26*s,y+20*s,1,N,12*s)+at(x,y,'O',R,13*s)+at(x-26*s,y+20*s,'H',B,10*s)+at(x+26*s,y+20*s,'H',B,10*s);
+const co2=(x,y)=>bond(x-34,y,x,y,2,N,13)+bond(x,y,x+34,y,2,N,13)+at(x,y,'C',N,13)+at(x-34,y,'O',R,13)+at(x+34,y,'O',R,13);
+const ch4=(x,y)=>[[0,-30],[0,30],[-30,0],[30,0]].map(([a,b])=>bond(x,y,x+a,y+b,1,N,11)+at(x+a,y+b,'H',B,10)).join("")+at(x,y,'C',N,13);
+const o2=(x,y)=>bond(x-13,y,x+13,y,2,R,10)+at(x-15,y,'O',R,11)+at(x+15,y,'O',R,11);
+const h2=(x,y)=>bond(x-11,y,x+11,y,1,B,8)+at(x-12,y,'H',B,9)+at(x+12,y,'H',B,9);
+A["Matter and its states"]=[
+["Solid","Particles are packed in a fixed pattern, so shape and volume stay fixed.",jar(20,80)+[0,1,2,3,4].map(i=>[0,1,2,3].map(j=>o(35+i*15,120+j*15,7,B,'#d9e6ff',1.8)).join("")).join("")+T(65,205,'solid',B,14)],
+["Liquid","Particles are close but can slide, so volume is fixed and shape is not.",jar(135,80)+pts(16,140,120,80,58,G,7)+T(180,205,'liquid',G,14)],
+["Gas","Particles are far apart and move freely, so neither shape nor volume is fixed.",jar(250,80)+pts(7,255,85,80,90,O,7)+[[270,110],[310,140],[290,165]].map(([x,y])=>arr(x,y,x+16,y-12,GR,1.6)).join("")+T(295,205,'gas',O,14)]];
+A["Classification of matter"]=[
+["Element","Only one kind of atom.",jar(15,40,100,100)+[[40,70],[80,65],[60,105],[95,115],[35,120]].map(([x,y])=>at(x,y,'Cu',O,13)).join("")+T(65,160,'element',O,13)],
+["Compound","Different atoms joined in a fixed ratio, such as water.",jar(130,40,100,100)+water(165,62,.7)+water(195,100,.7)+water(160,105,.7)+T(180,160,'compound (H₂O)',R,13)],
+["Mixture","Two or more substances together in any ratio. Uniform: homogeneous. Not uniform: heterogeneous.",jar(245,40,100,100)+pts(12,250,45,90,90,B,6)+at(272,75,'',R,9)+at(320,100,'',R,9)+at(290,125,'',R,9)+T(295,160,'homogeneous',B,13)+beaker(130,195,100,70,.75,B)+pts(10,140,242,80,18,O,6)+T(180,285,'heterogeneous: sand in water',O,12)]];
+A["SI units and derived quantities"]=[
+["Base units","Length is measured in metre, mass in kilogram, time in second.",box(20,45,100,22,N,'#fff1b8')+[...Array(11)].map((_,i)=>L(25+i*9,45,25+i*9,i%5?52:58,N,1.4)).join("")+T(70,95,'length: m',N,13)+P('M150 65h60l-8 -30h-44Z',O,2.6,'#ffe8bd')+o(180,28,7,O)+T(180,95,'mass: kg',O,13)+o(295,48,26,B,'#d9e6ff')+L(295,48,295,30,N,2.4)+L(295,48,308,56,N,2.4)+T(295,95,'time: s',B,13)],
+["Temperature and amount","Temperature is in kelvin and amount of substance in mole. K = °C + 273.15.",box(64,120,16,100,N,'#fff',2.4,8)+L(72,215,72,160,R,8)+o(72,225,14,R,'#fbd3de')+T(72,262,'K = °C + 273.15',R,13)+jar(230,140,70,70)+pts(14,234,144,62,62,V,5)+T(265,235,'amount: mol',V,13)],
+["Density, a derived unit","Density combines two base quantities: mass divided by volume, kg m⁻³.",P('M145 150l30 -20h50l-30 20Z M195 150l30 -20v50l-30 20Z M145 150h50v50h-50Z',G,2.6,'#d5f1e4')+tag(180,290,200,'density = mass ÷ volume',G,14)]];
+A["Scientific notation"]=[
+["Big number","The decimal moves left, so the power of ten is positive.",eq(70,'6 0 2 0 0 0',B,26)+[0,1,2,3,4].map(i=>P(`M${255-i*24} 84q-12 16 -24 0`,R,2)).join("")+arr(180,108,180,135,GR)+eq(165,'6.02 × 10⁵',B,24)],
+["Small number","The decimal moves right, so the power is negative.",eq(215,'0 . 0 0 0 4 5',O,26)+arr(180,230,180,252,GR)+eq(284,'4.5 × 10⁻⁴',O,24)]];
+A["Precision, accuracy and significant figures"]=[
+["Precise but not accurate","Readings are close to each other but far from the true value.",[55,35,15].map(r=>o(90,90,r,GR,'#fff',2)).join("")+dot(90,90,R,4)+[[118,62],[124,68],[116,70],[126,60]].map(([x,y])=>dot(x,y,B,4)).join("")+T(90,168,'precise only',B,13)],
+["Accurate and precise","Readings are close together and on the true value.",[55,35,15].map(r=>o(265,90,r,GR,'#fff',2)).join("")+dot(265,90,R,4)+[[261,86],[270,87],[264,95],[269,94]].map(([x,y])=>dot(x,y,G,4)).join("")+T(265,168,'precise and accurate',G,13)],
+["Significant figures","0.00250 has three significant figures: leading zeros do not count, the last zero does.",eq(235,'0 . 0 0 2 5 0',N,28)+P('M124 248h62',GR,3)+T(155,270,'not counted',GR,12)+P('M196 248h58',G,3)+T(225,270,'3 counted',G,12)]];
+A["Calculations and dimensional analysis"]=[
+["Rounding the answer","Addition keeps the fewest decimal places. Multiplication keeps the fewest significant figures.",tag(180,45,250,'12.11 + 1.0 = 13.1',B,16)+tag(180,100,250,'2.5 × 1.25 = 3.1',G,16)],
+["Unit factor","Multiply by a factor equal to 1 so that the old unit cancels.",eq(170,'5 km ×',N,22,110)+eq(155,'1000 m',G,19,225)+L(188,166,262,166,N,2.4)+eq(188,'1 km',O,19,225)+L(96,176,134,152,R,3)+L(206,194,246,174,R,3)+eq(250,'= 5000 m',G,24)]];
+A["Conservation of mass and definite proportions"]=[
+["Mass is conserved","4 g of hydrogen and 32 g of oxygen give exactly 36 g of water.",h2(50,45)+h2(50,75)+T(50,108,'4 g',B,13)+T(100,66,'+',N,20)+o2(148,60)+T(148,108,'32 g',R,13)+arr(190,60,236,60)+water(285,35,.75)+water(285,78,.75)+T(285,128,'36 g',G,13)],
+["Definite proportions","Water from any source has hydrogen and oxygen in the mass ratio 1 : 8.",beaker(40,160,80,70,.7,B)+T(80,250,'river water',B,12)+beaker(240,160,80,70,.7,B)+T(280,250,'lab water',B,12)+eq(196,'H : O',N,15)+eq(220,'= 1 : 8',G,20)]];
+A["Multiple proportions"]=[
+["CO and CO₂","12 g of carbon combines with 16 g of oxygen in CO and 32 g in CO₂.",bond(60,70,110,70,3,N,15)+at(60,70,'C',N,18)+at(110,70,'O',R,18)+T(85,118,'CO: 16 g O',N,13)+co2(265,70)+T(265,118,'CO₂: 32 g O',N,13)],
+["Simple ratio","For the same mass of carbon, the oxygen masses are in the ratio 1 : 2.",box(90,190,60,40,R,'#fbd3de')+T(120,215,'16 g',R,13)+box(210,150,60,80,R,'#fbd3de')+T(240,195,'32 g',R,13)+L(60,230,300,230,N,2.4)+eq(265,'16 : 32 = 1 : 2',G,18)]];
+A["Gay-Lussac, Avogadro and Dalton"]=[
+["Gas volumes","2 volumes of hydrogen react with 1 volume of oxygen to give 2 volumes of steam.",[20,80].map(x=>box(x,40,52,52,B)+h2(x+26,66)).join("")+T(148,72,'+',N,20)+box(160,40,52,52,R)+o2(186,66)+T(76,118,'2 vol',B,13)+T(186,118,'1 vol',R,13)+arr(120,135,120,160)+[60,130].map(x=>box(x,170,58,58,G)+water(x+29,188,.65)).join("")+T(125,250,'2 vol steam',G,13)],
+["Avogadro's law","At the same temperature and pressure, equal volumes of gases hold equal numbers of molecules.",box(230,165,52,52,B)+pts(4,233,168,46,46,B,6)+box(295,165,52,52,O)+pts(4,298,168,46,46,O,6)+T(288,240,'equal molecules',N,12)]];
+A["Atomic and average atomic mass"]=[
+["One atomic mass unit","1 u is one twelfth of the mass of a carbon-12 atom.",at(90,80,'¹²C',N,45)+[...Array(12)].map((_,i)=>{const a=i*Math.PI/6;return L(90+45*Math.cos(a),80+45*Math.sin(a),90+56*Math.cos(a),80+56*Math.sin(a),GR,1.6)}).join("")+arr(155,80,200,80)+eq(86,'1 u = 1/12',G,18,280)],
+["Average of isotopes","Chlorine is about 75% ³⁵Cl and 25% ³⁷Cl, so its average mass is about 35.5 u.",[55,105,155].map(x=>at(x,190,'35',G,20)).join("")+at(205,190,'37',O,22)+T(105,232,'75%',G,14)+T(205,232,'25%',O,14)+eq(275,'0.75×35 + 0.25×37 = 35.5 u',N,15)]];
+A["The mole"]=[
+["One mole","One mole is 6.022 × 10²³ particles, just as one dozen is 12.",jar(125,30,110,100)+pts(42,130,35,100,90,V,5)+eq(155,'1 mol = 6.022 × 10²³',V,17)],
+["Mass, mole, particles","Divide mass by molar mass to get moles, then multiply by Avogadro number to get particles.",tag(55,230,86,'mass (g)',O)+tag(180,230,80,'moles',G)+tag(305,230,88,'particles',B)+arr(98,218,140,218)+arr(220,218,262,218)+T(119,205,'÷ M',O,13)+T(241,205,'× Nᴀ',B,13)+eq(280,'18 g water = 1 mol',N,14)]];
+A["Particles inside particles"]=[
+["One CO₂ molecule","It has one carbon atom and two oxygen atoms, three atoms in all.",co2(180,60)+eq(105,'1 molecule = 3 atoms',N,14)+eq(132,'1 mol CO₂ has 2 mol O atoms',R,14)],
+["Ions in NaCl","One formula unit of NaCl gives one Na⁺ and one Cl⁻ ion.",[0,1,2,3].map(i=>[0,1,2].map(j=>(i+j)%2?at(125+i*36,170+j*36,'−',G,17):at(125+i*36,170+j*36,'+',B,12)).join("")).join("")+T(55,215,'Na⁺',B,16)+T(305,215,'Cl⁻',G,16)+T(180,285,'sodium chloride crystal',N,12)]];
+A["Percentage composition"]=[
+["Parts of water","In 18 g of water, 2 g is hydrogen and 16 g is oxygen.",water(180,55,1.6)+eq(140,'H = 2 g, O = 16 g, total 18 g',N,14)],
+["As a percentage","Hydrogen is 11.1% and oxygen 88.9% by mass. Together they make 100%.",box(40,185,31,45,B,'#d9e6ff',2,4)+box(71,185,249,45,R,'#fbd3de',2,4)+T(55,255,'H 11.1%',B,13)+T(196,213,'O 88.9%',R,16)+eq(285,'% = mass of element ÷ molar mass × 100',N,12)]];
+A["Empirical and molecular formula"]=[
+["Molecular formula","Glucose is C₆H₁₂O₆: the actual number of atoms in one molecule. This is its open chain structure.",[0,1,2,3,4,5].map(i=>{const x=35+i*58;return at(x,70,'C',N,13)+(i<5?bond(x,70,x+58,70,1,N,13):'')+(i==0?bond(x,70,x,30,2,N,12)+at(x,30,'O',R,11)+bond(x,70,x,108,1,N,12)+at(x,108,'H',B,10):i<5?bond(x,70,x,30,1,N,12)+at(x,30,'H',B,10)+bond(x,70,x,108,1,N,12)+T(x,113,'OH',R,13):bond(x,70,x,30,1,N,12)+at(x,30,'H',B,10)+bond(x,70,x,108,1,N,12)+T(x,113,'H',B,13)+T(x+28,75,'OH',R,13)+L(x+13,70,x+17,70,N,2.4))}).join("")+T(180,138,'C₆H₁₂O₆ (6 C, 12 H, 6 O)',N,13)],
+["Empirical formula","The simplest ratio is 1 : 2 : 1, written CH₂O. n = 180 ÷ 30 = 6.",arr(180,145,180,170)+at(130,210,'C',N,20)+at(180,210,'H₂',B,20)+at(230,210,'O',R,20)+eq(255,'empirical: CH₂O (30 g/mol)',G,14)+eq(283,'n = 180 ÷ 30 = 6',V,15)]];
+A["Balanced equations"]=[
+["Methane burns","One methane molecule needs two oxygen molecules.",ch4(55,70)+T(112,76,'+',N,22)+o2(160,50)+o2(160,92)+arr(200,70,236,70)+co2(300,40)+water(280,78,.6)+water(330,100,.6)],
+["Mole ratio","Count the atoms: 1 C, 4 H and 4 O on each side. The ratio is 1 : 2 : 1 : 2.",eq(165,'CH₄ + 2O₂ → CO₂ + 2H₂O',N,18)+tag(55,230,60,'1 mol',N)+tag(140,230,60,'2 mol',R)+tag(225,230,60,'1 mol',G)+tag(310,230,60,'2 mol',B)]];
+A["Limiting reagent"]=[
+["Before reaction","Take 4 molecules of H₂ and 1 molecule of O₂.",[35,62,89,116].map(y=>h2(50,y)).join("")+o2(120,75)+T(85,148,'4 H₂ + 1 O₂',N,14)],
+["After reaction","O₂ finishes first, so it is limiting. Two H₂ molecules are left in excess.",arr(160,75,205,75)+water(260,45,.8)+water(260,95,.8)+h2(325,50)+h2(325,100)+T(260,148,'2 H₂O',G,13)+T(325,148,'2 H₂ left',B,12)+tag(180,240,220,'O₂ is the limiting reagent',R,14)]];
+A["Ways to express concentration"]=[
+["Solute in solvent","Sugar is the solute and water is the solvent. Together they make the solution.",beaker(120,30,120,130,.75,B)+pts(10,128,75,104,75,O,6)+lb(300,70,'solute',225,100,O)+lb(55,110,'solvent',135,125,B)],
+["Four measures","Molarity uses litres of solution; molality uses kilograms of solvent.",tag(92,200,165,'mass % = g per 100 g',O,12)+tag(268,200,165,'x = n ÷ total n',V,12)+tag(92,250,165,'M = mol ÷ L solution',B,12)+tag(268,250,165,'m = mol ÷ kg solvent',G,12)]];
+return A})();
+DRAW.atom=(()=>{const {N,G,O,R,V,B,Y,GR,P,L,el,o,T,lb,arr}=SKT;const {at,dot,bond,box,beaker,pts,axes,curve,eq,tag}=CK;const A={};
+const bohr=(x,y,sh,l,sc=1)=>sh.map((n,i)=>{const r=(34+i*24)*sc;return o(x,y,r,GR,'none',1.6)+[...Array(n)].map((_,j)=>{const a=j*2*Math.PI/n-Math.PI/2;return dot(x+r*Math.cos(a),y+r*Math.sin(a),B,4)}).join("")}).join("")+at(x,y,l,R,18*sc);
+const boxes=(x,y,v,l)=>v.map((n,i)=>box(x+i*28,y,26,28,N,'#fff',1.8,3)+(n>0?arr(x+i*28+(n>1?8:13),y+23,x+i*28+(n>1?8:13),y+5,B,2):'')+(n>1?arr(x+i*28+18,y+5,x+i*28+18,y+23,R,2):'')).join("")+T(x+v.length*14,y+45,l,N,12);
+const lobes=(x,y,a,s,c,f)=>{const e=(d)=>{const ex=x+s*Math.cos(d),ey=y+s*Math.sin(d),px=-Math.sin(d)*s*.42,py=Math.cos(d)*s*.42;return P(`M${x} ${y}C${x+px} ${y+py} ${ex+px} ${ey+py} ${ex} ${ey}C${ex-px} ${ey-py} ${x-px} ${y-py} ${x} ${y}Z`,c,2.2,f)};return e(a)+e(a+Math.PI)};
+A["Particles"]=[
+["Electron from cathode rays","In a discharge tube, rays travel from the cathode and bend towards the positive plate, so they are negative.",box(30,40,300,80,N,'#f7f9ff',2.6,38)+box(48,60,10,40,N,'#eef1fa')+L(62,80,170,80,G,4)+curve('M170 80Q235 80 300 55',G,4)+L(180,50,260,50,R,6)+T(220,34,'+ plate',R,13)+L(180,112,260,112,B,6)+T(220,138,'− plate',B,13)+T(52,138,'cathode',N,12)],
+["The atom has three particles","Protons and neutrons sit in the nucleus; electrons move around it.",o(180,225,62,GR,'none',1.6)+at(168,218,'p',R,14)+at(194,222,'n',GR,14)+at(178,242,'p',R,14)+at(242,225,'e',B,10)+at(118,225,'e',B,10)+lb(60,170,'proton (+)',158,215,R)+lb(305,285,'neutron (0)',204,228,N)+lb(300,170,'electron (−)',248,220,B)]];
+A["Rutherford experiment"]=[
+["The setup","Alpha particles from a source are fired at a very thin gold foil with a screen around it.",o(190,100,80,G,'none',3)+L(190,50,190,150,Y,6)+box(25,86,40,28,N,'#eef1fa')+arr(65,100,110,100,R)+T(45,135,'α source',N,12)+T(182,40,'gold foil',Y,12,'end')+T(190,196,'screen',G,12)],
+["What happened","Most went straight, a few bent, and very few came back.",arr(110,92,185,92,R)+arr(190,92,268,92,R)+arr(190,108,268,108,R)+curve('M110 104L188 104Q215 100 240 45',O)+curve('M110 112L186 112Q170 118 125 150',V)+T(312,104,'most',R,12)+T(266,50,'few',O,12)+T(105,168,'very few',V,12)],
+["The nucleus","The positive charge and nearly all the mass are packed in a tiny nucleus.",o(180,250,45,GR,'none',1.6)+dot(180,250,R,8)+curve('M60 226H360',GR,1.4)+curve('M60 244C130 244 160 236 140 205',V)+lb(285,295,'nucleus',186,254,R)]];
+A["Numbers"]=[
+["Carbon-12","Z = 6 protons. A = 12 means 6 protons and 6 neutrons.",bohr(110,120,[2,4],'6p 6n')+T(110,215,'Z = 6, A = 12',N,14)],
+["Carbon-14","An isotope: the same Z but two more neutrons.",bohr(265,120,[2,4],'6p 8n')+T(265,215,'Z = 6, A = 14',O,14)+tag(180,265,230,'neutrons = A − Z',G,15)]];
+A["Electromagnetic waves"]=[
+["Wavelength","Wavelength λ is the distance from one crest to the next.",curve('M20 80q22.5 -55 45 0t45 0t45 0t45 0t45 0t45 0t45 0',B)+arr(65,40,133,40,N)+arr(133,40,65,40,N)+T(99,30,'λ',N,18)+arr(250,130,330,130,GR)+T(225,135,'speed c',GR,12)],
+["Frequency","A shorter wavelength means a higher frequency, since c = νλ.",curve('M20 190q10 -40 20 0'+'t20 0'.repeat(15),V)+T(180,235,'short λ, high ν',V,13)+tag(105,275,120,'c = νλ',R,16)+tag(265,275,150,'wavenumber = 1/λ',G,13)]];
+A["Quantum theory"]=[
+["Energy in packets","Light energy comes in small packets called quanta (photons).",o(55,80,30,Y,'#fff1b8')+[0,1,2,3].map(i=>curve(`M${100+i*62} 80q8 -16 16 0t16 0`,O)+arr(132+i*62,80,146+i*62,80,O,2)).join("")+T(200,125,'photons',O,13)],
+["Staircase idea","Energy changes in steps, not smoothly, like standing on stairs.",P('M40 260h55v-30h55v-30h55v-30h55',N,3)+at(122,215,'',B,11)+arr(122,198,160,182,B)+tag(270,255,130,'E = hν',R,18)+T(250,290,'h = 6.626 × 10⁻³⁴ J s',N,12)]];
+A["Line spectra"]=[
+["Hydrogen's lines","Excited hydrogen gives only certain colours, seen as separate lines.",box(30,40,300,55,N,'#14224f')+L(75,44,75,91,V,4)+L(110,44,110,91,B,4)+L(170,44,170,91,'#22b8cf',4)+L(305,44,305,91,R,5)+T(75,115,'410',V,11)+T(110,115,'434',B,11)+T(170,115,'486',G,11)+T(305,115,'656 nm',R,11)],
+["Where the lines come from","An electron falling to n = 2 gives the visible Balmer lines.",[270,225,188,162,146].map((y,i)=>L(80,y,280,y,N,2)+T(62,y+4,'n='+(i+1),N,11)).join("")+[[146,V,230],[162,G,190],[188,R,150]].map(([y,c,x])=>arr(x,y,x,224,c,2.6)).join("")+T(320,228,'Balmer',R,12)]];
+A["Postulates"]=[
+["Fixed orbits","The electron moves only in certain circular orbits without losing energy.",bohr(120,130,[1],'+',1)+o(120,130,60,GR,'none',1.6)+o(120,130,86,GR,'none',1.6)+T(152,110,'n=1',N,11)+T(170,92,'n=2',N,11)+T(190,74,'n=3',N,11)],
+["Jumping between orbits","Energy is absorbed going up and released as light coming down.",dot(180,130,B,6)+curve('M215 165q14 -18 28 0t28 0t28 0',O)+arr(186,148,208,160,R)+T(290,195,'photon out, hν',O,13)+tag(180,265,210,'mvr = nh / 2π',V,16)]];
+A["Formulas for one electron"]=[
+["Radius","Orbit radius grows as n²: 1, 4, 9 times the first.",[14,42,90].map((r,i)=>o(105,115,r,B,'none',2)+T(105,115-r-3,'n='+(i+1),B,11)).join("")+dot(105,115,R,6)+eq(230,'rₙ = 52.9 n²/Z pm',B,14,105)],
+["Energy levels","Energies are negative and come closer together as n rises.",[[240,'n=1  −13.6 eV'],[120,'n=2  −3.4 eV'],[88,'n=3  −1.5 eV'],[65,'n=∞  0']].map(([y,t])=>L(215,y,275,y,N,2.4)+T(283,y+4,t,N,10,'start')).join("")+eq(285,'Eₙ = −2.18×10⁻¹⁸ Z²/n² J',R,13)]];
+A["Limitations"]=[
+["Only one electron","Bohr's model works for H, He⁺ and Li²⁺, but not for atoms with many electrons.",bohr(90,100,[1],'H',1)+T(90,165,'works',G,14)+bohr(260,100,[2,6],'Ne',.9)+L(205,45,315,155,R,4)+L(315,45,205,155,R,4)+T(260,180,'fails',R,14)],
+["Split lines","It cannot explain fine lines, or splitting in a magnetic field (Zeeman) or electric field (Stark).",L(90,215,90,265,B,4)+arr(125,240,190,240)+[235,250,265].map(x=>L(x,215,x,265,B,3)).join("")+T(90,290,'one line',N,12)+T(250,290,'splits in a field',N,12)]];
+A["Dual nature"]=[
+["Particle and wave","A moving electron also behaves as a wave of wavelength h/mv.",at(60,80,'e⁻',B,20)+curve('M95 80q18 -36 36 0t36 0t36 0t36 0t36 0t36 0t36 0',V)+tag(180,145,160,'λ = h / mv',V,18)],
+["Uncertainty","Position and momentum of an electron cannot both be known exactly.",[...Array(60)].map((_,i)=>{const a=i*2.4,r=5+((i*29)%40);return dot(180+r*Math.cos(a)*1.3,220+r*Math.sin(a)*.8,B,1.8)}).join("")+T(180,185,'where is it?',B,12)+tag(180,283,190,'Δx · Δp ≥ h / 4π',R,16)]];
+A["Quantum numbers"]=[
+["n and l","n gives the shell and size. l gives the subshell and shape.",[20,36,52].map((r,i)=>o(75,85,r,[B,G,O][i],'none',2.4)).join("")+dot(75,85,R,5)+T(75,160,'n = 1, 2, 3',N,13)+o(195,85,26,B,'#d9e6ff')+T(195,135,'l = 0 (s)',B,12)+lobes(295,85,-1.5708,45,G,'#d5f1e4')+T(295,150,'l = 1 (p)',G,12)],
+["m and spin","m gives the direction, from −l to +l. Each orbital holds two electrons of opposite spin.",boxes(140,185,[0,0,0],'m = −1, 0, +1')+boxes(167,250,[2],'spin ↑ ↓')]];
+A["Shapes and nodes"]=[
+["s orbital","Spherical. A 2s orbital has one spherical node where the chance of finding the electron is zero.",o(70,80,30,B,'#d9e6ff')+T(70,140,'1s',B,13)+o(175,80,48,B,'#d9e6ff')+o(175,80,26,R,'#fff',2)+o(175,80,14,B,'#d9e6ff')+T(175,145,'2s',B,13)+lb(290,45,'node',195,65,R)],
+["p orbitals","Three dumb-bells along x, y and z, each with one nodal plane.",lobes(65,215,0,48,G,'#d5f1e4')+T(65,285,'px',G,13)+lobes(180,215,-1.5708,48,G,'#d5f1e4')+T(180,285,'py',G,13)+lobes(295,215,-.785,48,G,'#d5f1e4')+T(295,285,'pz',G,13)],
+["d orbital","Most d orbitals look like a double dumb-bell.",lobes(290,120,.785,30,O,'#ffe8bd')+lobes(290,120,-.785,30,O,'#ffe8bd')+T(335,128,'d',O,14)]];
+A["Three rules"]=[
+["Aufbau","Fill the orbital of lower energy first: 1s, 2s, 2p, 3s, 3p, 4s, 3d.",[['1s',140],['2s',115],['2p',92],['3s',70],['3p',50],['4s',33],['3d',16]].map(([t,y],i)=>L(40+i*8,y,80+i*8,y,N,2.6)+T(95+i*8,y+4,t,N,11)).join("")+arr(22,145,22,15,R)+T(20,162,'energy',R,11)],
+["Pauli","An orbital takes at most two electrons, with opposite spins.",boxes(240,50,[2],'allowed')+boxes(305,50,[0],'')+arr(312,73,312,55,B,2)+arr(322,73,322,55,B,2)+L(298,45,340,85,R,3)],
+["Hund","In a subshell, put one electron in each orbital before pairing. Nitrogen 2p:",boxes(138,200,[1,1,1],'correct')+boxes(138,250,[2,1,0],'')+L(130,245,230,285,R,3)+L(230,245,130,285,R,3)]];
+A["Writing configurations"]=[
+["Sodium, Z = 11","1s² 2s² 2p⁶ 3s¹, or [Ne] 3s¹.",bohr(100,105,[2,8,1],'Na',.85)+boxes(220,40,[2],'1s')+boxes(220,100,[2],'2s')+boxes(260,100,[2,2,2],'2p')+boxes(220,160,[1],'3s')],
+["Ions","To make Fe²⁺, remove the two 4s electrons first.",eq(235,'Fe: [Ar] 3d⁶ 4s²',N,17)+arr(180,245,180,265,R)+eq(289,'Fe²⁺: [Ar] 3d⁶',G,17)]];
+A["Extra stability"]=[
+["Chromium","Cr is [Ar] 3d⁵ 4s¹: two half filled subshells.",T(40,75,'Cr',N,18)+boxes(75,55,[1,1,1,1,1],'3d⁵')+boxes(250,55,[1],'4s¹')],
+["Copper","Cu is [Ar] 3d¹⁰ 4s¹: a full d subshell.",T(40,175,'Cu',O,18)+boxes(75,155,[2,2,2,2,2],'3d¹⁰')+boxes(250,155,[1],'4s¹')+tag(180,260,280,'half filled and full: more stable',G,13)]];
+return A})();
+DRAW.periodic=(()=>{const {N,G,O,R,V,B,Y,GR,P,L,el,o,T,lb,arr}=SKT;const {at,dot,bond,box,beaker,pts,axes,curve,eq,tag}=CK;const A={};
+const cell=(x,y,s,c=N,w=44,h=40,sub)=>box(x,y,w,h,c,CK.F[c],2,5)+T(x+w/2,y+h/2+5,s,c,14)+(sub?T(x+w/2,y+h-3,sub,c,9):'');
+/* the long form table; colour(period,group) returns a colour or null */
+const table=(colr,y0=60,fb=true)=>{let s='';for(let p=1;p<=7;p++)for(let g=1;g<=18;g++){if(p==1&&g>1&&g<18)continue;if((p==2||p==3)&&g>2&&g<13)continue;const c=colr(p,g);s+=box(9+(g-1)*19,y0+(p-1)*19,17,17,c||GR,c?CK.F[c]:'none',1.3,2)}if(fb)for(let r=0;r<2;r++)for(let i=0;i<14;i++){const c=colr(8+r,i+4);s+=box(9+(i+3)*19,y0+141+r*19,17,17,c||GR,c?CK.F[c]:'none',1.3,2)}return s};
+const ball=(x,y,r,s,c)=>o(x,y,r,c,CK.F[c],2.4)+T(x,y+4,s,c,12);
+const across=(s,c=R)=>arr(30,235,330,235,c,3)+T(180,258,s,c,13);
+const down=(s,c=B)=>arr(345,60,345,205,c,3)+T(352,285,s,c,12,'end');
+A["Early attempts"]=[
+["Dobereiner's triads","In a triad the middle atomic mass is about the average of the other two.",cell(60,30,'Li',B,56,52,'7')+cell(152,30,'Na',G,56,52,'23')+cell(244,30,'K',B,56,52,'39')+eq(112,'(7 + 39) ÷ 2 = 23',G,16)],
+["Newlands' octaves","When arranged by atomic weight, every eighth element was like the first.",['Li','Be','B','C','N','O','F','Na'].map((s,i)=>cell(8+i*43,150,s,i==0||i==7?R:N,40,38)+T(28+i*43,206,String(i+1),GR,11)).join("")+curve('M28 146Q180 95 329 146',R,2)+T(180,232,'1st and 8th are alike',R,13)],
+["Lothar Meyer","He plotted physical properties such as atomic volume and saw repeating peaks.",curve('M40 288l20 -30l20 22l25 -38l25 34l35 -42l35 38l45 -46l50 42',V)+L(40,292,320,292,N,2)]];
+A["Mendeleev"]=[
+["Arranged by atomic weight","Elements with similar properties fell in the same group.",[['H'],['Li','Na','K'],['Be','Mg','Ca'],['B','Al','?'],['C','Si','?']].map((col,i)=>col.map((s,j)=>cell(30+i*62,30+j*46,s,s=='?'?R:[N,B,G,O,V][i],56,42)).join("")).join("")],
+["The gaps","He left blank places and predicted them. Eka-aluminium turned out to be gallium and eka-silicon germanium.",tag(90,210,130,'eka-Al',R,15)+tag(270,210,130,'Ga (found)',G,15)+arr(158,206,202,206)+tag(90,260,130,'eka-Si',R,15)+tag(270,260,130,'Ge (found)',G,15)+arr(158,256,202,256)]];
+A["Modern law"]=[
+["Moseley's X rays","A graph of √ν of X rays against atomic number is a straight line.",axes(60,30,240,120,'atomic number Z','√ν')+L(70,140,285,45,R,3)+[[95,129],[130,113],[170,96],[215,76],[255,58]].map(([x,y])=>dot(x,y,B,4)).join("")],
+["The modern periodic law","Properties of elements are periodic functions of their atomic numbers.",['H|1','He|2','Li|3','Be|4'].map((s,i)=>{const [a,z]=s.split('|');return box(45+i*70,210,60,60,N,CK.F[[N,V,B,G][i]],2)+T(75+i*70,245,a,N,20)+T(56+i*70,224,z,R,11)}).join("")+arr(50,290,310,290,R)]];
+A["Layout"]=[
+["7 periods, 18 groups","Periods are the horizontal rows and groups are the vertical columns.",table((p,g)=>p==3?O:g==17?R:null,45)+T(180,28,'group 1 to 18',R,13)+T(90,240,'period 3',O,13)+T(312,240,'group 17',R,13)],
+["f block below","Lanthanoids and actinoids are written in two separate rows at the bottom.",T(180,262,'lanthanoids and actinoids',V,13)+L(66,181,332,181,V,1.4)]];
+const blk=(p,g)=>p>7?V:g<=2?B:g>=13?G:O;
+A["Blocks"]=[
+["s and p blocks","s block is groups 1 and 2. p block is groups 13 to 18.",table((p,g)=>p<8&&(g<=2)?B:p<8&&g>=13?G:null,40,false)+T(27,30,'s',B,18)+T(285,30,'p',G,18)],
+["d and f blocks","d block is groups 3 to 12, and f block is the two rows below.",table((p,g)=>p>7?V:g>2&&g<13?O:null,40)+T(140,90,'d',O,20)+T(340,208,'f',V,18)]];
+A["Names beyond 100"]=[
+["Digit roots","Each digit of the atomic number has a root.",['0 nil','1 un','2 bi','3 tri','4 quad','5 pent','6 hex','7 sept','8 oct','9 enn'].map((s,i)=>tag(72+(i%3)*108,35+Math.floor(i/3)*38,96,s,[B,G,O][i%3],13)).join("")],
+["Build the name","Element 104: un + nil + quad + ium gives Unnilquadium, symbol Unq.",['1','0','4'].map((d,i)=>cell(60+i*90,180,d,N,60,44)+arr(90+i*90,228,90+i*90,244)+T(90+i*90,262,['un','nil','quad'][i],R,16)).join("")+eq(292,'+ ium = Unnilquadium (Unq)',G,15)]];
+A["Atomic radius"]=[
+["Across a period","The nuclear charge rises while the shell stays the same, so atoms shrink.",[['Li',34],['Be',27],['B',23],['C',20],['N',18],['O',17],['F',16]].reduce((a,[s,r])=>{a.x+=r;a.h+=ball(a.x,70,r,s,B);a.x+=r+6;return a},{x:6,h:''}).h+arr(30,125,320,125,R,3)+T(180,145,'radius decreases →',R,13)],
+["Down a group","A new shell is added each time, so atoms grow.",[['Li',18,60],['Na',24,135],['K',31,220]].map(([s,r,x])=>ball(x,215,r,s,G)).join("")+arr(40,265,300,265,B,3)+T(180,286,'down the group: radius increases',B,13)]];
+A["Ionic radius"]=[
+["Cation is smaller","Na loses its outer shell to become Na⁺.",ball(80,70,46,'Na',B)+arr(140,70,200,70)+ball(240,70,27,'Na⁺',B)+T(170,58,'−e⁻',R,12)],
+["Anion is larger","Cl gains an electron, so repulsion makes Cl⁻ bigger.",ball(80,175,30,'Cl',G)+arr(125,175,190,175)+ball(250,175,48,'Cl⁻',G)+T(157,163,'+e⁻',R,12)],
+["Isoelectronic ions","O²⁻, F⁻, Na⁺ and Mg²⁺ all have 10 electrons. More protons pull them smaller.",[['O²⁻',34,50],['F⁻',30,135],['Na⁺',23,215],['Mg²⁺',19,290]].map(([s,r,x])=>ball(x,265,r,s,V)).join("")]];
+A["Kinds of radius"]=[
+["Covalent radius","Half the distance between the nuclei of two bonded atoms.",o(68,80,40,G,'#d5f1e4')+o(122,80,40,G,'#d5f1e4')+dot(68,80)+dot(122,80)+L(68,135,122,135,R)+L(68,128,68,142,R)+L(122,128,122,142,R)+T(95,158,'d, r = d/2',R,12)],
+["Metallic radius","Half the distance between neighbouring nuclei in a metal.",[0,1,2].map(i=>[0,1].map(j=>o(215+i*46,55+j*46,23,O,'#ffe8bd')+dot(215+i*46,55+j*46)).join("")).join("")+T(261,158,'metal lattice',O,12)],
+["van der Waals radius","Half the distance between nuclei of two atoms that touch but are not bonded. It is the largest.",o(105,235,40,V,'#e5dafd')+o(105,235,54,V,'none',1.4)+o(213,235,40,V,'#e5dafd')+o(213,235,54,V,'none',1.4)+dot(105,235)+dot(213,235)+L(105,235,213,235,R,1.6)+T(315,240,'r largest',R,12)]];
+A["Ionisation enthalpy"]=[
+["Removing an electron","Energy must be supplied to pull an electron out of a gaseous atom.",at(80,80,'Na',B,32)+o(80,80,48,GR,'none',1.6)+dot(128,80,B,7)+arr(140,80,205,80,R)+dot(220,80,B,7)+T(170,66,'+ energy',R,12)+T(290,85,'Na⁺ + e⁻',N,15)],
+["The trend","It rises across a period and falls down a group.",table((p,g)=>g==1&&p==7?G:g==18&&p==1?R:null,110,false)+across('increases →')+down('decreases down',B)]];
+A["Electron gain enthalpy"]=[
+["Adding an electron","A halogen releases much energy when it gains one electron.",dot(40,80,B,7)+arr(55,80,100,80)+at(140,80,'Cl',G,32)+arr(182,80,232,80)+at(272,80,'Cl⁻',G,36)+T(208,66,'− energy',R,12)],
+["Cl beats F","Fluorine is so small that the new electron is repelled more. So chlorine releases more energy.",ball(100,200,22,'F',O)+ball(250,200,34,'Cl',G)+[[89,185],[112,186],[90,215],[112,214]].map(([x,y])=>dot(x,y,B,3)).join("")+tag(100,265,120,'−328 kJ/mol',O,13)+tag(250,265,120,'−349 kJ/mol',G,13)]];
+A["Electronegativity"]=[
+["Pull on shared electrons","In HF the shared pair sits closer to fluorine.",at(90,80,'H',B,24)+o(225,80,46,G,'none',1)+at(225,80,'F',G,34)+L(114,80,191,80,GR,1.6)+dot(172,72,R,5)+dot(172,88,R,5)+T(90,135,'δ+',B,18)+T(225,148,'δ−',G,18)],
+["The trend","It rises across a period and falls down a group. Fluorine is highest, 4.0.",table((p,g)=>p==2&&g==17?R:null,110,false)+T(312,100,'F = 4.0',R,13)+across('increases →')+down('decreases down',B)]];
+A["Valence"]=[
+["Across a period","Valence with hydrogen rises from 1 to 4 and then falls to 0.",['Na|1','Mg|2','Al|3','Si|4','P|3','S|2','Cl|1','Ar|0'].map((s,i)=>{const [a,v]=s.split('|');return cell(6+i*44,40,a,[B,G,O,V][Math.min(i,7-i)],40,40)+box(14+i*44,170-v*20,24,v*20,R,CK.F[R],1.8,2)+T(26+i*44,190,v,R,14)}).join("")],
+["Down a group","All members of a group have the same number of outer electrons, so the same valence.",['Li','Na','K','Rb'].map((s,i)=>cell(60+i*64,220,s,B,54,42)+T(87+i*64,282,'1',R,15)).join("")]];
+A["Second period anomaly"]=[
+["Small and crowded","A second period atom is small and has only 2s and 2p orbitals, with no d orbitals.",at(95,90,'B',O,22)+[0,1,2,3].map(i=>{const a=i*1.5708;return bond(95,90,95+62*Math.cos(a),90+62*Math.sin(a),1,N,20)+at(95+62*Math.cos(a),90+62*Math.sin(a),'F',G,14)}).join("")+T(95,185,'BF₄⁻: maximum 4',O,13)],
+["Third period can do more","Aluminium has 3d orbitals available, so it can form AlF₆³⁻.",at(262,90,'Al',V,22)+[0,1,2,3,4,5].map(i=>{const a=i*1.0472;return bond(262,90,262+68*Math.cos(a),90+68*Math.sin(a),1,N,20)+at(262+68*Math.cos(a),90+68*Math.sin(a),'F',G,13)}).join("")+T(262,185,'AlF₆³⁻: 6 bonds',V,13)+tag(180,250,250,'small size, high charge/radius',R,13)]];
+A["Reactivity and oxides"]=[
+["Losing and gaining","Metals on the left lose electrons; non-metals on the right gain them.",at(70,80,'Na',B,32)+dot(108,80,B,6)+arr(118,80,240,80,R)+at(285,80,'Cl',G,32)+T(70,135,'metal: loses',B,12)+T(285,135,'non-metal: gains',G,12)],
+["Oxides across period 3","They change from basic through amphoteric to acidic.",['Na₂O','MgO','Al₂O₃','SiO₂','P₄O₁₀','SO₃','Cl₂O₇'].map((s,i)=>box(5+i*50,190,47,40,i<2?B:i==2?V:R,CK.F[i<2?B:i==2?V:R],2,6)+T(28+i*50,215,s,N,11)).join("")+T(55,255,'basic',B,13)+T(128,255,'amphoteric',V,12)+T(280,255,'acidic',R,13)+arr(20,278,340,278,GR)]];
+return A})();
+DRAW.thermochem=(()=>{const {N,G,O,R,V,B,Y,GR,P,L,el,o,T,lb,arr}=SKT;const {at,dot,bond,box,beaker,pts,axes,curve,eq,tag}=CK;const A={};
+const flame=(x,y)=>P(`M${x} ${y}c-18 -6 -14 -26 0 -42c2 14 18 18 14 30c-2 8 -8 12 -14 12Z`,R,2,'#ffd166');
+const piston=(x,y,h,n)=>P(`M${x} ${y}V${y+130}H${x+90}V${y}`,N,2.8)+box(x+4,y+h,82,12,N,'#eef1fa',2,2)+L(x+45,y+h,x+45,y+h-26,N,5)+pts(n,x+8,y+h+18,74,104-h,B,5);
+const lvl=(x1,x2,y,t,c=N)=>L(x1,y,x2,y,c,3)+T((x1+x2)/2,y-7,t,c,12);
+A["System and surroundings"]=[
+["System and surroundings","The reaction mixture is the system. Everything outside it is the surroundings.",beaker(120,50,110,100,.6,O)+pts(8,128,105,94,40,O,5)+lb(300,70,'system',210,115,O)+lb(55,50,'surroundings',80,100,V)],
+["Open, closed, isolated","Open exchanges matter and energy, closed only energy, isolated neither.",beaker(25,190,70,60,.6,B)+arr(60,185,60,162,G)+arr(98,220,118,205,R)+T(60,272,'open',G,13)+beaker(145,190,70,60,.6,B)+L(140,186,220,186,N,5)+arr(218,220,238,205,R)+T(180,272,'closed',O,13)+box(262,182,80,76,N,'#eef1fa',5,10)+beaker(275,195,54,50,.6,B)+T(302,272,'isolated',R,13)]];
+A["State functions"]=[
+["Two paths, same change","Internal energy depends only on where you start and end, not on the road taken.",dot(60,120,B,7)+T(45,145,'state A',B,13)+dot(300,45,R,7)+T(310,30,'state B',R,13)+curve('M60 120C90 20 210 10 300 45',G)+curve('M60 120C150 160 270 150 300 45',O)+T(150,22,'path 1',G,12)+T(230,148,'path 2',O,12)],
+["State and path functions","p, V, T and U are state functions. Heat q and work w depend on the path.",tag(92,210,150,'state: p V T U H',G,13)+tag(268,210,150,'path: q and w',R,13)+eq(260,'ΔU = U(B) − U(A)',N,17)]];
+A["First law"]=[
+["Heat and work","Heat entering the system and work done on it both raise its internal energy.",box(125,70,110,100,N,'#d9e6ff')+T(180,125,'system, U',B,14)+arr(45,120,120,120,R,4)+T(70,105,'q (+)',R,15)+flame(45,160)+arr(180,25,180,66,G,4)+T(225,40,'w (+)',G,15)],
+["The equation","Energy is only transferred, never created or destroyed.",tag(180,230,190,'ΔU = q + w',V,22)]];
+A["Expansion work"]=[
+["Gas pushes the piston","When the gas expands against an outside pressure, it does work and loses energy.",piston(50,20,70,8)+piston(220,20,35,8)+arr(150,90,205,90,R)+arr(265,8,265,28,GR)+T(95,172,'small V',N,12)+T(265,172,'larger V',N,12)],
+["The formula","The sign is negative because the system does the work. Into vacuum the outside pressure is zero, so w = 0.",tag(180,215,200,'w = − pₑₓ ΔV',R,18)+eq(260,'reversible: w = −2.303 nRT log(Vf/Vi)',N,13)+eq(285,'free expansion: w = 0',G,14)]];
+A["Enthalpy"]=[
+["Constant pressure","An open flask stays at atmospheric pressure. Heat exchanged here is ΔH.",P('M80 40v35l-40 75q-4 10 8 10h84q12 0 8 -10l-40 -75v-35',N,2.6)+pts(5,62,120,70,35,O,5)+arr(150,120,195,120,R)+T(170,108,'heat',R,12)+tag(270,120,110,'ΔH = qₚ',R,16)],
+["Constant volume","In a sealed rigid vessel no expansion work is possible, so heat equals ΔU.",box(45,190,90,80,N,'#eef1fa',6,10)+pts(6,55,200,70,60,B,5)+arr(150,230,195,230,R)+tag(270,230,110,'ΔU = qᵥ',B,16)+eq(292,'H = U + pV',V,15)]];
+A["ΔH and ΔU"]=[
+["Count the gas moles","In N₂ + 3H₂ → 2NH₃, four moles of gas become two, so Δn(g) = −2.",[0,1,2,3].map(i=>o(35+i*30,70,13,i?B:G,CK.F[i?B:G])).join("")+arr(160,70,215,70)+[0,1].map(i=>o(250+i*40,70,17,V,CK.F[V])).join("")+T(80,115,'4 mol gas',B,13)+T(270,115,'2 mol gas',V,13)],
+["The relation","Only gases matter, since solids and liquids hardly change volume.",tag(180,185,240,'ΔH = ΔU + Δn(g) RT',R,17)+eq(235,'Δn(g) = gas products − gas reactants',N,13)+eq(270,'here ΔH = ΔU − 2RT',G,15)]];
+A["Heat capacity"]=[
+["Same heat, different rise","Water needs far more heat than iron for the same temperature rise.",beaker(50,40,80,80,.7,B)+flame(90,165)+box(230,75,80,45,GR,'#eef0f6')+flame(270,165)+T(90,190,'water: slow rise',B,12)+T(270,190,'iron: fast rise',N,12)],
+["Three kinds","C is for the whole sample, molar heat capacity for one mole, specific heat for one gram.",tag(180,225,150,'q = C ΔT',R,18)+eq(265,'per mole: Cₘ = C / n',V,13)+eq(288,'per gram: c = C / m',G,13)]];
+A["Cp and Cv"]=[
+["Constant volume","All the heat raises the temperature.",box(45,50,90,90,N,'#eef1fa',5,8)+pts(6,55,60,70,70,B,6)+flame(90,192)+T(90,215,'Cv',B,16)],
+["Constant pressure","Some heat also does work in pushing the piston, so more heat is needed.",piston(225,10,45,6)+flame(270,192)+arr(330,85,330,45,G)+T(270,215,'Cp (larger)',R,16)+tag(180,265,230,'Cp − Cv = R (1 mol gas)',V,15)]];
+A["Calorimetry"]=[
+["Bomb calorimeter","The sample burns in a closed steel bomb under water. Volume is constant, so it gives ΔU.",box(30,50,150,140,N,'none',3,8)+box(34,80,142,106,B,'#d9e6ff',1,4)+el(105,135,32,40,N,'#eef0f6',4)+flame(105,158)+L(155,30,155,130,R,4)+L(105,95,105,30,N,2)+T(155,22,'thermometer',R,11)+T(75,26,'wires',N,11)+T(105,210,'bomb: ΔU',N,13)],
+["Coffee cup calorimeter","An insulated cup at atmospheric pressure gives ΔH.",P('M230 75l12 110q1 8 10 8h56q9 0 10 -8l12 -110',N,3,'#fff1b8')+box(246,120,68,66,B,'#d9e6ff',1,3)+L(225,75,335,75,N,5)+L(262,40,262,160,R,4)+L(296,40,296,170,N,2)+T(280,210,'cup: ΔH',N,13)+tag(180,260,300,'heat lost = heat gained by water + vessel',G,12)]];
+A["Standard enthalpies"]=[
+["Formation","One mole of a compound is made from its elements in their standard states.",box(20,40,46,34,GR,'#eef0f6')+T(43,62,'C(s)',N,13)+T(84,62,'+',N,18)+bond(110,57,136,57,2,R,10)+at(110,57,'O',R,11)+at(136,57,'O',R,11)+arr(165,57,215,57)+bond(235,57,270,57,2,N,11)+bond(270,57,305,57,2,N,11)+at(270,57,'C',N,13)+at(235,57,'O',R,13)+at(305,57,'O',R,13)+eq(105,'ΔfH° (CO₂) = −393.5 kJ/mol',G,14)],
+["Combustion","One mole of a substance burns completely in oxygen.",flame(60,195)+T(60,215,'CH₄',N,13)+arr(95,170,140,170)+T(230,175,'CO₂ + 2H₂O + heat',N,14)+eq(245,'ΔcH° = −890 kJ/mol',R,16)+eq(280,'standard state: pure substance at 1 bar',N,12)]];
+A["Hess law"]=[
+["Two routes","Carbon can burn to CO₂ directly, or first to CO and then to CO₂.",tag(80,45,110,'C + O₂',N,14)+tag(280,45,110,'CO₂',G,14)+tag(180,140,130,'CO + ½O₂',O,14)+arr(140,40,220,40,R,3)+T(180,28,'ΔH = −393.5',R,13)+arr(75,62,140,118,B,3)+arr(220,118,282,62,B,3)+T(60,103,'−110.5',B,13)+T(300,103,'−283.0',B,13)],
+["Same total","The two steps add up to the direct value, whatever the route.",eq(215,'(−110.5) + (−283.0) = −393.5 kJ',G,15)+tag(180,265,260,'reverse a reaction: flip the sign',V,13)]];
+A["Bond and other enthalpies"]=[
+["Break, then make","Energy is taken in to break bonds and given out when new bonds form.",lvl(30,110,200,'H₂ + Cl₂',B)+lvl(140,220,50,'2H + 2Cl (atoms)',R)+lvl(250,330,260,'2HCl',G)+arr(112,197,158,55,R,3)+arr(207,55,264,258,G,3)+T(85,110,'break: +',R,12)+T(285,140,'make: −',G,12)],
+["Formula","For gases: reaction enthalpy = bonds broken minus bonds formed.",tag(180,288,300,'ΔrH = Σ broken − Σ formed',V,15)]];
+A["Bond enthalpy"]=[
+["Breaking a bond","436 kJ is needed to break one mole of H–H bonds.",bond(45,70,100,70,1,N,18)+at(45,70,'H',B,20)+at(100,70,'H',B,20)+arr(135,70,200,70,R,3)+at(240,70,'H',B,20)+at(310,70,'H',B,20)+T(166,56,'+436 kJ',R,13)],
+["Making a bond","The same amount is released when the bond forms.",at(45,150,'H',B,20)+at(100,150,'H',B,20)+arr(135,150,200,150,G,3)+bond(245,150,300,150,1,N,18)+at(245,150,'H',B,20)+at(300,150,'H',B,20)+T(166,136,'−436 kJ',G,13)],
+["For a reaction","Add the reactant bond enthalpies and subtract the product ones.",tag(180,240,320,'ΔrH = Σ(reactants) − Σ(products)',V,15)]];
+A["Entropy"]=[
+["Order to disorder","A solid is ordered, a gas is spread out. Entropy of the gas is much higher.",box(25,40,90,90,N)+[0,1,2,3].map(i=>[0,1,2,3].map(j=>o(46+i*16,62+j*16,7,B,'#d9e6ff',1.8)).join("")).join("")+box(135,40,90,90,N)+pts(12,140,45,80,80,G,6)+box(245,40,90,90,N)+pts(6,250,45,80,80,O,6)+T(70,155,'solid: low S',B,12)+T(180,155,'liquid',G,12)+T(290,155,'gas: high S',O,12)+arr(40,175,320,175,R,3)],
+["Spontaneous change","A spontaneous process increases the entropy of the system and surroundings together.",tag(180,240,300,'ΔS(total) = ΔS(sys) + ΔS(surr) > 0',R,13)]];
+A["Gibbs energy"]=[
+["Two factors","Gibbs energy combines enthalpy and entropy.",tag(180,50,160,'G = H − TS',V,18)+tag(180,105,200,'ΔG = ΔH − TΔS',R,18)],
+["Read the sign","Negative ΔG: spontaneous. Zero: equilibrium. Positive: not spontaneous.",P('M30 180Q100 185 180 270Q260 200 330 195',N,3)+at(60,168,'',G,11)+arr(78,175,120,205,G,3)+dot(180,252,O,7)+T(70,150,'ΔG < 0: rolls down',G,12)+T(180,290,'ΔG = 0: equilibrium',O,12)+T(295,175,'ΔG > 0: no',R,12)]];
+A["Equilibrium"]=[
+["Forward and backward","At equilibrium both rates are equal and ΔrG is zero.",tag(70,60,90,'A',B,18)+tag(290,60,90,'B',G,18)+arr(125,48,235,48,N,3)+arr(235,66,125,66,N,3)],
+["Link with K","A large negative ΔrG° gives a large equilibrium constant.",tag(180,140,230,'ΔrG° = − RT ln K',V,18)+eq(185,'ΔrG = ΔrG° + RT ln Q',N,15)+tag(180,240,280,'ΔrG° < 0 → K > 1: products favoured',G,13)+tag(180,282,280,'ΔrG° > 0 → K < 1: reactants favoured',R,13)]];
+return A})();
+DRAW.solutions=(()=>{const {N,G,O,R,V,B,Y,GR,P,L,el,o,T,lb,arr}=SKT;const {at,dot,bond,box,beaker,pts,axes,curve,eq,tag}=CK;const A={};
+const sq=(x,y,w,h,f)=>box(x,y,w,h,N,f||'none',2.6,8);
+A["Solutions"]=[
+["Solute and solvent","The solute dissolves in the solvent to give one uniform phase.",beaker(30,60,80,90,.6,B)+pts(6,38,115,64,30,O,5)+T(70,175,'solute + solvent',N,12)+arr(130,105,190,105)+beaker(220,60,100,100,.75,B)+pts(12,230,95,80,60,O,5)+T(270,185,'solution (uniform)',G,12)],
+["Which is which","The part present in larger amount is usually the solvent.",lb(70,240,'solute: less',235,130,O)+lb(270,270,'solvent: more',285,145,B)]];
+A["Concentration by mass and volume"]=[
+["Mass percentage","10% glucose means 10 g of glucose in 100 g of solution.",beaker(40,40,90,110,.75,B)+pts(10,50,75,70,65,O,5)+T(85,175,'100 g solution',B,12)+tag(255,70,170,'10 g solute',O,14)+tag(255,120,170,'90 g solvent',B,14)],
+["Volume percentage and ppm","Volume % is used for liquid pairs. ppm is used for very small amounts.",tag(180,215,280,'vol % = V solute ÷ V solution × 100',V,13)+tag(180,265,280,'ppm = part ÷ whole × 10⁶',G,14)]];
+A["Molarity, molality, mole fraction"]=[
+["Molarity","Moles of solute in one litre of solution.",P('M70 20v50l-35 70q-4 12 12 12h80q16 0 12 -12l-35 -70v-50',N,2.6)+P('M46 120h82l12 22q2 8 -8 8h-90q-10 0 -8 -8Z',B,1.4,'#d9e6ff')+L(70,45,92,45,R,2.6)+T(135,48,'1 L mark',R,11)+tag(260,100,150,'M = n / V(L)',B,16)],
+["Molality","Moles of solute in one kilogram of solvent. It does not change with temperature.",P('M45 240h90l-12 -40h-66Z',O,2.6,'#ffe8bd')+T(90,228,'1 kg',O,13)+tag(260,215,150,'m = n / kg',G,16)],
+["Mole fraction","Share of one part among all the moles. The fractions add to 1.",tag(180,282,260,'x(A) = n(A) / (n(A) + n(B))',V,13)]];
+A["Solubility"]=[
+["Like dissolves like","Salt dissolves in water but oil does not.",beaker(40,30,80,95,.7,B)+pts(10,50,70,60,48,O,4)+T(80,148,'salt + water: mixes',G,11)+beaker(230,30,80,95,.7,B)+box(232,52,76,22,Y,'#fff1b8',1.4,3)+T(270,148,'oil + water: layers',R,11)],
+["Saturated solution","When no more can dissolve, dissolving and crystallising go on at equal rates.",beaker(125,170,110,100,.75,B)+pts(6,138,200,84,40,O,5)+pts(9,135,250,90,14,O,6)+arr(150,255,150,225,G)+arr(210,225,210,255,R)+T(60,235,'dissolving',G,12)+T(295,235,'crystallising',R,12)]];
+A["Gases in liquids"]=[
+["More pressure","Pushing the piston puts more gas molecules into the liquid.",[[30,70,3],[220,110,9]].map(([x,h,n])=>P(`M${x} 15v160h110v-160`,N,2.8)+box(x+4,h-30,102,10,N,'#eef1fa',2,2)+box(x+3,h,104,172-h,B,'#d9e6ff',1,2)+pts(7,x+8,h-18,94,14,O,4)+pts(n,x+8,h+12,94,150-h,O,4)).join("")+arr(160,80,200,80,R)+T(85,195,'low p',N,12)+T(275,195,'high p',R,12)],
+["Henry's law","The amount of dissolved gas rises in proportion to the pressure.",tag(90,250,130,'p = KH · x',V,17)+axes(210,205,120,70,'x','p')+L(212,273,320,215,R,3)]];
+A["Henry's law in life"]=[
+["Soft drinks","CO₂ is sealed in at high pressure. Opening the bottle lets it bubble out.",P('M60 30h30v30q22 12 22 36v70q0 8 -8 8H48q-8 0 -8 -8V96q0 -24 20 -36Z',N,2.8,'#ffe8bd')+pts(12,48,100,54,60,R,3.5)+box(58,20,34,10,R,'#fbd3de',2,2)+T(75,195,'soda bottle',O,12)],
+["Divers and mountains","Deep divers dissolve extra N₂ and can get the bends. At great heights blood holds less oxygen.",P('M190 70q30 -16 60 0t60 0t40 0',B,3)+at(275,115,'',N,12)+L(275,127,275,160,N,3)+L(275,140,252,150,N,3)+L(275,140,298,150,N,3)+pts(5,292,75,50,30,B,4)+T(275,195,'diver: bends',B,12)+P('M60 285l70 -80l35 40l30 -30l60 70Z',GR,2.8,'#eef0f6')+T(290,265,'high altitude:',R,12)+T(290,282,'low O₂',R,12)]];
+A["Raoult's law"]=[
+["Vapour above a solution","Each volatile liquid gives a partial pressure equal to its mole fraction times its pure vapour pressure.",sq(25,25,120,140)+box(28,100,114,62,B,'#d9e6ff',1,3)+pts(8,32,105,106,50,B,5)+pts(5,32,35,106,55,B,5)+tag(255,60,170,'p₁ = x₁ p₁°',B,16)+tag(255,110,170,'p = p₁ + p₂',V,16)],
+["Non-volatile solute","Solute particles take up part of the surface, so fewer solvent molecules escape.",sq(25,180,120,110)+box(28,230,114,57,B,'#d9e6ff',1,3)+pts(5,32,240,106,40,B,5)+pts(5,32,232,106,16,O,6)+pts(2,32,188,106,35,B,5)+T(255,230,'vapour pressure',R,14)+T(255,250,'is lower',R,14)]];
+A["Ideal and non-ideal"]=[
+["Ideal solution","Total pressure is a straight line between the two pure values.",axes(50,30,110,100,'x','p')+L(52,100,155,45,G,3)+T(105,162,'ideal',G,13)],
+["Positive deviation","Weaker A–B attraction: pressure is higher than Raoult predicts.",axes(210,30,110,100,'x','p')+L(212,100,315,45,GR,1.6)+curve('M212 100Q245 35 315 45',R)+T(265,162,'positive',R,13)],
+["Negative deviation","Stronger A–B attraction: pressure is lower than Raoult predicts.",axes(130,180,110,90,'x','p')+L(132,248,235,195,GR,1.6)+curve('M132 248Q200 268 235 195',B)+T(185,297,'negative',B,13)]];
+A["Azeotropes"]=[
+["Constant boiling mixture","Ethanol and water near 95% ethanol boil together at one temperature.",P('M90 90v-45h30v45l35 55q8 26 -20 30h-60q-28 -4 -20 -30Z',N,2.8)+P('M58 145h94q10 26 -18 28h-58q-28 -2 -18 -28Z',V,1.4,'#e5dafd')+flame(105,215)+L(105,45,105,25,N,3)+P('M105 25h80l60 60',N,3)+beaker(220,100,60,60,.5,V)+T(255,185,'same make-up',V,12)],
+["Cannot separate","Liquid and vapour have the same composition, so simple distillation stops here.",tag(180,240,220,'liquid x = vapour y',R,16)+T(180,282,'95% ethanol + 5% water',N,13)]];
+function flame(x,y){return P(`M${x} ${y}c-18 -6 -14 -26 0 -42c2 14 18 18 14 30c-2 8 -8 12 -14 12Z`,R,2,'#ffd166')}
+A["What is colligative"]=[
+["Count, not kind","These properties depend only on how many solute particles there are.",beaker(35,30,100,100,.75,B)+pts(6,45,65,80,55,O,6)+beaker(225,30,100,100,.75,B)+pts(6,235,65,80,55,V,6)+T(85,152,'6 sugar',O,12)+T(275,152,'6 urea',V,12)+T(180,85,'=',G,30)],
+["The four properties","Lowering of vapour pressure, raising of boiling point, lowering of freezing point, osmotic pressure.",tag(92,200,165,'vapour pressure ↓',B,12)+tag(268,200,165,'boiling point ↑',R,12)+tag(92,250,165,'freezing point ↓',G,12)+tag(268,250,165,'osmotic pressure',V,12)]];
+A["Boiling and freezing"]=[
+["Boiling point rises","The solution must be heated more to boil.",box(45,25,16,110,N,'#fff',2.4,8)+L(53,128,53,40,R,7)+o(53,140,13,R,'#fbd3de')+T(120,50,'100 + ΔTb',R,14)+tag(260,90,150,'ΔTb = Kb m',R,16)],
+["Freezing point falls","The solution freezes at a lower temperature, as when salt melts ice on roads.",box(45,170,16,100,N,'#fff',2.4,8)+L(53,262,53,235,B,7)+o(53,275,13,B,'#d9e6ff')+T(120,240,'0 − ΔTf',B,14)+tag(260,215,150,'ΔTf = Kf m',B,16)+T(260,255,'water: Kb 0.52, Kf 1.86',N,11)]];
+A["Molar mass"]=[
+["Weigh and measure","Dissolve a known mass w₂ in w₁ of solvent and measure the change in temperature.",P('M45 110h70l-10 -28h-50Z',O,2.6,'#ffe8bd')+T(80,135,'w₂ g solute',O,12)+T(145,100,'+',N,22)+beaker(170,40,70,80,.7,B)+T(205,145,'w₁ g solvent',B,12)+box(290,30,14,90,N,'#fff',2.4,7)+L(297,112,297,70,R,6)+o(297,122,11,R,'#fbd3de')+T(297,150,'ΔT',R,13)],
+["Calculate","Rearrange the depression or elevation formula to get molar mass.",tag(180,225,300,'M₂ = K × w₂ × 1000 / (ΔT × w₁)',V,15)]];
+const utube=(x,y,l,r)=>P(`M${x} ${y}v100q0 20 20 20h80q20 0 20 -20v-100`,N,3)+box(x+4,y+l,40,112-l,B,'#d9e6ff',1,3)+box(x+76,y+r,40,112-r,B,'#d9e6ff',1,3)+L(x+60,y+50,x+60,y+118,V,3)+P(`M${x+60} ${y+55}v60`,GR,1);
+A["Osmosis"]=[
+["Membrane","Only solvent can pass through the semipermeable membrane.",utube(110,30,45,45)+pts(3,116,90,34,35,O,4)+pts(9,192,90,34,35,O,4)+lb(180,22,'membrane',170,80,V)+T(100,175,'dilute',B,12)+T(265,175,'concentrated',O,12)],
+["Flow","Solvent moves from the dilute side to the concentrated side, raising its level. The pressure that stops it is π.",arr(148,228,195,228,G,3)+T(172,215,'solvent',G,11)+tag(180,278,150,'π = CRT',R,17)]];
+const rbc=(x,y,r,s)=>s==2?P(`M${x} ${y-r}l8 8l12 -2l-4 12l10 8l-10 8l4 12l-12 -2l-8 8l-8 -8l-12 2l4 -12l-10 -8l10 -8l-4 -12l12 2Z`,R,2.4,'#fbd3de'):o(x,y,r,R,'#fbd3de',2.4)+o(x,y,r*.4,R,'none',1.4);
+A["Tonicity"]=[
+["Isotonic","Same osmotic pressure outside: the cell keeps its shape.",rbc(65,100,28,0)+arr(20,100,34,100,B)+arr(96,100,112,100,B)+T(65,165,'isotonic',G,13)],
+["Hypertonic","Saltier outside: water leaves and the cell shrinks.",rbc(180,100,22,2)+arr(198,70,216,52,B)+arr(162,70,144,52,B)+T(180,165,'hypertonic: shrinks',O,12)],
+["Hypotonic","More dilute outside: water enters and the cell swells.",rbc(300,100,42,1)+arr(300,30,300,55,B)+T(300,165,'hypotonic: swells',B,12)+tag(180,250,290,'0.9% NaCl is isotonic with blood',R,13)]];
+A["van't Hoff factor"]=[
+["Dissociation: i > 1","One NaCl unit gives two ions, so there are more particles.",at(60,60,'NaCl',G,26)+arr(100,60,150,60)+at(190,60,'Na⁺',B,20)+at(245,60,'Cl⁻',G,22)+T(312,66,'i ≈ 2',R,15)],
+["Association: i < 1","Two acetic acid molecules join in benzene, so there are fewer particles.",at(45,150,'A',O,18)+at(100,150,'A',O,18)+arr(130,150,180,150)+at(218,150,'A',O,18)+at(258,150,'A',O,18)+L(236,150,240,150,N,3)+T(312,156,'i ≈ 0.5',R,15)],
+["Formula","Observed molar mass is lower when particles split and higher when they join.",tag(180,240,280,'i = normal M / observed M',V,15)]];
+return A})();
+DRAW.echem=(()=>{const {N,G,O,R,V,B,Y,GR,P,L,el,o,T,lb,arr}=SKT;const {at,dot,bond,box,beaker,pts,axes,curve,eq,tag}=CK;const A={};
+const rod=(x,y,h,c,f)=>box(x,y,16,h,c,f,2.4,3);
+const meter=(x,y,s='V')=>o(x,y,17,N,'#fff',2.6)+T(x,y+5,s,N,14);
+const daniell=()=>beaker(30,110,110,110,.7,GR)+beaker(220,110,110,110,.7,B)+rod(60,90,110,GR,'#eef0f6')+rod(284,90,110,O,'#ffe8bd')+P('M68 90V40H163M197 40H292V90',N,2.4)+meter(180,40)+P('M112 150V100q0 -18 18 -18h100q18 0 18 18v50',V,11)+P('M112 150V100q0 -18 18 -18h100q18 0 18 18v50',V,6)+T(68,242,'Zn (anode −)',N,12)+T(292,242,'Cu (cathode +)',O,12)+T(98,215,'Zn²⁺',N,12)+T(262,215,'Cu²⁺',B,12);
+A["The Daniell cell"]=[
+["The cell","Zinc dips in zinc sulphate and copper in copper sulphate, joined by a wire and a salt bridge.",daniell()+T(180,100,'salt bridge',V,11)],
+["Electrons flow","Electrons leave zinc and travel through the wire to copper.",arr(95,28,150,28,R,2.6)+arr(210,28,262,28,R,2.6)+T(122,18,'e⁻',R,13)+eq(272,'Zn → Zn²⁺ + 2e⁻',N,13,90)+eq(272,'Cu²⁺ + 2e⁻ → Cu',O,13,268)+eq(294,'cell potential 1.1 V',G,13)]];
+A["Salt bridge and notation"]=[
+["Salt bridge","Its ions move into the two beakers and keep both solutions neutral.",daniell()+arr(130,70,105,70,G)+T(128,62,'anions',G,11)+arr(230,70,255,70,R)+T(232,62,'cations',R,11)],
+["Cell notation","Anode on the left, cathode on the right, double line for the salt bridge.",tag(180,285,260,'Zn | Zn²⁺ ‖ Cu²⁺ | Cu',V,17)]];
+A["Opposing an external voltage"]=[
+["External source","An outside voltage is applied against the cell.",[['Eext < 1.1 V','cell works',55,G,'Zn → Cu'],['Eext = 1.1 V','no current',145,O,'stops'],['Eext > 1.1 V','electrolytic',235,R,'reversed']].map(([a,b,y,c,d])=>tag(75,y,105,a,c,14)+arr(135,y-4,180,y-4,c)+T(250,y,b,c,15)).join("")],
+["Direction","Above 1.1 V the reaction runs backwards: copper dissolves and zinc deposits.",arr(70,270,180,270,G,3)+arr(290,270,200,270,R,3)+T(110,262,'e⁻ (cell)',G,12)+T(260,262,'e⁻ (forced)',R,12)]];
+A["Standard hydrogen electrode"]=[
+["Construction","A platinum plate in 1 M H⁺ with hydrogen gas at 1 bar bubbling over it.",beaker(100,110,150,140,.75,B)+P('M145 30v145h-14v30h60v-30h-14V30',N,2.8)+L(161,20,161,190,GR,3)+box(144,185,34,30,N,'#7d86a8',2,2)+pts(6,135,215,55,25,GR,4)+arr(95,70,142,70,G)+T(62,62,'H₂ gas',G,12)+T(62,78,'1 bar',G,12)+lb(305,190,'Pt plate',180,200,N)+T(175,278,'1 M H⁺',B,13)],
+["Zero by definition","Its potential is taken as zero, and other electrodes are compared with it.",tag(290,100,100,'E° = 0 V',R,15)]];
+A["Cell potential"]=[
+["Two half cells","Both values are written as reduction potentials.",L(80,200,165,200,N,3)+T(255,204,'Zn²⁺/Zn −0.76 V',N,12)+L(80,60,165,60,O,3)+T(255,64,'Cu²⁺/Cu +0.34 V',O,12)+L(80,130,165,130,GR,2)+T(255,134,'H⁺/H₂ 0 V',GR,12)+arr(60,200,60,60,R,3)+T(36,135,'1.1 V',R,13)],
+["Formula","Cathode minus anode. A positive result means the reaction is spontaneous.",tag(180,245,260,'E°cell = E°cathode − E°anode',V,15)+eq(285,'0.34 − (−0.76) = 1.10 V',G,16)]];
+A["The electrochemical series"]=[
+["The ladder","Higher E° means a better oxidising agent; lower E° means a better reducing agent.",[['F₂/F⁻','+2.87',30,G],['Ag⁺/Ag','+0.80',85,GR],['Cu²⁺/Cu','+0.34',130,O],['H⁺/H₂','0.00',170,N],['Zn²⁺/Zn','−0.76',215,V],['Li⁺/Li','−3.05',275,R]].map(([s,v,y,c])=>L(110,y,250,y,c,3)+T(100,y+4,s,c,12,'end')+T(260,y+4,v,c,12,'start')).join("")],
+["Which way","Reducing power grows down the list and oxidising power grows up it.",arr(322,265,322,35,G,3)+T(322,22,'oxidising',G,11)+arr(20,35,20,265,R,3)+T(40,292,'reducing',R,11)]];
+A["Nernst equation"]=[
+["Concentration matters","The potential changes when ion concentrations are not 1 M.",tag(180,50,300,'E = E° − (0.059/n) log Q',V,17)+T(180,95,'at 298 K',N,13)+tag(180,140,240,'Q = [products] / [reactants]',B,13)],
+["For Daniell cell","More Zn²⁺ lowers the voltage; more Cu²⁺ raises it.",eq(185,'Q = [Zn²⁺] / [Cu²⁺]',N,15)+axes(90,200,200,70,'log Q','E')+L(92,215,280,262,R,3)]];
+A["Equilibrium constant"]=[
+["A flat battery","As the cell runs, E falls. At equilibrium E = 0 and no current flows.",axes(60,30,240,120,'time','E')+curve('M62 45Q200 55 280 148',R)+dot(280,148,N,5)+T(285,120,'E = 0',N,13)],
+["Find K","Putting E = 0 and Q = K in the Nernst equation gives K.",tag(180,235,260,'E° = (0.059/n) log K',G,17)+eq(275,'large positive E° → very large K',N,13)]];
+A["Gibbs energy"]=[
+["Electrical work","The cell can do electrical work equal to the fall in Gibbs energy.",beaker(30,50,80,80,.6,B)+rod(62,30,80,O,'#ffe8bd')+P('M70 30V15H180v20',N,2.4)+o(180,55,20,Y,'#fff1b8')+P('M172 75h16v10h-16Z',N,2)+[...Array(8)].map((_,i)=>{const a=i*.785;return L(180+27*Math.cos(a),55+27*Math.sin(a),180+38*Math.cos(a),55+38*Math.sin(a),Y,2.4)}).join("")+arr(225,70,265,70,R)+T(310,75,'work',R,15)],
+["Formula","n is moles of electrons and F is 96487 C per mole.",tag(180,190,200,'ΔG = − nFE',R,18)+tag(180,240,200,'ΔG° = − nFE°',V,18)+eq(285,'positive E → negative ΔG → spontaneous',G,12)]];
+A["Resistance to conductivity"]=[
+["Conductivity cell","Two platinum plates of area A, a distance l apart, dip in the solution.",beaker(90,40,180,120,.75,B)+box(130,75,8,65,N,'#7d86a8',2,2)+box(222,75,8,65,N,'#7d86a8',2,2)+P('M134 75V20h40M226 75V20h-40',N,2.4)+meter(180,22,'R')+arr(140,150,220,150,R)+arr(220,150,140,150,R)+T(180,184,'l',R,16)+lb(315,110,'area A',230,105,N)+pts(10,145,85,70,55,O,4)],
+["The terms","Conductance is the reverse of resistance. Conductivity uses the cell constant l/A.",tag(100,225,120,'G = 1/R',B,16)+tag(260,225,140,'κ = G × l/A',G,16)+eq(270,'unit of G: siemens',N,13)]];
+A["Molar conductivity"]=[
+["Per mole of electrolyte","Conductivity divided by concentration.",tag(180,45,260,'Λm = κ × 1000 / M',V,18)+T(180,88,'unit: S cm² mol⁻¹',N,13)],
+["On dilution","Molar conductivity rises on dilution: gently for strong electrolytes, steeply for weak ones.",axes(70,120,230,140,'√c','Λm')+L(74,145,285,200,G,3)+curve('M74 135C80 225 140 245 285 252',R)+T(235,170,'strong (KCl)',G,12)+T(200,232,'weak (acetic acid)',R,12)]];
+A["Kohlrausch's law"]=[
+["Independent ions","At infinite dilution each ion contributes its own fixed share.",at(70,60,'H⁺',R,24)+arr(100,60,160,60,R)+T(130,45,'λ° H⁺',R,12)+at(290,60,'Ac⁻',B,26)+arr(258,60,200,60,B)+T(230,45,'λ° Ac⁻',B,12)+tag(180,130,260,'Λ°m = λ°(+) + λ°(−)',V,16)],
+["Weak electrolytes","Combine strong electrolytes to get the value for acetic acid.",tag(180,195,300,'Λ° CH₃COOH =',N,14)+eq(235,'Λ°(CH₃COONa) + Λ°(HCl)',G,15)+eq(262,'− Λ°(NaCl)',R,15)]];
+A["Faraday's laws"]=[
+["Electroplating","Current deposits metal on the cathode. More charge gives more metal.",beaker(70,70,220,110,.75,B)+rod(110,50,100,O,'#ffe8bd')+rod(234,50,100,GR,'#eef0f6')+P('M118 50V25h40M242 50V25h-40',N,2.4)+box(158,12,44,26,N,'#fff',2.4,4)+T(180,30,'− +',N,14)+arr(215,115,140,115,O)+T(180,105,'Cu²⁺',B,13)+T(92,205,'cathode −',O,12)+T(270,205,'anode +',N,12)],
+["The law","Charge is current times time. One faraday is one mole of electrons.",tag(90,245,110,'Q = I t',B,16)+tag(260,245,160,'1 F = 96487 C',V,14)+tag(180,287,240,'m = M I t / (n F)',R,16)]];
+A["Products of electrolysis"]=[
+["Molten sodium chloride","Na⁺ gains electrons at the cathode; Cl⁻ loses them at the anode.",beaker(60,60,240,130,.75,O)+rod(100,30,120,N,'#7d86a8')+rod(244,30,120,N,'#7d86a8')+at(150,140,'Na⁺',B,16)+arr(134,140,120,140,B)+at(210,110,'Cl⁻',G,16)+arr(226,110,240,110,G)+pts(5,262,70,30,30,G,4)+T(108,22,'cathode −',B,12)+T(252,22,'anode +',G,12)],
+["Which ion wins","The product depends on E° and overpotential. In brine, H₂ forms at the cathode and Cl₂ at the anode.",tag(180,235,290,'cathode: reduction',B,14)+tag(180,280,290,'anode: oxidation',G,14)]];
+A["Electrode material"]=[
+["Inert electrodes","Platinum or graphite only carry electrons and do not change.",beaker(30,60,110,110,.7,B)+rod(60,40,100,N,'#7d86a8')+rod(94,40,100,N,'#7d86a8')+pts(5,52,90,70,60,GR,4)+T(85,195,'Pt / graphite',N,12)+T(85,212,'gas comes off',GR,11)],
+["Active electrodes","The metal itself dissolves or grows, as in copper refining.",beaker(220,60,110,110,.7,B)+rod(244,40,100,O,'#ffe8bd')+box(286,40,28,100,O,'#ffe8bd',2.4,3)+arr(264,110,282,110,O)+T(275,195,'copper anode wears',O,12)+T(275,212,'cathode grows',O,11)]];
+A["Primary and secondary cells"]=[
+["Dry cell","A primary cell: used once. It has a zinc container and a carbon rod.",box(40,40,90,150,N,'#eef0f6',3,10)+box(52,55,66,125,O,'#ffe8bd',2,6)+box(76,25,18,140,N,'#4b5578',2,3)+T(85,18,'+',R,16)+lb(175,60,'carbon rod',92,75,N)+lb(175,110,'MnO₂ paste',108,115,O)+lb(175,160,'Zn can (−)',130,160,N)],
+["Lead storage battery","A secondary cell: it can be recharged. Lead and lead dioxide plates sit in sulphuric acid.",box(200,200,140,80,N,'#fbd3de',3,6)+[0,1,2,3,4,5].map(i=>box(212+i*21,190,10,75,N,i%2?'#7d86a8':'#8a5a2b',1.8,2)).join("")+T(270,297,'Pb | PbO₂ | H₂SO₄',R,12)+tag(90,250,150,'rechargeable',G,14)]];
+A["Fuel cells"]=[
+["H₂–O₂ fuel cell","Hydrogen enters at the anode and oxygen at the cathode. The gases keep being supplied.",box(70,70,220,120,N,'#fff',3,6)+box(120,75,20,110,N,'#7d86a8',2,2)+box(220,75,20,110,N,'#7d86a8',2,2)+box(143,76,74,108,B,'#d9e6ff',1,2)+arr(30,100,110,100,G,3)+T(40,90,'H₂',G,15)+arr(330,100,250,100,R,3)+T(320,90,'O₂',R,15)+P('M130 75V35H230V75',N,2.4)+meter(180,35,'V')+arr(180,185,180,225,B,3)+T(180,245,'water',B,14)],
+["Overall","Only water is produced, with high efficiency and little pollution.",tag(180,282,230,'2H₂ + O₂ → 2H₂O',V,16)]];
+A["Corrosion"]=[
+["Rusting of iron","A drop of water on iron behaves like a tiny cell.",box(30,140,300,60,N,'#c3cbe0',3,4)+P('M80 140q100 -150 200 0Z',B,3,'#d9e6ff')+T(180,180,'iron',N,15)+lb(60,45,'water drop',130,90,B)],
+["Anode and cathode","Iron dissolves at the centre; oxygen is reduced at the edge. Electrons move through the metal.",dot(175,138,R,7)+T(175,125,'anode: Fe → Fe²⁺',R,12)+dot(92,137,G,6)+dot(268,137,G,6)+arr(180,160,255,160,O)+T(225,155,'e⁻',O,13)+T(285,105,'O₂ + H⁺',G,12)+arr(285,110,270,132,G)+eq(235,'cathode: O₂ reduced to water',G,13)+tag(180,278,230,'rust: Fe₂O₃·xH₂O',O,15)]];
 return A})();
 /* physics: formula, definition, real life example for every topic */
 const PHY={
