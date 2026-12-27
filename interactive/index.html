@@ -6909,6 +6909,11 @@ const arrow=(c,x1,y1,x2,y2,col,w=4)=>{const a=Math.atan2(y2-y1,x2-x1);c.strokeSt
 /* blocks */
 const title=(t,sub)=>{const a=wrap(t,900,42,700),h=a.length*54+(sub?36:0)+34;return{h:h+16,d(c,y){const g=c.createLinearGradient(20,0,980,0);g.addColorStop(0,'#14224f');g.addColorStop(1,'#5b3fc4');rr(c,20,y,960,h,22);c.fillStyle=g;c.fill();text(c,a,500,y+14,42,'#fff',700,'center');sub&&text(c,[sub],500,y+14+a.length*54,24,'#ffd77a',400,'center')}}};
 const band=(t,col='indigo')=>({h:80,keep:1,d(c,y){const p=PAL[col],g=c.createLinearGradient(20,0,600,0);g.addColorStop(0,p[0]);g.addColorStop(1,p[1]);rr(c,20,y+14,960,52,14);c.fillStyle=g;c.fill();text(c,[t],44,y+22,30,'#fff',700)}});
+/* numbered mechanism rows */
+const mech=(heading,name,rows)=>{const L=rows.map(([e,w])=>[wrap(e,800,29,700),w?wrap(w,800,23):[]]),H=wrap(heading,880,27,700),N=wrap(name,880,24),hh=H.length*35+N.length*31+22,hs=L.map(([a,b])=>a.length*37+b.length*30+26),h=hh+hs.reduce((a,b)=>a+b,0)+18;
+return{h:h+14,d(c,y){card(c,40,y,920,h,'#e39412','#fffdf6');let yy=y+12;yy+=text(c,H,66,yy,27,'#8a4b00',700);text(c,N,66,yy,24,'#5b3fc4');yy=y+hh;L.forEach(([a,b],i)=>{c.fillStyle='#312e81';c.beginPath();c.arc(86,yy+19,18,0,7);c.fill();text(c,[String(i+1)],86,yy+6,23,'#fff',700,'center');const n=text(c,a,124,yy,29,'#14224f',700);text(c,b,124,yy+n,23,'#5b6076');yy+=hs[i]})}}};
+/* blank ruled space for classwork */
+const work=(q,lines=3)=>{const a=wrap(q,860,29,700),h=a.length*37+lines*44+26;return{h:h+14,d(c,y){card(c,40,y,920,h,'#12a58a','#fff');text(c,a,66,y+12,29,'#075e54',700);c.strokeStyle='#cfe9e2';c.lineWidth=2;for(let i=1;i<=lines;i++){const ly=y+a.length*37+14+i*44;c.beginPath();c.moveTo(66,ly);c.lineTo(934,ly);c.stroke()}}}};
 /* from --reagent--> to, with a note under it */
 const side=(t,w)=>{const g=MOL.has(t)?MOL.of(t):null,n=wrap(t,w-20,25,700),k=g?Math.min(1,(w-24)/g.w):0;return{n,g,k,h:n.length*32+(g?g.h*k+8:0)+26}};
 const eq=(from,rg,to,note,col='indigo')=>{const p=PAL[col],A=side(from,310),B=side(to,310),m=wrap(rg,300,22,700),nt=note?wrap(note,900,21):[];
@@ -6926,22 +6931,23 @@ return{h:h+16,d(c,y){card(c,30,y,940,h,p[1],opt.fill?p[2]:'#fff');c.fillStyle=p[
 const pair=(items,col)=>{const p=PAL[col],L=items.map(([f,m])=>[wrap(f,420,28,700),wrap(m,420,21)]),h=Math.max(...L.map(([a,b])=>a.length*36+b.length*27))+34;
 return{h:h+16,d(c,y){L.forEach(([a,b],i)=>{const x=30+i*480;card(c,x,y,460,h,p[1],p[2]);const n=text(c,a,x+230,y+14,28,p[0],700,'center');text(c,b,x+230,y+16+n,21,'#43496b',400,'center')})}}};
 const logo=()=>document.querySelector('header img');
-const head0=()=>({h:96,d(c,y){const l=logo();if(l&&l.complete&&l.naturalWidth)c.drawImage(l,766,y+6,204,204*l.naturalHeight/l.naturalWidth);c.fillStyle='#e39412';c.fillRect(20,y+88,960,3)}});
+const head0=()=>({h:106,d(c,y){const l=logo();if(l&&l.complete&&l.naturalWidth){card(c,742,y+10,228,84,'#dcd7f7','#fff');c.drawImage(l,756,y+17,200,200*l.naturalHeight/l.naturalWidth)}}});
 /* one molecule, large, with its name; scaled to fit */
 const mol=(name,label,col='indigo',note)=>{const p=PAL[col],g=MOL.has(name)?MOL.of(name):null,k=g?Math.min(1.7,860/g.w):0,n=wrap(name,860,34,700),nt=note?wrap(note,860,24):[],h=(label?34:0)+(g?g.h*k+14:0)+n.length*44+nt.length*31+36;
 return{h:h+12,d(c,y){card(c,60,y,880,h,p[1],'#fff');let yy=y+14;label&&(yy+=text(c,[label],500,yy,24,p[1],700,'center'));if(g){c.save();c.translate(500-g.w*k/2,yy);c.scale(k,k);g.d(c,0,0,'#14224f');c.restore();yy+=g.h*k+14}yy+=text(c,n,500,yy,34,p[0],700,'center');nt.length&&text(c,nt,500,yy,24,'#5b6076',400,'center')}}};
 const down=(reagent,why,col='rose')=>{const p=PAL[col],a=wrap(reagent,400,32,700),b=why?wrap(why,400,24):[],h=Math.max(130,a.length*41+30,b.length*31+30);
-return{h:h+12,d(c,y){arrow(c,500,y,500,y+h,p[1],6);text(c,a,480,y+h/2-a.length*21,32,'#c2410c',700,'right');b.length&&text(c,b,522,y+h/2-b.length*15,24,'#43496b')}}};
-const paint=(c,w,h)=>{c.fillStyle='#fffefb';c.fillRect(0,0,w,h);c.fillStyle='#e9e8f4';for(let y=30;y<h;y+=40)for(let x=20;x<w;x+=40)c.fillRect(x,y,2,2)};
+return{h:h+12,keep:1,d(c,y){arrow(c,500,y,500,y+h,p[1],6);text(c,a,480,y+h/2-a.length*21,32,'#c2410c',700,'right');b.length&&text(c,b,522,y+h/2-b.length*15,24,'#43496b')}}};
+const paint=(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#fffefb');g.addColorStop(1,'#fbf9ff');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='#c4bfe6';c.beginPath();for(let y=24;y<h;y+=28)for(let x=26;x<w-14;x+=28){c.moveTo(x+1.7,y);c.arc(x,y,1.7,0,7)}c.fill()};
+const frame=(c,w,h)=>{rr(c,7,7,w-14,h-14,22);c.lineWidth=4;c.strokeStyle='#312e81';c.stroke();rr(c,14,14,w-28,h-28,17);c.lineWidth=1.6;c.strokeStyle='#e39412';c.stroke()};
 const layout=blocks=>{let y=10;const pos=[head0(),...blocks].map(b=>{const o={b,y};y+=b.h;return o});return{pos,h:y+40}};
-const draw=(c,L)=>{paint(c,W,L.h);L.pos.forEach(o=>o.b.d(c,o.y))};
+const draw=(c,L)=>{paint(c,W,L.h);L.pos.forEach(o=>o.b.d(c,o.y));frame(c,W,L.h)};
 /* minimal PDF: one JPEG per page */
 const pdf=pages=>{const enc=new TextEncoder(),parts=[],off=[];let len=0;const put=x=>{const u=typeof x=='string'?enc.encode(x):x;parts.push(u);len+=u.length},obj=(n,d,stream)=>{off[n]=len;put(`${n} 0 obj\n${d}\n`);if(stream){put('stream\n');put(stream);put('\nendstream\n')}put('endobj\n')};
 put('%PDF-1.4\n');const n=pages.length;obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,`<</Type/Pages/Count ${n}/Kids[${pages.map((_,i)=>`${3+i*3} 0 R`).join(' ')}]>>`);
 pages.forEach((p,i)=>{const id=3+i*3,ph=595*p.h/p.w,cmd=`q 595 0 0 ${ph.toFixed(2)} 0 ${(842-ph).toFixed(2)} cm /Im0 Do Q`;obj(id,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</Im0 ${id+2} 0 R>>>>/Contents ${id+1} 0 R>>`);obj(id+1,`<</Length ${cmd.length}>>`,cmd);obj(id+2,`<</Type/XObject/Subtype/Image/Width ${p.w}/Height ${p.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${p.data.length}>>`,p.data)});
 const x=len;put(`xref\n0 ${3+n*3}\n0000000000 65535 f \n`);for(let i=1;i<3+n*3;i++)put(String(off[i]).padStart(10,'0')+' 00000 n \n');put(`trailer\n<</Size ${3+n*3}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})};
 const makePDF=L=>{const PH=1414,S=1.5,cuts=[0];let start=0;L.pos.forEach((o,i)=>{let j=i,need=o.b.h;while(L.pos[j].b.keep&&L.pos[j+1])need+=L.pos[++j].b.h;if(o.y+need-start>PH-(cuts.length>1?120:50)&&o.y>start){start=o.y-14;cuts.push(start)}});
-const pages=cuts.map((from,i)=>{const to=i+1<cuts.length?cuts[i+1]+14:L.h,cv=document.createElement('canvas');cv.width=W*S;cv.height=PH*S;const c=cv.getContext('2d');c.scale(S,S);paint(c,W,PH);c.save();c.beginPath();c.rect(0,i?70:0,W,to-from-(i+1<cuts.length?14:0));c.clip();c.translate(0,(i?70:0)-from);L.pos.forEach(o=>o.b.d(c,o.y));c.restore();if(i){const l=logo();if(l&&l.complete&&l.naturalWidth)c.drawImage(l,830,12,140,140*l.naturalHeight/l.naturalWidth)}text(c,[`VEDYA   |   page ${i+1} of ${cuts.length}`],500,PH-40,20,'#8a93b2',400,'center');
+const pages=cuts.map((from,i)=>{const to=i+1<cuts.length?cuts[i+1]+14:L.h,cv=document.createElement('canvas');cv.width=W*S;cv.height=PH*S;const c=cv.getContext('2d');c.scale(S,S);paint(c,W,PH);c.save();c.beginPath();c.rect(0,i?70:0,W,to-from-(i+1<cuts.length?14:0));c.clip();c.translate(0,(i?70:0)-from);L.pos.forEach(o=>o.b.d(c,o.y));c.restore();if(i){const l=logo();if(l&&l.complete&&l.naturalWidth)c.drawImage(l,830,12,140,140*l.naturalHeight/l.naturalWidth)}frame(c,W,PH);text(c,[`VEDYA   |   page ${i+1} of ${cuts.length}`],500,PH-48,20,'#8a93b2',400,'center');
 const b=atob(cv.toDataURL('image/jpeg',.9).split(',')[1]),u=new Uint8Array(b.length);for(let j=0;j<b.length;j++)u[j]=b.charCodeAt(j);return{w:cv.width,h:cv.height,data:u}});return pdf(pages)};
 async function save(blob,name){try{if(window.claude&&claude.use){const d=await claude.use('downloads');if(d){await d.save({filename:name,data:blob});return'ok'}}}catch(e){return'no'}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();return'ok'}
 document.head.insertAdjacentHTML('beforeend',`<style>.wbv{position:relative;height:68vh;min-height:380px;border:2px solid #dcd7f7;border-radius:18px;overflow:hidden;background:#fffefb;touch-action:none;box-shadow:0 10px 30px rgba(49,46,129,.14)}.wbv canvas{display:block;width:100%;height:100%;cursor:grab}.wbt{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}.wbt button{border:0;border-radius:12px;padding:10px 15px;font:inherit;font-weight:700;background:#ecebfb;color:#312e81}.wbt button.pd{margin-left:auto;background:linear-gradient(135deg,#312e81,#6d5ae6);color:#fff}</style>`);
@@ -6963,7 +6969,7 @@ el.querySelector('.pd').onclick=async()=>{note.textContent='Making the PDF…';a
 size();fit();ready().then(()=>{if(!cv.isConnected)return;L=layout(blocks);paintNow()}).catch(()=>{});
 return{fit,zoom,layout:()=>L,pdf:()=>makePDF(L)}}
 const ready=()=>Promise.all([document.fonts.load(font(24)),document.fonts.load(font(24,700))]).catch(()=>{});
-return{title,band,mol,down,eq,chain,box,pair,mount,PAL}})();
+return{title,band,mech,work,mol,down,eq,chain,box,pair,mount,PAL}})();
 /* a full screen whiteboard page; make() returns the blocks */
 function wbPage(heading,make,name,back){stop();hush();app.innerHTML=head(heading)+'<div id="wbx"></div>';onBack(back);window.scrollTo(0,0);const el=app.querySelector('#wbx');const go=()=>window.__wb=WB.mount(el,make(),name);go();document.fonts.load("24px VedyaHand").then(()=>el.isConnected&&go()).catch(()=>{})}
 /* a titled group of cards on the chapter home, placed above the sessions */
@@ -6971,6 +6977,202 @@ function addLab(k,heading,items){const hs=[...app.querySelectorAll('h2,h3')].fin
 at.insertAdjacentHTML('beforebegin',`<h2 class="lab-h">${heading}</h2>`+items.map((x,i)=>`<button class="card step lab-c l${i%3}" data-lab="${i}"><span><b>${x[0]}</b><em>${x[1]}</em></span></button>`).join(''));
 app.querySelectorAll('[data-lab]').forEach(b=>b.onclick=()=>{audio();sfx.page();items[+b.dataset.lab][2]()})}
 document.head.insertAdjacentHTML('beforeend',`<style>.lab-c{border-left:7px solid #6d5ae6!important;background:linear-gradient(100deg,#f1efff,#fff 70%)!important}.lab-c.l1{border-left-color:#12a58a!important;background:linear-gradient(100deg,#e6f8f2,#fff 70%)!important}.lab-c.l2{border-left-color:#e39412!important;background:linear-gradient(100deg,#fff4dd,#fff 70%)!important}</style>`);
+/* step wise mechanism for every practice conversion: name, then "what happens :: why" */
+const MECH2={};
+const MX=(key,name,...st)=>MECH2[key]=[name,st.map(s=>s.split(' :: '))];
+MX('Ethanol>Chloroethane','Nucleophilic substitution through a chlorosulphite ester',
+'CH₃CH₂OH + SOCl₂ → CH₃CH₂−O−SOCl + HCl :: The lone pair of oxygen attacks sulphur and one Cl leaves. This changes −OH into a good leaving group.',
+'Cl⁻ + CH₃CH₂−O−SOCl → CH₃CH₂−Cl + SO₂ + Cl⁻ :: Chloride attacks carbon and the chlorosulphite group leaves.',
+'SO₂ and HCl escape as gases :: So the reaction goes forward and the product is pure.');
+MX('Chloroethane>Propanenitrile','SN2 substitution',
+'NC⁻ approaches the carbon from the side opposite to Cl :: CN⁻ is the nucleophile. It bonds through carbon because KCN is ionic.',
+'[NC···CH₂(CH₃)···Cl]⁻ :: Transition state: the new C−C bond forms while the C−Cl bond breaks.',
+'CH₃CH₂−C≡N + Cl⁻ :: Cl⁻ leaves. The chain is longer by one carbon.');
+MX('Propene>1-Bromopropane','Free radical chain addition (peroxide effect)',
+'R−O−O−R → 2 R−O• ; R−O• + HBr → R−OH + Br• :: Initiation: the peroxide breaks and makes a bromine radical.',
+'Br• + CH₃−CH=CH₂ → CH₃−•CH−CH₂Br :: Br adds to the end carbon, giving the more stable 2° radical.',
+'CH₃−•CH−CH₂Br + HBr → CH₃CH₂CH₂Br + Br• :: The radical takes H. Br• continues the chain.');
+MX('1-Bromopropane>Propan-1-ol','SN2 substitution',
+'HO⁻ attacks the CH₂ carbon from the back side :: A 1° halide is open to back side attack.',
+'[HO···CH₂(C₂H₅)···Br]⁻ :: Transition state with a partly formed and a partly broken bond.',
+'CH₃CH₂CH₂OH + Br⁻ :: Bromide leaves.');
+MX('Bromoethane>Butane','Wurtz reaction',
+'CH₃CH₂−Br + 2Na → CH₃CH₂⁻Na⁺ + NaBr :: Sodium gives electrons and makes an alkyl sodium.',
+'CH₃CH₂⁻ + CH₃CH₂−Br → CH₃CH₂−CH₂CH₃ + Br⁻ :: The carbanion attacks a second molecule. A radical path is also suggested.');
+MX('Chloroethane>But-1-yne','SN2 alkylation by an acetylide ion',
+'HC≡C⁻ Na⁺ is formed from ethyne and NaNH₂ :: The terminal H of ethyne is acidic.',
+'HC≡C⁻ + CH₃CH₂−Cl → HC≡C−CH₂CH₃ + Cl⁻ :: The acetylide attacks carbon and Cl⁻ leaves. A new C−C bond forms.');
+MX('1-Bromopropane>Propene','E2 elimination (dehydrohalogenation)',
+'RO⁻ takes a β hydrogen :: Alcoholic KOH contains ethoxide, a strong base.',
+'The C−H pair forms C=C while Br⁻ leaves :: All this happens in one step.',
+'CH₃−CH=CH₂ + ROH + Br⁻ :: Propene is formed.');
+MX('Propene>2-Bromopropane','Electrophilic addition (Markovnikov)',
+'CH₃−CH=CH₂ + H⁺ → CH₃−C⁺H−CH₃ :: The π electrons take H⁺. The 2° carbocation is more stable.',
+'CH₃−C⁺H−CH₃ + Br⁻ → CH₃−CHBr−CH₃ :: Bromide attacks the positive carbon.');
+MX('Benzene>Chlorobenzene','Electrophilic aromatic substitution',
+'Cl₂ + FeCl₃ → Cl⁺ + FeCl₄⁻ :: The Lewis acid makes the electrophile.',
+'Benzene + Cl⁺ → arenium ion (σ complex) :: Ring π electrons attack Cl⁺. Aromaticity is lost for a moment.',
+'Arenium ion + FeCl₄⁻ → C₆H₅Cl + HCl + FeCl₃ :: H⁺ leaves, the ring becomes aromatic again.');
+MX('Chlorobenzene>Diphenyl','Fittig reaction',
+'C₆H₅Cl + 2Na → C₆H₅⁻Na⁺ + NaCl :: Aryl sodium is formed.',
+'C₆H₅⁻Na⁺ + C₆H₅Cl → C₆H₅−C₆H₅ + NaCl :: The two rings join. A radical path is also suggested.');
+MX('Propene>Propan-2-ol','Acid catalysed hydration',
+'CH₃−CH=CH₂ + H₃O⁺ → CH₃−C⁺H−CH₃ + H₂O :: Slow step: protonation gives the 2° carbocation.',
+'CH₃−C⁺H−CH₃ + H₂O → CH₃−CH(O⁺H₂)−CH₃ :: Water attacks as a nucleophile.',
+'− H⁺ → CH₃−CH(OH)−CH₃ :: The proton is given back, so acid is a catalyst.');
+MX('Propene>Propan-1-ol','Hydroboration oxidation',
+'3 CH₃CH=CH₂ + BH₃ → (CH₃CH₂CH₂)₃B :: B goes to the less crowded end carbon, H to the middle carbon, from the same side.',
+'(CH₃CH₂CH₂)₃B + 3H₂O₂ / OH⁻ → 3 CH₃CH₂CH₂OH + B(OH)₃ :: Oxidation puts −OH exactly where B was.');
+MX('Ethanol>Diethyl ether','SN2 between two alcohol molecules',
+'C₂H₅−OH + H⁺ → C₂H₅−O⁺H₂ :: The alcohol is protonated.',
+'C₂H₅OH + C₂H₅−O⁺H₂ → C₂H₅−O⁺(H)−C₂H₅ + H₂O :: A second molecule attacks and water leaves.',
+'− H⁺ → C₂H₅−O−C₂H₅ :: Ether is formed. At 443 K ethene would form instead.');
+MX('Chlorobenzene>Phenol','Nucleophilic aromatic substitution through benzyne',
+'C₆H₅Cl + OH⁻ → benzyne + H₂O + Cl⁻ :: At high temperature the base removes H next to Cl, then Cl⁻ leaves.',
+'Benzyne + NaOH → sodium phenoxide :: Hydroxide adds to the strained triple bond.',
+'C₆H₅O⁻Na⁺ + H⁺ → C₆H₅OH :: Acid gives phenol.');
+MX('Phenol>Salicylaldehyde','Reimer Tiemann reaction',
+'CHCl₃ + OH⁻ → ⁻CCl₃ → :CCl₂ + Cl⁻ :: Dichlorocarbene is the electrophile.',
+'Phenoxide + :CCl₂ → o −CHCl₂ phenoxide :: The ring attacks at the ortho position.',
+'−CHCl₂ + 2 OH⁻ → −CHO ; then H⁺ :: Hydrolysis gives salicylaldehyde.');
+MX('Phenol>Salicylic acid','Kolbe reaction',
+'C₆H₅OH + NaOH → C₆H₅O⁻Na⁺ :: Phenoxide is more reactive than phenol.',
+'Phenoxide + CO₂ → ortho adduct :: CO₂ is a weak electrophile and attacks the ortho carbon.',
+'H shifts back to restore the ring, then H⁺ → salicylic acid :: Aromaticity returns.');
+MX('Salicylic acid>Aspirin','Nucleophilic acyl substitution',
+'(CH₃CO)₂O + H⁺ → activated carbonyl :: Acid makes the carbonyl carbon more positive.',
+'Phenolic O attacks the carbonyl carbon → tetrahedral intermediate :: The −OH oxygen is the nucleophile.',
+'CH₃COOH leaves → Ar−O−COCH₃ :: Aspirin is formed.');
+MX('Phenol>Sodium phenoxide','Acid base reaction',
+'C₆H₅O−H + OH⁻ → C₆H₅O⁻ + H₂O :: Phenol is acidic because phenoxide is stabilised by resonance.');
+MX('Sodium phenoxide>Anisole','Williamson synthesis (SN2)',
+'C₆H₅O⁻ attacks CH₃−I from the back side :: Methyl halide is the best SN2 substrate.',
+'[C₆H₅O···CH₃···I]⁻ → C₆H₅−O−CH₃ + I⁻ :: One step, iodide leaves.');
+MX('Phenol>Benzene','Reduction by zinc dust',
+'C₆H₅OH + Zn → C₆H₆ + ZnO :: Zinc takes the oxygen on the hot metal surface. A detailed ionic mechanism is not part of the syllabus.');
+MX('Ethanol>Ethanal','Oxidation through a chromate ester',
+'CH₃CH₂OH + Cr(VI) → CH₃CH₂−O−Cr ester :: The alcohol bonds to chromium of PCC.',
+'A base removes H from that carbon; C=O forms and Cr leaves :: Cr(VI) is reduced to Cr(IV).',
+'CH₃CHO :: With no water present, it is not oxidised further.');
+MX('Ethanal>3-Hydroxybutanal','Aldol addition',
+'CH₃CHO + OH⁻ ⇌ ⁻CH₂−CHO + H₂O :: The base removes an α hydrogen and makes an enolate.',
+'⁻CH₂CHO + CH₃CHO → CH₃−CH(O⁻)−CH₂−CHO :: The enolate attacks the second carbonyl carbon.',
+'+ H₂O → CH₃−CH(OH)−CH₂−CHO + OH⁻ :: The base is regenerated.');
+MX('3-Hydroxybutanal>But-2-enal','Dehydration (E1cB)',
+'α H is removed → enolate :: The α hydrogen is still acidic.',
+'The enolate pushes out OH⁻ → CH₃−CH=CH−CHO :: C=C conjugated with C=O is very stable.');
+MX('Benzene>Benzaldehyde','Electrophilic substitution (Gattermann Koch)',
+'CO + HCl + AlCl₃ → HC⁺=O + AlCl₄⁻ :: The formyl cation is the electrophile.',
+'Benzene + HC⁺=O → arenium ion :: Ring electrons attack.',
+'− H⁺ → C₆H₅CHO :: Aromatic ring is restored.');
+MX('Toluene>Benzoic acid','Side chain oxidation',
+'A benzylic C−H bond is attacked first :: The benzylic radical or cation is stabilised by the ring.',
+'C₆H₅CH₃ → C₆H₅COO⁻K⁺ :: The whole side chain becomes one carboxylate, whatever its length, if it has a benzylic H.',
+'+ H₃O⁺ → C₆H₅COOH :: Acid frees benzoic acid.');
+MX('Bromobenzene>Phenylmagnesium bromide','Formation of Grignard reagent',
+'C₆H₅−Br + Mg → C₆H₅−Mg−Br :: Magnesium inserts between carbon and bromine on its surface.',
+'Carbon becomes δ− :: Dry ether is needed because water would give benzene.');
+MX('Phenylmagnesium bromide>Benzoic acid','Nucleophilic addition to CO₂',
+'C₆H₅⁻ (from C₆H₅MgBr) attacks the carbon of O=C=O :: CO₂ carbon is electron poor.',
+'C₆H₅COO⁻ MgBr⁺ :: A magnesium carboxylate is formed.',
+'+ H₃O⁺ → C₆H₅COOH :: Acid work up gives the acid.');
+MX('Propanone>Propane','Clemmensen reduction',
+'C=O is adsorbed on the zinc surface and protonated :: Zinc gives electrons, HCl gives protons.',
+'C=O → CH₂ :: The exact mechanism is not settled and is not asked in the syllabus. Suitable for compounds stable to acid.');
+MX('Ethanoic acid>Chloroethanoic acid','Hell Volhard Zelinsky reaction',
+'2P + 3Cl₂ → 2PCl₃ ; CH₃COOH → CH₃COCl :: The acid is changed into acid chloride.',
+'CH₃COCl ⇌ enol ; enol + Cl₂ → ClCH₂COCl + HCl :: Chlorine enters only at the α carbon.',
+'ClCH₂COCl + H₂O → ClCH₂COOH :: Water gives back the acid.');
+MX('Nitrobenzene>Aniline','Reduction by electron and proton transfer',
+'C₆H₅NO₂ → C₆H₅N=O → C₆H₅NHOH → C₆H₅NH₂ :: Sn gives electrons and HCl gives H⁺ in stages.',
+'C₆H₅NH₃⁺Cl⁻ + NaOH → C₆H₅NH₂ :: Alkali frees aniline from its salt.');
+MX('Aniline>Benzene diazonium chloride','Diazotisation',
+'NaNO₂ + HCl → HNO₂ ; HNO₂ + H⁺ → NO⁺ + H₂O :: The nitrosonium ion is the electrophile.',
+'C₆H₅NH₂ + NO⁺ → C₆H₅NH−N=O + H⁺ :: The nitrogen lone pair attacks.',
+'Proton shifts, then H₂O leaves → C₆H₅−N⁺≡N Cl⁻ :: Keep it cold at 273–278 K or it breaks up.');
+MX('Benzene diazonium chloride>Phenol','Substitution through an aryl cation',
+'C₆H₅N₂⁺ → C₆H₅⁺ + N₂ :: N₂ is an excellent leaving group.',
+'C₆H₅⁺ + H₂O → C₆H₅O⁺H₂ → C₆H₅OH + H⁺ :: Water attacks and loses a proton.');
+MX('Benzene diazonium chloride>Chlorobenzene','Sandmeyer reaction (radical)',
+'C₆H₅N₂⁺ + Cu(I) → C₆H₅• + N₂ + Cu(II) :: Copper(I) gives one electron.',
+'C₆H₅• + CuCl₂ → C₆H₅Cl + CuCl :: The aryl radical takes Cl and Cu(I) is regenerated.');
+MX('Ethanamide>Methanamine','Hoffmann bromamide degradation',
+'CH₃CONH₂ + Br₂ + OH⁻ → CH₃CONHBr :: N is brominated.',
+'CH₃CONHBr + OH⁻ → CH₃CON⁻Br → CH₃−N=C=O + Br⁻ :: Methyl moves from C to N. This is the key rearrangement.',
+'CH₃NCO + 2 OH⁻ → CH₃NH₂ + CO₃²⁻ :: The amine has one carbon less.');
+MX('Ethanenitrile>Ethanamine','Hydride reduction',
+'CH₃−C≡N + H⁻ → CH₃−CH=N⁻ :: Hydride from LiAlH₄ attacks the carbon.',
+'CH₃−CH=N⁻ + H⁻ → CH₃−CH₂−N²⁻ :: A second hydride adds.',
+'+ 2H₂O → CH₃CH₂NH₂ :: Water supplies the protons.');
+MX('Aniline>Acetanilide','Nucleophilic acyl substitution',
+'N lone pair attacks a carbonyl carbon of acetic anhydride :: Tetrahedral intermediate forms.',
+'CH₃COO⁻ leaves; pyridine takes H⁺ → C₆H₅NHCOCH₃ :: Now the group activates the ring less strongly.');
+MX('Acetanilide>p-Nitroacetanilide','Electrophilic aromatic nitration',
+'HNO₃ + 2H₂SO₄ → NO₂⁺ + H₃O⁺ + 2HSO₄⁻ :: The nitronium ion is made.',
+'Ring attacks NO₂⁺ at the para position → arenium ion :: −NHCOCH₃ is o and p directing; para is less crowded.',
+'− H⁺ → p-nitroacetanilide :: Aromaticity returns.');
+MX('p-Nitroacetanilide>p-Nitroaniline','Amide hydrolysis',
+'H₂O or OH⁻ attacks the amide carbonyl carbon :: Tetrahedral intermediate forms.',
+'C−N bond breaks → p-nitroaniline + CH₃COOH :: The protecting group is removed.');
+MX('Ethanoic acid>Sodium ethanoate','Acid base reaction','CH₃COOH + OH⁻ → CH₃COO⁻ + H₂O :: The acidic H is removed.');
+MX('Sodium ethanoate>Methane','Decarboxylation',
+'CH₃−COO⁻ → CH₃⁻ + CO₂ :: On heating with soda lime the C−C bond breaks.',
+'CH₃⁻ + H₂O (from NaOH) → CH₄ :: CO₂ is held as Na₂CO₃.');
+MX('Organic nitrogen>NaCN','Lassaigne fusion','Na + C + N → NaCN :: Fusion changes covalent nitrogen into ionic cyanide.');
+MX('NaCN>Prussian blue','Ionic test reactions','Fe²⁺ + 6CN⁻ → [Fe(CN)₆]⁴⁻ :: Hexacyanoferrate(II) is formed.','4Fe³⁺ + 3[Fe(CN)₆]⁴⁻ → Fe₄[Fe(CN)₆]₃ :: The blue compound confirms nitrogen.');
+MX('Organic sulphur>Na₂S','Lassaigne fusion','2Na + S → Na₂S :: Sulphur becomes sulphide ion.');
+MX('Na₂S>PbS black precipitate','Precipitation','S²⁻ + Pb²⁺ → PbS ↓ :: Lead sulphide is black and insoluble.');
+MX('Organic halogen>NaCl','Lassaigne fusion','Na + Cl (organic) → NaCl :: The halogen becomes halide ion.');
+MX('NaCl>AgCl white precipitate','Precipitation','HNO₃ boils away HCN and H₂S :: Otherwise they also give precipitates.','Cl⁻ + Ag⁺ → AgCl ↓ :: White, soluble in ammonia.');
+MX('Impure aniline and water>Aniline with water vapour','Steam distillation (physical change)','p(water) + p(aniline) = atmospheric pressure :: The mixture boils below 373 K, so aniline does not decompose. No bonds change.');
+MX('Aniline with water vapour>Pure aniline','Separation (physical change)','Two layers are separated, dried and distilled :: No bonds change.');
+MX('Organic phosphorus>Phosphate','Oxidative fusion','P + Na₂O₂ → PO₄³⁻ :: Sodium peroxide oxidises phosphorus.');
+MX('Phosphate>Ammonium phosphomolybdate, yellow','Precipitation','PO₄³⁻ + 3NH₄⁺ + 12MoO₄²⁻ + 24H⁺ → (NH₄)₃PO₄·12MoO₃ ↓ + 12H₂O :: The yellow solid confirms phosphorus.');
+MX('Ethyne>Benzene','Cyclic polymerisation','3 HC≡CH → C₆H₆ :: Three molecules join on the hot iron surface; π bonds rearrange into the aromatic ring.');
+MX('Ethyne>Ethanal','Hydration and tautomerism','HC≡CH + Hg²⁺ → π complex :: Mercury makes the triple bond open to water.','Water adds → CH₂=CH−OH :: Vinyl alcohol (an enol) is formed.','CH₂=CHOH ⇌ CH₃CHO :: The enol changes into the more stable aldehyde.');
+MX('Bromoethane>Ethene','E2 elimination','Base takes a β H while Br⁻ leaves :: C=C forms in one step.','CH₂=CH₂ :: Ethene is formed.');
+MX('Ethene>1,2-Dibromoethane','Electrophilic addition','CH₂=CH₂ + Br₂ → cyclic bromonium ion + Br⁻ :: The π bond polarises Br₂.','Br⁻ attacks from the opposite side → BrCH₂CH₂Br :: Anti addition. The orange colour disappears.');
+MX('1,2-Dibromoethane>Ethyne','Two eliminations','BrCH₂CH₂Br + alc. KOH → CH₂=CHBr :: First HBr is removed (E2).','CH₂=CHBr + NaNH₂ → HC≡CH :: A stronger base removes the second HBr.');
+MX('Ethyne>Propyne','Acetylide alkylation (SN2)','HC≡CH + NaNH₂ → HC≡C⁻Na⁺ + NH₃ :: The acidic H is removed.','HC≡C⁻ + CH₃−Br → HC≡C−CH₃ + Br⁻ :: New C−C bond.');
+MX('Propyne>But-2-yne','Acetylide alkylation (SN2)','CH₃C≡CH + NaNH₂ → CH₃C≡C⁻Na⁺ :: The other acidic H is removed.','CH₃C≡C⁻ + CH₃−Br → CH₃C≡CCH₃ + Br⁻ :: Second methylation.');
+MX('But-2-yne>trans-But-2-ene','Dissolving metal (Birch type) reduction','Alkyne + e⁻ from Na → radical anion :: The two groups stay far apart (trans).','+ H from NH₃, then + e⁻ → trans vinyl anion :: Trans is more stable.','+ H from NH₃ → trans-But-2-ene :: Anti addition of hydrogen.');
+MX('Benzene>Toluene','Friedel Crafts alkylation','CH₃Cl + AlCl₃ → CH₃⁺ + AlCl₄⁻ :: The electrophile is made.','Benzene + CH₃⁺ → arenium ion :: Ring π electrons attack.','− H⁺ → C₆H₅CH₃ :: AlCl₃ and HCl are released.');
+MX('Sodium benzoate>Benzene','Decarboxylation','C₆H₅COO⁻ → C₆H₅⁻ + CO₂ :: Soda lime and heat break the C−C bond.','C₆H₅⁻ + H⁺ (from water of NaOH) → C₆H₆ :: CO₂ is held as Na₂CO₃.');
+MX('Benzene>Nitrobenzene','Electrophilic aromatic nitration','HNO₃ + 2H₂SO₄ → NO₂⁺ + H₃O⁺ + 2HSO₄⁻ :: Nitronium ion.','Benzene + NO₂⁺ → arenium ion :: Slow step.','− H⁺ → C₆H₅NO₂ :: Aromaticity returns.');
+MX('Nitrobenzene>m-Chloronitrobenzene','Electrophilic substitution, meta directing','Cl₂ + FeCl₃ → Cl⁺ + FeCl₄⁻ :: Electrophile.','Ring attacks Cl⁺ at the meta position :: −NO₂ withdraws electrons more from ortho and para, so meta is favoured.','− H⁺ → m-chloronitrobenzene :: Ring is restored.');
+MX('Starch>Glucose','Acid hydrolysis of glycosidic links','Glycosidic O + H⁺ → oxonium :: The bridge oxygen is protonated.','C−O bond breaks → carbocation; water attacks :: Repeated for every link.','(C₆H₁₀O₅)n + nH₂O → n C₆H₁₂O₆ :: Only glucose is formed.');
+MX('Sucrose>Glucose and fructose','Acid hydrolysis (inversion of sugar)','Glycosidic O is protonated :: The link becomes weak.','The link breaks and water adds → glucose + fructose :: The rotation changes from dextro to laevo.');
+MX('Glucose and fructose>Gluconic acid','Mild oxidation','Br₂ + H₂O → HOBr + HBr :: HOBr is the oxidant.','−CHO of glucose → −COOH :: Br₂ water oxidises the aldehyde. Fructose (a ketose) is not oxidised by it.');
+MX('Glucose>n-Hexane','Reduction by HI','−OH + HI → −I + H₂O :: Each hydroxyl is replaced by iodine.','−I + HI → −H + I₂ :: Iodide is replaced by H. −CHO is also reduced, showing a straight chain.');
+MX('Glucose>Saccharic acid','Strong oxidation','−CHO → −COOH :: Aldehyde end is oxidised.','−CH₂OH → −COOH :: Primary alcohol end is also oxidised.');
+MX('Glucose>Glucose pentaacetate','Acetylation (acyl substitution)','Each −OH attacks a carbonyl carbon of acetic anhydride :: Tetrahedral intermediate forms.','CH₃COOH leaves, five times :: Shows five −OH groups.');
+MX('Glucose>Glucose oxime','Nucleophilic addition and elimination','NH₂OH attacks the carbonyl carbon :: Nitrogen lone pair adds.','Proton shift, then H₂O leaves → CH=N−OH :: Shows a carbonyl group.');
+/* why each mechanism step happens, spoken by the study buddy */
+const WHY={
+'SN2: one step, with inversion':['Br is more electronegative than C, so the C–Br bond is polar: carbon is δ+. OH⁻ is electron rich, so it goes to that carbon. It comes from the back because Br and its lone pairs block the front.','For a moment carbon holds both OH and Br partly. Bulky groups would crowd this state and raise its energy, which is why 3° halides hardly react by SN2.','Br⁻ leaves easily because it is large and holds the negative charge well. It is a weak base and a good leaving group.'],
+'SN1: two steps, through a carbocation':['Br pulls the bonding electrons towards itself. Water, a polar solvent, surrounds and stabilises both ions, so the bond can break.','Three methyl groups push electrons towards C⁺ by the +I effect, and nine C–H bonds help by hyperconjugation. The charge is spread, so the ion is stable.','The ion is flat with an empty p orbital, open on both faces. OH⁻ or water can join from either side.','A 3° alcohol is obtained. Anything that stabilises the carbocation makes SN1 faster.'],
+'E2: dehydrohalogenation':['Br is electronegative. Its −I effect makes the neighbouring β H slightly acidic, so a strong base can pull it off while Br⁻ leaves.','The alkene with more alkyl groups on C=C is more stable because of hyperconjugation, so it is the major product.'],
+'Hydration of an alkene':['A double bond is a cloud of loosely held π electrons, so it attracts H⁺, an electrophile.','The carbocation is electron deficient. Oxygen of water has lone pairs to give.','Oxygen does not like to carry a positive charge, being very electronegative, so H⁺ is given away.'],
+'Dehydration of ethanol':['−OH is a poor leaving group because OH⁻ is a strong base. After protonation it can leave as neutral water.','The C–O bond breaks because oxygen pulls the electrons. A carbocation is high in energy, so this step is slow.','The C–H next to C⁺ is acidic. Its electron pair moves in to fill the empty orbital and makes the π bond.'],
+'Ether formation at 413 K':['Protonation makes water the leaving group.','Oxygen of the second alcohol has lone pairs. The carbon bonded to O⁺H₂ is strongly δ+. A 1° carbon is open to attack.','Oxygen loses H⁺ to become neutral again.'],
+'Cleavage of an ether by HI':['Oxygen has lone pairs, so it takes H⁺ from the strong acid. This makes the C–O bond weaker.','I⁻ is a very good nucleophile. It chooses the methyl carbon because there is less crowding there.','Ethanol is the leaving part. Aryl C–O bonds do not break this way because they have partial double bond character.'],
+'Esterification':['Oxygen pulls electrons, so the carbonyl carbon is δ+. H⁺ on oxygen makes it even more δ+.','The oxygen lone pair of ethanol attacks this electron poor carbon.','Water is a better leaving group than OH⁻. The +I effect of bulky groups would slow the attack.'],
+'Reimer Tiemann reaction':['Three Cl atoms pull electrons by the −I effect, so the H of CHCl₃ is acidic. Loss of Cl⁻ leaves carbon with only six electrons.','O⁻ pushes electrons into the ring by resonance, so ortho and para positions are electron rich.','Alkali replaces both Cl atoms by oxygen, giving the −CHO group.'],
+'Nucleophilic addition of HCN':['Oxygen is more electronegative than carbon, so C=O is polar: carbon δ+, oxygen δ−. CN⁻ attacks the carbon.','Oxygen can hold the negative charge well because it is electronegative.','Aldehydes react faster than ketones: fewer alkyl groups means less crowding and less +I effect on the δ+ carbon.'],
+'Grignard addition':['Carbon is more electronegative than magnesium, so here carbon is δ−. It behaves like CH₃⁻ and attacks δ+ carbonyl carbon.','Mg²⁺ holds the negative oxygen. Water would destroy the reagent, giving methane.','Acid gives H⁺ to the alkoxide.'],
+'Aldol condensation':['The C=O group pulls electrons, so α H is acidic. The enolate is stabilised because the charge moves to oxygen.','The α carbon is now electron rich. The other molecule has a δ+ carbonyl carbon.','The alkoxide is a strong base and takes H⁺ from water.','The new double bond is conjugated with C=O, which adds resonance stability.'],
+'Cannizzaro reaction':['HCHO has no α hydrogen, so no enolate can form. OH⁻ attacks the δ+ carbon instead.','O⁻ pushes electrons back, so carbon throws out H⁻ to the second molecule. This is the slow step.','A carboxylic acid is a much stronger acid than an alcohol, so the proton moves to the alkoxide.'],
+'Hoffmann bromamide degradation':['Nitrogen lone pair attacks Br₂ in the basic medium.','Br is electronegative and, with C=O, makes N–H acidic.','Br⁻ leaves and nitrogen becomes electron poor, so R migrates to it with its electron pair.','Water adds to the isocyanate and CO₂ is lost as carbonate. That is the carbon that goes missing.'],
+'Diazotisation':['In acid, HNO₂ loses water and gives NO⁺, a strong electrophile.','Aniline nitrogen has a lone pair to donate.','The diazonium ion is stabilised because the positive charge spreads into the benzene ring. Alkyl diazonium ions are not stable.'],
+'Gabriel phthalimide synthesis':['Two C=O groups pull electrons, so N–H is acidic. The anion is stabilised by resonance.','The nitrogen anion attacks the δ+ carbon of R–X. Only one R can join, so no 2° or 3° amine forms.','Alkaline hydrolysis breaks both amide bonds.'],
+'Breaking a covalent bond':['Atoms of similar electronegativity share the pair equally, so each keeps one electron.','The more electronegative atom takes both electrons.'],
+'Electron effects':['An electronegative atom pulls σ electrons. This is the −I effect. Alkyl groups push electrons: +I effect.','π electrons or lone pairs next to a π bond are delocalised. More resonance forms mean more stability.','Negative or lone pair rich species donate. Positive or electron deficient species accept.'],
+'Chlorination of methane':['The Cl–Cl bond is weak and non polar, so light splits it evenly.','Cl• has seven electrons and wants one more. It takes H from methane.','•CH₃ is reactive and takes Cl from Cl₂, which makes a new Cl•.','When two radicals meet, their single electrons pair up.'],
+'Markovnikov addition of HBr':['π electrons are exposed and attract the δ+ H of HBr, because Br has pulled the electrons.','A 2° carbocation gets +I effect and hyperconjugation from two alkyl groups, a 1° cation from only one.','Br⁻ is electron rich and joins the positive carbon.'],
+'Peroxide effect':['The O–O bond is weak and breaks easily into radicals.','Br goes to the end carbon because this leaves the radical on the middle carbon, where hyperconjugation stabilises it.','Both chain steps release energy only for HBr, so HCl and HI do not show this effect.'],
+'Electrophilic substitution: nitration':['H₂SO₄ is the stronger acid, so HNO₃ is forced to accept H⁺ and lose water.','Benzene is rich in π electrons. The positive charge of the arenium ion spreads over three carbons.','Losing H⁺ restores six π electrons and aromatic stability, so benzene substitutes and does not add.'],
+'Peptide bond formation':['One end of each amino acid is acidic and the other basic.','The nitrogen lone pair attacks the δ+ carbonyl carbon and water is lost.','The C–N bond has partial double bond character by resonance, so it is flat and strong.'],
+'Glycosidic linkage':['Sugars carry many −OH groups.','The anomeric carbon is bonded to two oxygens and is reactive.','Both reducing groups are used in sucrose, so it is non reducing.']};
 /* ===== Organic chemistry lab: full flow chart, conversion practice, mechanisms ===== */
 RXN.biomol={prep:[{to:'Glucose C₆H₁₂O₆',list:[['Sucrose','dil. HCl or H₂SO₄, heat','Gives glucose and fructose'],['Starch','H₂O, H⁺, 393 K, 2 to 3 atm','Commercial method']]}],
 react:[{from:'Glucose',list:[['HI, prolonged heating','n-Hexane','Shows a straight six carbon chain'],['NH₂OH','Glucose oxime','Shows a carbonyl group'],['HCN','Glucose cyanohydrin','Shows a carbonyl group'],['Br₂ water','Gluconic acid','Shows the carbonyl is −CHO'],['conc. HNO₃','Saccharic acid','Shows a primary −OH'],['(CH₃CO)₂O','Glucose pentaacetate','Shows five −OH groups']]},{from:'Amino acids and sugars',list:[['− H₂O between two amino acids','Peptide bond −CO−NH−','Proteins'],['− H₂O between two sugars','Glycosidic linkage','Disaccharides']]}],
@@ -7041,7 +7243,7 @@ const olBlocks=k=>{const d=RXN[k],b=[WB.title(C[k].name,'Class '+C[k].cls+' · f
 if(d.prep.length){b.push(WB.band('1. Preparation','indigo'));d.prep.forEach(g=>{b.push(WB.band('How to make: '+g.to,'blue'));g.list.forEach(([f,r,n])=>b.push(WB.eq(f,r,g.to,n,'indigo')))})}
 if(d.react.length){b.push(WB.band('2. Reactions','teal'));d.react.forEach(g=>{b.push(WB.band('Reactions of: '+g.from,'teal'));g.list.forEach(([r,p,n])=>b.push(WB.eq(g.from,r,p,n,'teal')))})}
 if(d.chain.length){b.push(WB.band('3. Synthesis routes','rose'));d.chain.forEach(([n,s])=>b.push(WB.chain(n,s)))}
-if(d.mech.length){b.push(WB.band(d.prep.length?'4. Important mechanisms':'Important mechanisms','gold'));b.push(WB.box('',d.mech.map((m,i)=>`${i+1}. ${m.title}:  ${m.sub}`),'gold',{size:24,fill:1}))}
+if(d.mech.length){b.push(WB.band(d.prep.length?'4. Important mechanisms':'Important mechanisms','gold'));d.mech.forEach((m,i)=>b.push(WB.mech(`${i+1}. ${m.title}`,m.sub,m.steps.map(([h,x])=>[h.replace(/^Step \d:\s*/,'').replace(/^./,z=>z.toUpperCase()),x]))))}
 return b};
 const flowPage=k=>wbPage('Full flow chart',()=>olBlocks(k),'VEDYA '+C[k].name.replace(/[^\w ]/g,'')+' reaction map',()=>deepChapter(k));
 
@@ -7050,7 +7252,10 @@ const shufO=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 function convList(k){stop();hush();S.conv=S.conv||{};app.innerHTML=head("Let's practice")+`<p class="note">Write each route in your copy first, then choose the reagents here.</p>`+CONV[k].map((c,i)=>`<button class="card step lab-c l${i%3}" data-c="${i}"><span><b>${i+1}. ${c.from} → ${c.to}</b><em>${c.steps.length} step${c.steps.length>1?'s':''}${S.conv[k+i]?' · done':''}</em></span></button>`).join('');
 onBack(()=>deepChapter(k));window.scrollTo(0,0);app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{audio();sfx.page();convRun(k,+b.dataset.c)})}
 const node=n=>`<div class="rx-node">${MOL.img(n)}<span>${n}</span></div>`;
-const convBlocks=(k,c,upto)=>{const b=[WB.title(c.from+' → '+c.to,C[k].name),WB.mol(c.from,'Start','indigo')];c.steps.slice(0,upto).forEach((s,j)=>{b.push(WB.down(`Step ${j+1}: ${s.rg}`,s.why));b.push(WB.mol(s.pr,j==c.steps.length-1?'Final product':'Product of step '+(j+1),j==c.steps.length-1?'teal':'indigo'))});return b};
+const related=(k,c)=>{const i=CONV[k].indexOf(c),n=CONV[k].length;return[1,2,3].map(d=>(i+d)%n)};
+const convBlocks=(k,c,upto)=>{const b=[WB.title(c.from+' → '+c.to,C[k].name),WB.mol(c.from,'Start','indigo')];let prev=c.from;const mm=[];c.steps.slice(0,upto).forEach((s,j)=>{const last=j==c.steps.length-1;b.push(WB.down(`Step ${j+1}: ${s.rg}`,s.why));b.push(WB.mol(s.pr,last?'Final product':'Product of step '+(j+1),last?'teal':'indigo'));const m=MECH2[prev+'>'+s.pr];if(m)mm.push(WB.mech(`Step ${j+1}: ${prev} → ${s.pr}`,m[0],m[1]));prev=s.pr});
+if(mm.length)b.push(WB.band('Mechanism of the reaction','gold'),...mm);
+b.push(WB.band('Classwork: now you solve','teal'),...related(k,c).map((x,i)=>WB.work(`${i+1}. Convert ${CONV[k][x].from} into ${CONV[k][x].to}`,CONV[k][x].steps.length+2)));return b};
 /* whiteboard over the question, so progress is kept */
 function wbView(blocks,name){const o=document.createElement('div');o.className='wbo';o.innerHTML='<div class="wbo-in"><button class="wbo-x">‹ Back to practice</button><div></div></div>';document.body.appendChild(o);const go=()=>window.__wb=WB.mount(o.querySelector('.wbo-in>div'),blocks,name);go();document.fonts.load('24px VedyaHand').then(()=>o.isConnected&&go()).catch(()=>{});o.querySelector('.wbo-x').onclick=()=>o.remove()}
 function convRun(k,i){const c=CONV[k][i];let n=0,miss=0,helped=false;stop();hush();app.innerHTML=head('Conversion '+(i+1))+`<div class="cv-goal"><span>Convert</span>${MOL.img(c.from)}<b>${c.from}</b><i>into</i>${MOL.img(c.to)}<b>${c.to}</b></div><div id="cvp" class="cv-path">${node(c.from)}</div><div id="cvq"></div>`;
@@ -7058,8 +7263,8 @@ onBack(()=>convList(k));window.scrollTo(0,0);const P=app.querySelector('#cvp'),Q
 const add=s=>{P.insertAdjacentHTML('beforeend',`<div class="cv-rg">${s.rg}</div>${node(s.pr)}`)};
 const viewBtn='<button class="cv-view">View this reaction on the whiteboard</button>';
 const wireView=()=>{const v=Q.querySelector('.cv-view'),u=n;v&&(v.onclick=()=>{audio();sfx.page();wbView(convBlocks(k,c,u),'VEDYA reaction')})};
-const done=()=>{S.conv=S.conv||{};S.conv[k+i]=1;save();Q.innerHTML=bubble(helped?'caring':'proud',C[k].s,(helped?'We finished it together. ':'Correct route. ')+'Tap View and see the full reaction with structures. Then close it and practise writing it in your copy.')+viewBtn+`<button class="btn" id="cvag">Practise this again</button>${i+1<CONV[k].length?'<button class="btn" id="cvnx">Next conversion</button>':''}`;
-wireView();Q.querySelector('#cvag').onclick=()=>convRun(k,i);const x=Q.querySelector('#cvnx');x&&(x.onclick=()=>convRun(k,i+1))};
+const done=()=>{S.conv=S.conv||{};S.conv[k+i]=1;save();Q.innerHTML=bubble(helped?'caring':'proud',C[k].s,(helped?'We finished it together. ':'Correct route. ')+'Tap View and see the full reaction with structures. Then close it and practise writing it in your copy.')+viewBtn+`<button class="btn" id="cvag">Practise this again</button><p class="cv-ask">Classwork: now solve these</p>${related(k,c).map(x=>`<button class="card step cv-cw" data-cw="${x}"><span><b>${CONV[k][x].from} → ${CONV[k][x].to}</b><em>Solve it now</em></span></button>`).join('')}`;Q.querySelectorAll('[data-cw]').forEach(b=>b.onclick=()=>convRun(k,+b.dataset.cw));
+wireView();Q.querySelector('#cvag').onclick=()=>convRun(k,i);};
 const solve=()=>{helped=true;const s=c.steps[n];add(s);n++;Q.innerHTML=bubble('happy',C[k].s,`<b>Step ${n}.</b> Add ${s.rg}. You get ${s.pr}. ${s.why} Tap View, see the structures, then write this step in your copy.`)+viewBtn+`<button class="btn" id="cvmore">${n<c.steps.length?'I wrote it, next step':'I wrote it, finish'}</button>`;wireView();Q.querySelector('#cvmore').onclick=()=>{audio();sfx.page();n<c.steps.length?solve():done()}};
 const right=s=>{add(s);n++;if(n>=c.steps.length)return done();Q.innerHTML=bubble('proud',C[k].s,`<b>Step ${n} is correct.</b> ${s.why} Tap View to see how this reaction looks, then go on.`)+viewBtn+'<button class="btn" id="cvmore">Next step</button>';wireView();Q.querySelector('#cvmore').onclick=()=>{audio();sfx.page();ask()}};
 const ask=()=>{const s=c.steps[n];miss=0;Q.innerHTML=`<p class="cv-ask">Step ${n+1} of ${c.steps.length}: which reagent comes next?</p><div class="cv-ops">${shufO([s.rg,...s.wrong]).map(o=>`<button data-o="${o}">${o}</button>`).join('')}</div><div id="cvf"></div><button class="btn ghost" id="cvs">Solve with me</button>`;
@@ -7078,12 +7283,18 @@ function egraph(key){const [name,pts]=EG[key],X=x=>50+x*270,Y=y=>200-y*165;let d
 const T=SKT.T,N=SKT.N;return `<div class="eg"><h4>${name}</h4><svg viewBox="0 0 360 240"><path d="M36 214V14M36 214H344" stroke="#8a93b2" stroke-width="2.4" fill="none"/>${T(18,116,'E',N,15)}${T(190,234,'reaction progress',N,12)}<path d="${d}" stroke="#5b3fc4" stroke-width="4" fill="none" stroke-linecap="round"/>${pts.map(([x,y,l],i)=>`<circle cx="${X(x)}" cy="${Y(y)}" r="4" fill="#14224f"/>${T(Math.max(62,Math.min(316,X(x))),Y(y)+(i&&i<pts.length-1&&y>pts[i-1][1]?-10:20),l,y>.55?'#c2255c':'#0e8a62',11)}`).join('')}<circle r="7" fill="#e39412"><animateMotion dur="5s" repeatCount="indefinite" path="${d}"/></circle></svg></div>`}
 function mechList(k){const d=RXN[k];stop();hush();S.mech=S.mech||{};app.innerHTML=head('Mechanisms')+`<p class="note">Important reactions of this chapter. Keep your copy and pen ready.</p>`+d.mech.map((m,i)=>`<button class="card step lab-c l${i%3}" data-m="${i}"><span><b>${m.title}</b><em>${m.sub}${S.mech[k+i]?' · written':''}</em></span></button>`).join('');
 onBack(()=>deepChapter(k));window.scrollTo(0,0);app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{audio();sfx.page();mechRun(k,+b.dataset.m)})}
-function mechRun(k,i){const m=RXN[k].mech[i],eg=egOf(m.title);let n=0,timer=null;stop();hush();app.innerHTML=head('Mechanism')+`<div class="mx"><h3>${m.title}</h3><p class="eq">${m.sub}</p><div class="mx-a"></div><div class="mx-nav"><button id="mxp">Play all steps</button><button id="mxr">Replay</button></div></div><h3 class="lab-h">Write it in your copy</h3><ol class="mx-w"></ol><div class="mx-next"></div>${eg?egraph(eg):''}`;
-onBack(()=>{clearInterval(timer);mechList(k)});window.scrollTo(0,0);const A=app.querySelector('.mx-a'),W=app.querySelector('.mx-w'),X=app.querySelector('.mx-next');
-const cap=t=>{t=t.replace(/^Step \d:\s*/,'');return t[0].toUpperCase()+t.slice(1)};const show=j=>{const [h,,svg]=m.steps[j];A.innerHTML=`<h4>Step ${j+1} of ${m.steps.length}: ${cap(h)}</h4><svg viewBox="0 0 360 270">${svg}</svg>`};
-const write=()=>{const [h,x]=m.steps[n];show(n);W.insertAdjacentHTML('beforeend',`<li><b>${cap(h)}</b><span>${x}</span></li>`);X.innerHTML=`<button class="btn" id="mxn">${n<m.steps.length-1?`I wrote step ${n+1}, show step ${n+2}`:'I wrote all the steps'}</button>`;
-X.querySelector('#mxn').onclick=()=>{audio();sfx.page();clearInterval(timer);if(n<m.steps.length-1){n++;write()}else{S.mech=S.mech||{};S.mech[k+i]=1;save();X.innerHTML=bubble('proud',C[k].s,'Well done. Close your copy and say the steps aloud once.')+`<button class="btn" id="mxwb">All steps on the whiteboard</button>`;X.querySelector('#mxwb').onclick=()=>wbPage('Mechanism notes',()=>[WB.title(m.title,m.sub),...m.steps.map(([h2,x2],j)=>WB.box(`Step ${j+1}: ${cap(h2)}`,[x2],['indigo','teal','rose','gold'][j%4],{fill:1}))],'VEDYA mechanism',()=>mechRun(k,i))}}};
-app.querySelector('#mxr').onclick=()=>{clearInterval(timer);show(n)};app.querySelector('#mxp').onclick=()=>{clearInterval(timer);let j=0;show(0);timer=setInterval(()=>{j++;if(j>=m.steps.length||!A.isConnected)return clearInterval(timer);show(j)},2600)};write()}
+/* the mechanism grows downward, one step under the other, so the flow stays visible */
+const cap=t=>{t=t.replace(/^Step \d:\s*/,'');return t[0].toUpperCase()+t.slice(1)};
+const trimSvg=sv=>{try{const b=sv.getBBox();if(b.height>10){const y=Math.max(0,b.y-14),h=Math.min(270,b.y+b.height+14)-y;sv.setAttribute('viewBox',`0 ${y} 360 ${Math.max(h,90)}`)}}catch(e){}};
+function mechRun(k,i){const m=RXN[k].mech[i],eg=egOf(m.title),why=WHY[m.title]||[],N=m.steps.length;let n=0,timer=null;stop();hush();app.innerHTML=head('Mechanism')+`<div class="mf-head"><h3>${m.title}</h3><p>${m.sub}</p></div><p class="note">Each new step joins below the last one. Scroll up any time to follow the flow.</p><div class="mf"></div><div class="mf-next"></div>`;
+onBack(()=>{clearInterval(timer);mechList(k)});window.scrollTo(0,0);const L=app.querySelector('.mf'),X=app.querySelector('.mf-next');
+const add=(scroll)=>{const [h,x,svg]=m.steps[n];L.insertAdjacentHTML('beforeend',(n?`<div class="mf-to"><i></i><span>then</span></div>`:'')+`<section class="mf-step"><h4><b>${n+1}</b>${cap(h)}</h4><div class="mx-a"><svg viewBox="0 0 360 270">${svg}</svg></div>${bubble('happy',C[k].s,`<strong>What happened:</strong> ${x}${why[n]?`<br><strong>Why:</strong> ${why[n]}`:''}`)}</section>`);const sec=L.lastElementChild;trimSvg(sec.querySelector('.mx-a svg'));scroll&&sec.scrollIntoView({behavior:'smooth',block:'start'})};
+const end=()=>{S.mech=S.mech||{};S.mech[k+i]=1;save();X.innerHTML=bubble('proud',C[k].s,'That is the whole flow. Now write all the steps in your copy, then check on the whiteboard.')+`<button class="cv-view" id="mxwb">See the whole flow on the whiteboard and PDF</button><button class="btn" id="mxag">Play it again</button>${eg?egraph(eg):''}`;
+X.querySelector('#mxwb').onclick=()=>wbView([WB.title(m.title,m.sub),WB.mech('Step by step','What happens, and why',m.steps.map(([h2,x2],j)=>[cap(h2),x2+(why[j]?' Why: '+why[j]:'')]))],'VEDYA mechanism');X.querySelector('#mxag').onclick=()=>mechRun(k,i)};
+const controls=()=>{if(n>=N-1)return end();X.innerHTML=`<button class="cv-view" id="mxn">I understood step ${n+1}, show step ${n+2}</button><button class="btn ghost" id="mxp">Play the rest on its own</button>`;
+X.querySelector('#mxn').onclick=()=>{audio();sfx.page();n++;add(true);controls()};
+X.querySelector('#mxp').onclick=()=>{X.innerHTML='<button class="btn ghost" id="mxs">Pause</button>';X.querySelector('#mxs').onclick=()=>{clearInterval(timer);controls()};const go=()=>{if(!L.isConnected)return clearInterval(timer);n++;add(true);if(n>=N-1){clearInterval(timer);end()}};go();if(n<N-1)timer=setInterval(go,6000)}};
+add(false);controls()}
 const olDeep=deepChapter;deepChapter=function(k){olDeep(k);if(!RXN[k])return;const d=RXN[k],items=[];
 if(d.prep.length)items.push(['See the full reaction flow chart','Preparation, reactions and synthesis on one whiteboard. Zoom and PDF.',()=>flowPage(k)]);
 if(CONV[k])items.push(["Let's practice",`${CONV[k].length} conversions, step by step`,()=>convList(k)]);
@@ -7091,7 +7302,7 @@ if(d.mech.length)items.push(['Study the mechanisms',`${d.mech.length} important 
 addLab(k,'Reaction lab',items)};
 document.head.insertAdjacentHTML('beforeend',`<style>.cv-goal{background:linear-gradient(135deg,#14224f,#5b3fc4);color:#fff;border-radius:18px;padding:16px;text-align:center}.cv-goal span,.cv-goal i{display:block;opacity:.75;font-style:normal;font-size:.85em}.cv-goal b{display:block;font-size:1.2em;color:#ffd77a}.cv-path{margin:14px 0}.cv-view{display:block;width:100%;margin:10px 0;padding:13px;border:0;border-radius:14px;background:linear-gradient(135deg,#14224f,#5b3fc4);color:#fff;font:inherit;font-weight:800}.wbo{position:fixed;inset:0;z-index:999;background:#f7f8fd;overflow:auto;padding:12px}.wbo-in{max-width:760px;margin:0 auto}.wbo-x{border:0;background:none;color:#2f4fd0;font:inherit;font-weight:700;padding:8px 0}.cv-rg{text-align:center;color:#c2410c;font-weight:800;padding:4px}.cv-rg:after{content:'↓';display:block;font-size:1.5em;line-height:1;color:#8b90a8}.cv-ask{font-weight:800}.cv-ops button{display:block;width:100%;margin:8px 0;padding:13px;border-radius:12px;border:2px solid #dcd7f7;background:#fff;color:#14224f;font:inherit;font-weight:700}.cv-ops button.no{opacity:.4;border-color:#d6406a}
 .mx{background:linear-gradient(180deg,#f3f1ff,#fffdf6);border:2px solid #dcd7f7;border-radius:18px;padding:14px;color:#14224f}.mx h3{margin:0}.mx .eq{color:#5b6076;margin:2px 0 8px}.mx-a{background:#fffefb;border-radius:14px;padding:6px 10px}.mx-a h4{margin:4px 0;color:#5b3fc4}.mx-a svg{width:100%;height:auto;display:block;animation:mxf .5s ease}.mx-a path[stroke="#d6406a"]:not([stroke-dasharray]){stroke-dasharray:260;animation:mxd 1.8s ease both}@keyframes mxd{from{stroke-dashoffset:260}to{stroke-dashoffset:0}}@keyframes mxf{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.mx-nav{display:flex;gap:8px;margin-top:8px}.mx-nav button{border:0;border-radius:10px;padding:10px 14px;background:#3b2f8f;color:#fff;font:inherit;font-weight:700}.mx-w{padding-left:22px}.mx-w li{background:#fffdf6;border:2px solid #e4e0fa;border-radius:12px;padding:10px 12px;margin:10px 0;color:#14224f}.mx-w li b,.mx-w li span{display:block}.eg{background:#fffefb;border:2px solid #dcd7f7;border-radius:16px;padding:10px;margin-top:14px;color:#14224f}.eg h4{margin:0 0 6px}.eg svg{width:100%;height:auto;display:block}</style>`);
+.mx-nav{display:flex;gap:8px;margin-top:8px}.mx-nav button{border:0;border-radius:10px;padding:10px 14px;background:#3b2f8f;color:#fff;font:inherit;font-weight:700}.mx-w{padding-left:22px}.mx-w li{background:#fffdf6;border:2px solid #e4e0fa;border-radius:12px;padding:10px 12px;margin:10px 0;color:#14224f}.mx-w li b,.mx-w li span{display:block}.eg{background:#fffefb;border:2px solid #dcd7f7;border-radius:16px;padding:10px;margin-top:14px;color:#14224f}.eg h4{margin:0 0 6px}.mf-head{background:linear-gradient(135deg,#14224f,#5b3fc4);color:#fff;border-radius:18px;padding:14px}.mf-head h3{margin:0;color:#fff}.mf-head p{margin:4px 0 0;color:#ffd77a}.mf-step{background:#fffefb;border:2px solid #dcd7f7;border-radius:18px;padding:12px;color:#14224f;scroll-margin-top:90px;animation:mxf .5s ease}.mf-step h4{margin:0 0 6px;display:flex;gap:10px;align-items:center;color:#312e81}.mf-step h4 b{flex:none;width:30px;height:30px;border-radius:50%;background:#312e81;color:#fff;display:grid;place-items:center}.mf-to{text-align:center;color:#c2410c;font-weight:800;margin:4px 0}.mf-to i{display:block;width:4px;height:26px;margin:0 auto;background:#6d5ae6;position:relative;border-radius:2px}.mf-to i:after{content:'';position:absolute;left:-7px;bottom:-4px;border:9px solid transparent;border-top-color:#6d5ae6;border-bottom:0}.eg svg{width:100%;height:auto;display:block}</style>`);
 /* ===== numericals and solved questions: solved example, new numbers, ANVAYA solves with you ===== */
 const NUM={},FORM={};
 /* N(topic, variables, question, answer, unit, steps) ; first value of every variable is used in solved example 1 */
