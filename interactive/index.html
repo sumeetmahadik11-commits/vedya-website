@@ -6860,8 +6860,190 @@ X.querySelectorAll('.rx-step button').forEach(b=>b.onclick=()=>b.classList.toggl
 else{X.innerHTML=d.mech.map((m,i)=>`<div class="rx-m" data-m="${i}"><h3>${m.title}</h3><p class="eq">${m.sub}</p><div class="st"></div><div class="nav"><button class="pv">Back</button><span class="ct"></span><button class="nx">Next step</button></div></div>`).join('');
 X.querySelectorAll('[data-m]').forEach(el=>{const m=d.mech[+el.dataset.m];let n=0;const show=()=>{const [h,x,svg]=m.steps[n];el.querySelector('.st').innerHTML=`<h4>${h}</h4><svg viewBox="0 0 360 270">${svg}</svg><p>${x}</p>`;el.querySelector('.ct').textContent=`${n+1} of ${m.steps.length}`;el.querySelector('.pv').disabled=!n;el.querySelector('.nx').disabled=n==m.steps.length-1};
 el.querySelector('.pv').onclick=()=>{n--;show()};el.querySelector('.nx').onclick=()=>{n++;audio();sfx.page();show()};show()})}}
-const rxDeep=deepChapter;deepChapter=function(k){rxDeep(k);if(!RXN[k])return;const h=app.querySelector('.act-menu')||app.querySelector('[data-d]')||app.querySelector('.card');if(!h)return;
-h.insertAdjacentHTML('beforebegin',`<button class="card step" id="rxgo"><span><b>Reaction map and mechanisms</b><em>${RXN[k].prep.length?'Preparation, reactions, synthesis routes':'How bonds break and form'} with step by step arrows</em></span></button>`);app.querySelector('#rxgo').onclick=()=>{audio();sfx.page();rxnPage(k)}};
+/* ===== VEDYA whiteboard: one zoomable sheet with PDF download ===== */
+const WB=(()=>{const W=1000,HF="VedyaHand, Kalam, cursive";
+const PAL={indigo:['#312e81','#6d5ae6','#eeebff'],teal:['#075e54','#12a58a','#e3f8f1'],rose:['#8a1746','#dc4c7c','#ffe9f1'],gold:['#8a4b00','#e39412','#fff3da'],blue:['#14357a','#2f6fe0','#e6efff']};
+const mc=document.createElement('canvas').getContext('2d');
+const font=(s,w=400)=>`${w} ${s}px ${HF}`;
+const wrap=(t,w,s,wt)=>{mc.font=font(s,wt);const out=[];String(t).split('\n').forEach(par=>{let line='';par.split(' ').forEach(word=>{const n=line?line+' '+word:word;if(mc.measureText(n).width>w&&line){out.push(line);line=word}else line=n});out.push(line)});return out};
+const rr=(c,x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
+const text=(c,lines,x,y,s,col,wt=400,al='left')=>{c.font=font(s,wt);c.fillStyle=col;c.textAlign=al;c.textBaseline='alphabetic';lines.forEach((l,i)=>c.fillText(l,x,y+s*.9+i*s*1.28));return lines.length*s*1.28};
+const card=(c,x,y,w,h,stroke,fill)=>{c.save();c.shadowColor='rgba(20,34,79,.14)';c.shadowBlur=10;c.shadowOffsetY=4;rr(c,x,y,w,h,16);c.fillStyle=fill;c.fill();c.restore();rr(c,x,y,w,h,16);c.lineWidth=2.4;c.strokeStyle=stroke;c.stroke()};
+const arrow=(c,x1,y1,x2,y2,col,w=4)=>{const a=Math.atan2(y2-y1,x2-x1);c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-8*Math.cos(a),y2-8*Math.sin(a));c.stroke();c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-15*Math.cos(a-.45),y2-15*Math.sin(a-.45));c.lineTo(x2-15*Math.cos(a+.45),y2-15*Math.sin(a+.45));c.fill()};
+/* blocks */
+const title=(t,sub)=>{const a=wrap(t,900,42,700),h=a.length*54+(sub?36:0)+34;return{h:h+16,d(c,y){const g=c.createLinearGradient(20,0,980,0);g.addColorStop(0,'#14224f');g.addColorStop(1,'#5b3fc4');rr(c,20,y,960,h,22);c.fillStyle=g;c.fill();text(c,a,500,y+14,42,'#fff',700,'center');sub&&text(c,[sub],500,y+14+a.length*54,24,'#ffd77a',400,'center')}}};
+const band=(t,col='indigo')=>({h:80,keep:1,d(c,y){const p=PAL[col],g=c.createLinearGradient(20,0,600,0);g.addColorStop(0,p[0]);g.addColorStop(1,p[1]);rr(c,20,y+14,960,52,14);c.fillStyle=g;c.fill();text(c,[t],44,y+22,30,'#fff',700)}});
+/* from --reagent--> to, with a note under it */
+const eq=(from,rg,to,note,col='indigo')=>{const p=PAL[col],a=wrap(from,280,25,700),b=wrap(to,280,25,700),m=wrap(rg,300,22,700),n=note?wrap(note,900,21):[];
+const bh=Math.max(a.length,b.length)*32+26,mh=m.length*28+22,rh=Math.max(bh,mh*2-20),h=rh+(n.length?n.length*27+8:0)+20;
+return{h,d(c,y){const by=y+(rh-bh)/2,mid=y+rh/2;card(c,30,by,310,bh,p[1],'#fff');text(c,a,185,mid-a.length*16,25,'#14224f',700,'center');card(c,660,by,310,bh,p[1],p[2]);text(c,b,815,mid-b.length*16,25,p[0],700,'center');
+arrow(c,352,mid+4,648,mid+4,p[1]);text(c,m,500,mid-2-m.length*28,22,'#c2410c',700,'center');n.length&&text(c,n,500,y+rh+6,21,'#5b6076',400,'center')}}};
+/* a synthesis route: node, reagent, node, ... */
+const chain=(name,s,col='rose')=>{const p=PAL[col],nodes=s.filter((_,i)=>!(i%2)),reg=s.filter((_,i)=>i%2),nw=220,aw=(940-nodes.length*nw)/(nodes.length-1),N=nodes.map(t=>wrap(t,nw-20,23,700)),M=reg.map(t=>wrap(t,aw-14,19,700));
+const bh=Math.max(...N.map(l=>l.length))*30+24,mh=Math.max(...M.map(l=>l.length))*24,h=44+Math.max(bh,mh*2+20)+22;
+return{h,d(c,y){text(c,[name],34,y,27,p[0],700);const mid=y+44+(h-66)/2;N.forEach((l,i)=>{const x=30+i*(nw+aw);card(c,x,mid-bh/2,nw,bh,p[1],i==nodes.length-1?p[2]:'#fff');text(c,l,x+nw/2,mid-l.length*15,23,'#14224f',700,'center');if(i<reg.length){arrow(c,x+nw+6,mid,x+nw+aw-6,mid,p[1]);text(c,M[i],x+nw+aw/2,mid-8-M[i].length*24,19,'#c2410c',700,'center')}})}}};
+/* a titled card with free lines */
+const box=(head,lines,col='blue',opt={})=>{const p=PAL[col],s=opt.size||26,hl=head?wrap(head,880,28,700):[],ls=lines.map(l=>wrap(l,880,s)),h=hl.length*36+ls.reduce((a,l)=>a+l.length*s*1.28+8,0)+40;
+return{h:h+16,d(c,y){card(c,30,y,940,h,p[1],opt.fill?p[2]:'#fff');c.fillStyle=p[1];rr(c,30,y+16,8,h-32,4);c.fill();let yy=y+18;if(hl.length)yy+=text(c,hl,60,yy,28,p[0],700);ls.forEach(l=>{yy+=text(c,l,60,yy,s,'#14224f')+8})}}};
+/* two formula cards side by side */
+const pair=(items,col)=>{const p=PAL[col],L=items.map(([f,m])=>[wrap(f,420,28,700),wrap(m,420,21)]),h=Math.max(...L.map(([a,b])=>a.length*36+b.length*27))+34;
+return{h:h+16,d(c,y){L.forEach(([a,b],i)=>{const x=30+i*480;card(c,x,y,460,h,p[1],p[2]);const n=text(c,a,x+230,y+14,28,p[0],700,'center');text(c,b,x+230,y+16+n,21,'#43496b',400,'center')})}}};
+const logo=()=>document.querySelector('header img');
+const head0=()=>({h:104,d(c,y){const l=logo();if(l&&l.complete&&l.naturalWidth)c.drawImage(l,30,y+10,220,220*l.naturalHeight/l.naturalWidth);text(c,['We Do Care'],970,y+34,26,'#2f6fe0',700,'right');c.fillStyle='#e39412';c.fillRect(20,y+92,960,4)}});
+const paint=(c,w,h)=>{c.fillStyle='#fffefb';c.fillRect(0,0,w,h);c.fillStyle='#e9e8f4';for(let y=30;y<h;y+=40)for(let x=20;x<w;x+=40)c.fillRect(x,y,2,2)};
+const layout=blocks=>{let y=10;const pos=[head0(),...blocks].map(b=>{const o={b,y};y+=b.h;return o});return{pos,h:y+40}};
+const draw=(c,L)=>{paint(c,W,L.h);L.pos.forEach(o=>o.b.d(c,o.y))};
+/* minimal PDF: one JPEG per page */
+const pdf=pages=>{const enc=new TextEncoder(),parts=[],off=[];let len=0;const put=x=>{const u=typeof x=='string'?enc.encode(x):x;parts.push(u);len+=u.length},obj=(n,d,stream)=>{off[n]=len;put(`${n} 0 obj\n${d}\n`);if(stream){put('stream\n');put(stream);put('\nendstream\n')}put('endobj\n')};
+put('%PDF-1.4\n');const n=pages.length;obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,`<</Type/Pages/Count ${n}/Kids[${pages.map((_,i)=>`${3+i*3} 0 R`).join(' ')}]>>`);
+pages.forEach((p,i)=>{const id=3+i*3,ph=595*p.h/p.w,cmd=`q 595 0 0 ${ph.toFixed(2)} 0 ${(842-ph).toFixed(2)} cm /Im0 Do Q`;obj(id,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</Im0 ${id+2} 0 R>>>>/Contents ${id+1} 0 R>>`);obj(id+1,`<</Length ${cmd.length}>>`,cmd);obj(id+2,`<</Type/XObject/Subtype/Image/Width ${p.w}/Height ${p.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${p.data.length}>>`,p.data)});
+const x=len;put(`xref\n0 ${3+n*3}\n0000000000 65535 f \n`);for(let i=1;i<3+n*3;i++)put(String(off[i]).padStart(10,'0')+' 00000 n \n');put(`trailer\n<</Size ${3+n*3}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})};
+const makePDF=L=>{const PH=1414,S=1.5,cuts=[0];let start=0;L.pos.forEach((o,i)=>{let j=i,need=o.b.h;while(L.pos[j].b.keep&&L.pos[j+1])need+=L.pos[++j].b.h;if(o.y+need-start>PH-50&&o.y>start){start=o.y-14;cuts.push(start)}});
+const pages=cuts.map((from,i)=>{const to=i+1<cuts.length?cuts[i+1]+14:L.h,cv=document.createElement('canvas');cv.width=W*S;cv.height=PH*S;const c=cv.getContext('2d');c.scale(S,S);paint(c,W,PH);c.save();c.beginPath();c.rect(0,0,W,to-from-(i+1<cuts.length?14:0));c.clip();c.translate(0,-from);L.pos.forEach(o=>o.b.d(c,o.y));c.restore();text(c,[`VEDYA   |   page ${i+1} of ${cuts.length}`],500,PH-40,20,'#8a93b2',400,'center');
+const b=atob(cv.toDataURL('image/jpeg',.9).split(',')[1]),u=new Uint8Array(b.length);for(let j=0;j<b.length;j++)u[j]=b.charCodeAt(j);return{w:cv.width,h:cv.height,data:u}});return pdf(pages)};
+async function save(blob,name){try{if(window.claude&&claude.use){const d=await claude.use('downloads');if(d){await d.save({filename:name,data:blob});return'ok'}}}catch(e){return'no'}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();return'ok'}
+document.head.insertAdjacentHTML('beforeend',`<style>.wbv{position:relative;height:68vh;min-height:380px;border:2px solid #dcd7f7;border-radius:18px;overflow:hidden;background:#fffefb;touch-action:none;box-shadow:0 10px 30px rgba(49,46,129,.14)}.wbv canvas{display:block;width:100%;height:100%;cursor:grab}.wbt{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}.wbt button{border:0;border-radius:12px;padding:10px 15px;font:inherit;font-weight:700;background:#ecebfb;color:#312e81}.wbt button.pd{margin-left:auto;background:linear-gradient(135deg,#312e81,#6d5ae6);color:#fff}</style>`);
+/* mount a viewer into el */
+function mount(el,blocks,name){el.innerHTML=`<div class="wbt"><button data-z="in" aria-label="Zoom in">+ Zoom</button><button data-z="out" aria-label="Zoom out">− Zoom</button><button data-z="fit">Full width</button><button class="pd">Download PDF</button></div><div class="wbv"><canvas></canvas></div><p class="note" aria-live="polite">Drag to move. Pinch or use the buttons to zoom.</p>`;
+const v=el.querySelector('.wbv'),cv=v.querySelector('canvas'),c=cv.getContext('2d'),note=el.querySelector('.note');let L=layout(blocks),s=1,tx=0,ty=0,vw=0,vh=0;
+const clamp=()=>{const w=W*s,h=L.h*s;tx=w<=vw?(vw-w)/2:Math.min(0,Math.max(vw-w,tx));ty=h<=vh?0:Math.min(0,Math.max(vh-h,ty))};
+const paintNow=()=>{const d=Math.min(window.devicePixelRatio||1,2.5);clamp();c.setTransform(1,0,0,1,0,0);c.fillStyle='#fffefb';c.fillRect(0,0,cv.width,cv.height);c.setTransform(d*s,0,0,d*s,d*tx,d*ty);draw(c,L)};
+const size=()=>{const d=Math.min(window.devicePixelRatio||1,2.5);vw=v.clientWidth;vh=v.clientHeight;cv.width=vw*d;cv.height=vh*d};
+const fit=()=>{s=vw/W;tx=0;ty=0;paintNow()};
+const zoom=(f,cx=vw/2,cy=vh/2)=>{const ns=Math.min(2.2,Math.max(vw/W*.8,s*f));tx=cx-(cx-tx)*ns/s;ty=cy-(cy-ty)*ns/s;s=ns;paintNow()};
+const P=new Map();let dist=0;
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.offsetX,e.offsetY]);dist=0};
+cv.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;const n=[e.offsetX,e.offsetY];P.set(e.pointerId,n);if(P.size==1){tx+=n[0]-o[0];ty+=n[1]-o[1];paintNow()}else if(P.size==2){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(dist)zoom(d/dist,(a[0]+b[0])/2,(a[1]+b[1])/2);dist=d}};
+cv.onpointerup=cv.onpointercancel=e=>{P.delete(e.pointerId);dist=0};
+cv.onwheel=e=>{e.preventDefault();if(e.ctrlKey)zoom(e.deltaY<0?1.1:.9,e.offsetX,e.offsetY);else{tx-=e.deltaX;ty-=e.deltaY;paintNow()}};
+el.querySelector('[data-z=in]').onclick=()=>zoom(1.35,vw/2,0);el.querySelector('[data-z=out]').onclick=()=>zoom(1/1.35,vw/2,0);el.querySelector('[data-z=fit]').onclick=fit;
+el.querySelector('.pd').onclick=async()=>{note.textContent='Making the PDF…';await ready();const r=await save(makePDF(L),name+'.pdf');note.textContent=r=='ok'?'PDF ready.':'The PDF was not saved. Tap Download PDF to try again.'};
+size();fit();ready().then(()=>{if(!cv.isConnected)return;L=layout(blocks);paintNow()}).catch(()=>{});
+return{fit,zoom,layout:()=>L,pdf:()=>makePDF(L)}}
+const ready=()=>Promise.all([document.fonts.load(font(24)),document.fonts.load(font(24,700))]).catch(()=>{});
+return{title,band,eq,chain,box,pair,mount,PAL}})();
+/* a full screen whiteboard page; make() returns the blocks */
+function wbPage(heading,make,name,back){stop();hush();app.innerHTML=head(heading)+'<div id="wbx"></div>';onBack(back);window.scrollTo(0,0);const el=app.querySelector('#wbx');const go=()=>window.__wb=WB.mount(el,make(),name);go();document.fonts.load("24px VedyaHand").then(()=>el.isConnected&&go()).catch(()=>{})}
+/* a titled group of cards on the chapter home, placed above the sessions */
+function addLab(k,heading,items){const hs=[...app.querySelectorAll('h2,h3')].find(h=>/^Sessions/.test(h.textContent.trim())),at=hs||app.querySelector('.act-menu')||app.querySelector('.card');if(!at)return;
+at.insertAdjacentHTML('beforebegin',`<h2 class="lab-h">${heading}</h2>`+items.map((x,i)=>`<button class="card step lab-c l${i%3}" data-lab="${i}"><span><b>${x[0]}</b><em>${x[1]}</em></span></button>`).join(''));
+app.querySelectorAll('[data-lab]').forEach(b=>b.onclick=()=>{audio();sfx.page();items[+b.dataset.lab][2]()})}
+document.head.insertAdjacentHTML('beforeend',`<style>.lab-c{border-left:7px solid #6d5ae6!important;background:linear-gradient(100deg,#f1efff,#fff 70%)!important}.lab-c.l1{border-left-color:#12a58a!important;background:linear-gradient(100deg,#e6f8f2,#fff 70%)!important}.lab-c.l2{border-left-color:#e39412!important;background:linear-gradient(100deg,#fff4dd,#fff 70%)!important}</style>`);
+/* ===== Organic chemistry lab: full flow chart, conversion practice, mechanisms ===== */
+RXN.biomol={prep:[{to:'Glucose C₆H₁₂O₆',list:[['Sucrose','dil. HCl or H₂SO₄, heat','Gives glucose and fructose'],['Starch','H₂O, H⁺, 393 K, 2 to 3 atm','Commercial method']]}],
+react:[{from:'Glucose',list:[['HI, prolonged heating','n-Hexane','Shows a straight six carbon chain'],['NH₂OH','Glucose oxime','Shows a carbonyl group'],['HCN','Glucose cyanohydrin','Shows a carbonyl group'],['Br₂ water','Gluconic acid','Shows the carbonyl is −CHO'],['conc. HNO₃','Saccharic acid','Shows a primary −OH'],['(CH₃CO)₂O','Glucose pentaacetate','Shows five −OH groups']]},{from:'Amino acids and sugars',list:[['− H₂O between two amino acids','Peptide bond −CO−NH−','Proteins'],['− H₂O between two sugars','Glycosidic linkage','Disaccharides']]}],
+chain:[['Starch to gluconic acid',['Starch','H₂O, H⁺, heat','Glucose','Br₂ water','Gluconic acid']],['Sucrose to saccharic acid',['Sucrose','dil. acid','Glucose','conc. HNO₃','Saccharic acid']]],
+mech:[{title:'Peptide bond formation',sub:'Two amino acids → dipeptide + H₂O',steps:[['Two amino acids meet','The −COOH of one faces the −NH₂ of the next.',SKT.T(180,100,'H₂N−CHR−COOH',SKT.N,19)+SKT.T(180,170,'H₂N−CHR′−COOH',SKT.B,19)],['Water is removed','OH leaves from the acid and H from the amine.',SKT.T(180,120,'H₂N−CHR−CO | OH    H | NH−CHR′−COOH',SKT.N,15)+SKT.T(180,180,'− H₂O',SKT.R,20)],['Peptide bond','The carbonyl carbon joins nitrogen.',SKT.T(180,135,'H₂N−CHR−CO−NH−CHR′−COOH',SKT.G,17)]]},
+{title:'Glycosidic linkage',sub:'Glucose + fructose → sucrose + H₂O',steps:[['Two sugar units','Each has free −OH groups.',SKT.T(100,135,'Glucose−OH',SKT.N,19)+SKT.T(266,135,'HO−Fructose',SKT.B,19)],['Water is removed','One −OH and one H leave together.',SKT.T(180,135,'Glucose−O | H    HO | Fructose',SKT.N,17)+SKT.T(180,200,'− H₂O',SKT.R,20)],['Linkage','An oxygen bridge joins C1 of glucose and C2 of fructose.',SKT.T(180,135,'Glucose−O−Fructose (sucrose)',SKT.G,19)]]}]};
+/* conversions: from, to, then one line per step: reagent>product|why|wrong;wrong;wrong */
+const CONV={};
+const CV=(k,t)=>CONV[k]=t.trim().split('\n').map(l=>{const [from,to,...st]=l.split(' ~ ');return{from,to,steps:st.map(x=>{const [a,why,w]=x.split('|'),[rg,pr]=a.split('>');return{rg,pr,why,wrong:w.split(';')}})}});
+CV('halo',`
+Ethanol ~ Propanenitrile ~ SOCl₂>Chloroethane|SOCl₂ changes −OH to −Cl and the by products escape as gases.|alc. KOH;H₂ / Ni;Br₂ water ~ alc. KCN>Propanenitrile|CN⁻ replaces Cl and adds one carbon.|AgCN;aq. KOH;NaNH₂
+Propene ~ 1-Bromopropane ~ HBr, peroxide>1-Bromopropane|With peroxide HBr adds anti Markovnikov.|HBr, no peroxide;Br₂ / CCl₄;conc. H₂SO₄
+Propene ~ Propan-1-ol ~ HBr, peroxide>1-Bromopropane|First put Br on the end carbon.|HBr, no peroxide;Br₂ water;H₂ / Ni ~ aq. KOH>Propan-1-ol|Aqueous KOH substitutes −OH for −Br.|alc. KOH;KCN;Na, dry ether
+Bromoethane ~ Butane ~ Na, dry ether>Butane|Wurtz reaction joins two ethyl groups.|alc. KOH;aq. KOH;Zn, H⁺
+Ethanol ~ But-1-yne ~ SOCl₂>Chloroethane|Make a haloalkane first.|H₂SO₄, 443 K;Na;CrO₃ ~ HC≡C⁻Na⁺>But-1-yne|The acetylide ion attacks the ethyl halide.|C₂H₄ / Ni;alc. KOH;KCN
+1-Bromopropane ~ 2-Bromopropane ~ alc. KOH, heat>Propene|Remove HBr to get the alkene.|aq. KOH;KCN;Mg, dry ether ~ HBr, no peroxide>2-Bromopropane|Markovnikov addition puts Br on the middle carbon.|HBr, peroxide;Br₂ / CCl₄;NaBr
+Benzene ~ Diphenyl ~ Cl₂ / FeCl₃, dark>Chlorobenzene|Electrophilic chlorination of the ring.|Cl₂, UV light;HCl;SOCl₂ ~ Na, dry ether>Diphenyl|Fittig reaction joins two rings.|aq. NaOH;Mg, H₂O;KCN`);
+CV('alcohol',`
+Propene ~ Propan-2-ol ~ H₂O, H⁺>Propan-2-ol|Hydration follows Markovnikov rule.|(BH₃)₂ then H₂O₂ / OH⁻;H₂ / Ni;HBr, peroxide
+Propene ~ Propan-1-ol ~ (BH₃)₂, then H₂O₂ / OH⁻>Propan-1-ol|Hydroboration oxidation is anti Markovnikov.|H₂O, H⁺;conc. H₂SO₄;KMnO₄
+Ethanol ~ Diethyl ether ~ conc. H₂SO₄, 413 K>Diethyl ether|At 413 K two alcohol molecules join.|conc. H₂SO₄, 443 K;CrO₃;PCC
+Chlorobenzene ~ Salicylaldehyde ~ NaOH 623 K, 300 atm; then H⁺>Phenol|Dow process gives phenol.|aq. NaOH at room temperature;Na, dry ether;Zn dust ~ CHCl₃, aq. NaOH; then H⁺>Salicylaldehyde|Reimer Tiemann reaction puts −CHO at ortho.|CO₂, NaOH;HCHO, H⁺;Br₂ water
+Phenol ~ Aspirin ~ NaOH, then CO₂ and H⁺>Salicylic acid|Kolbe reaction.|CHCl₃, NaOH;conc. HNO₃;Zn dust ~ (CH₃CO)₂O, H⁺>Aspirin|The phenolic −OH is acetylated.|C₂H₅OH, H⁺;CH₃Cl, AlCl₃;NaBH₄
+Phenol ~ Anisole ~ NaOH>Sodium phenoxide|Make the phenoxide ion first.|HCl;Na₂CO₃ solid with heat;CrO₃ ~ CH₃I>Anisole|Williamson synthesis.|CH₃OH, cold;(CH₃CO)₂O;CH₄, UV
+Phenol ~ Benzene ~ Zn dust, heat>Benzene|Zinc removes the oxygen.|conc. H₂SO₄;Na₂Cr₂O₇, H⁺;H₂O₂`);
+CV('aldehyde',`
+Ethanol ~ Ethanal ~ PCC>Ethanal|PCC stops at the aldehyde.|KMnO₄, H⁺;H₂ / Ni;LiAlH₄
+Ethanal ~ But-2-enal ~ dil. NaOH>3-Hydroxybutanal|Aldol addition of two molecules.|conc. NaOH;HCN;Tollens reagent ~ heat>But-2-enal|Water is lost to give the conjugated aldehyde.|H₂ / Pd;Br₂ water;NaBH₄
+Benzene ~ Benzaldehyde ~ CO, HCl, anhyd. AlCl₃ / CuCl>Benzaldehyde|Gattermann Koch reaction.|CH₃COCl, AlCl₃;CO₂, NaOH;HCHO, H⁺
+Toluene ~ Benzoic acid ~ KMnO₄ / KOH, heat; then H₃O⁺>Benzoic acid|The side chain is fully oxidised.|CrO₂Cl₂, CS₂;PCC;Cl₂, UV
+Bromobenzene ~ Benzoic acid ~ Mg, dry ether>Phenylmagnesium bromide|Make the Grignard reagent.|aq. KOH;KCN;Na, dry ether ~ CO₂, then H₃O⁺>Benzoic acid|CO₂ adds one carbon.|HCHO, then H₃O⁺;H₂O only;CO, HCl
+Propanone ~ Propane ~ Zn(Hg), conc. HCl>Propane|Clemmensen reduction removes C=O.|NaBH₄;HCN;Fehling solution
+Ethanoic acid ~ Chloroethanoic acid ~ Cl₂, red P; then H₂O>Chloroethanoic acid|Hell Volhard Zelinsky reaction.|SOCl₂;PCl₅;HCl`);
+CV('amines',`
+Nitrobenzene ~ Aniline ~ Sn, HCl; then NaOH>Aniline|Reduction of the nitro group.|NaBH₄;HNO₃;Br₂ water
+Aniline ~ Phenol ~ NaNO₂ + HCl, 273–278 K>Benzene diazonium chloride|Diazotisation.|NaNO₃, heat;CHCl₃, KOH;(CH₃CO)₂O ~ warm water>Phenol|The diazonium group leaves as N₂.|CuCN / KCN;H₃PO₂;KI
+Aniline ~ Chlorobenzene ~ NaNO₂ + HCl, 273 K>Benzene diazonium chloride|Diazotise first.|Cl₂ water;SOCl₂;conc. HCl, heat ~ CuCl / HCl>Chlorobenzene|Sandmeyer reaction.|KI;H₂O;NaCl
+Ethanamide ~ Methanamine ~ Br₂ + 4KOH>Methanamine|Hoffmann degradation gives one carbon less.|LiAlH₄;H₂O, H⁺;SOCl₂
+Ethanenitrile ~ Ethanamine ~ LiAlH₄, or H₂ / Ni>Ethanamine|The nitrile is reduced.|H₂O, H⁺;Br₂, KOH;NaNO₂, HCl
+Aniline ~ p-Nitroaniline ~ (CH₃CO)₂O, pyridine>Acetanilide|Protect the −NH₂ group first.|conc. HNO₃;NaNO₂, HCl;CH₃Cl ~ HNO₃, H₂SO₄, 288 K>p-Nitroacetanilide|Nitration goes mainly to para.|Br₂ water;Sn, HCl;CrO₃ ~ H⁺ or OH⁻, water>p-Nitroaniline|Hydrolysis removes the acetyl group.|LiAlH₄;Zn dust;PCC`);
+CV('orgbasic',`
+Ethanoic acid ~ Methane ~ NaOH>Sodium ethanoate|The acid becomes its sodium salt.|HCl;Br₂;H₂ / Ni ~ NaOH + CaO, heat>Methane|Decarboxylation removes CO₂.|conc. H₂SO₄;KMnO₄;electrolysis in ethanol
+Organic nitrogen ~ Prussian blue ~ Na, fusion>NaCN|Lassaigne fusion makes nitrogen ionic.|HNO₃;H₂O only;CaO ~ FeSO₄, then H₂SO₄ and Fe³⁺>Prussian blue|The colour confirms nitrogen.|AgNO₃;BaCl₂;lead acetate
+Organic sulphur ~ Black precipitate ~ Na, fusion>Na₂S|Sulphur becomes sulphide.|HCl;NaOH solution;heating in air ~ lead acetate, CH₃COOH>PbS black precipitate|Lead sulphide is black.|FeSO₄;NH₄OH;starch
+Organic halogen ~ White precipitate (Cl) ~ Na, fusion>NaCl|The halogen becomes halide.|H₂SO₄;Br₂ water;CuSO₄ ~ HNO₃, then AgNO₃>AgCl white precipitate|Boiling with HNO₃ removes CN⁻ and S²⁻.|BaCl₂;lead acetate;FeCl₃
+Impure aniline and water ~ Pure aniline ~ steam distillation>Aniline with water vapour|Aniline is steam volatile.|simple filtration;sublimation;chromatography on paper ~ separating funnel, dry, distil>Pure aniline|Separate the layers.|crystallisation from water;Na fusion;evaporation to dryness
+Organic phosphorus ~ Yellow precipitate ~ Na₂O₂, fusion>Phosphate|Phosphorus is oxidised.|Na metal in cold water;HCl;NaOH only ~ HNO₃, ammonium molybdate>Ammonium phosphomolybdate, yellow|The yellow solid confirms phosphorus.|AgNO₃;lead acetate;FeSO₄`);
+CV('hydrocarbon',`
+Ethyne ~ Benzene ~ red hot iron tube, 873 K>Benzene|Three ethyne molecules join.|H₂ / Ni;Br₂ water;Hg²⁺, H⁺
+Ethyne ~ Ethanal ~ H₂O, Hg²⁺ / H⁺>Ethanal|Vinyl alcohol changes to ethanal.|O₃ only;H₂ / Lindlar;NaNH₂
+Bromoethane ~ Ethyne ~ alc. KOH>Ethene|Remove HBr.|aq. KOH;Na, ether;KCN ~ Br₂ / CCl₄>1,2-Dibromoethane|Add bromine across the double bond.|HBr;Br₂, UV on alkane;H₂ / Ni ~ alc. KOH, then NaNH₂>Ethyne|Two eliminations give the triple bond.|Zn dust;H₂O, H⁺;LiAlH₄
+Ethyne ~ But-2-yne ~ NaNH₂, then CH₃Br>Propyne|The acetylide is methylated.|HBr;H₂ / Ni;CH₄ with light ~ NaNH₂, then CH₃Br>But-2-yne|Methylate the other end.|Na in liquid NH₃;Br₂ water;CH₃OH
+But-2-yne ~ trans-But-2-ene ~ Na in liquid NH₃>trans-But-2-ene|Sodium in ammonia gives trans.|H₂ / Lindlar;H₂ / Pt excess;HBr
+Benzene ~ Toluene ~ CH₃Cl, anhyd. AlCl₃>Toluene|Friedel Crafts alkylation.|CH₃OH, cold;CH₄, AlCl₃;CH₃COCl, AlCl₃
+Sodium benzoate ~ m-Nitrobenzene check: Benzene to m-chloronitrobenzene ~ soda lime, heat>Benzene|Decarboxylation gives benzene.|Zn(Hg), HCl;KMnO₄;Br₂ ~ conc. HNO₃ + conc. H₂SO₄>Nitrobenzene|Nitrate first, since −NO₂ directs meta.|Cl₂ / FeCl₃;NaNO₂ / HCl;NH₃ ~ Cl₂ / FeCl₃>m-Chloronitrobenzene|Chlorine enters the meta position.|Cl₂, UV light;SOCl₂;HCl`);
+CV('biomol',`
+Starch ~ Glucose ~ H₂O, H⁺, 393 K, 2–3 atm>Glucose|Acid hydrolysis of starch.|Br₂ water;HI, heat;NaOH
+Sucrose ~ Gluconic acid ~ dil. HCl, heat>Glucose and fructose|Hydrolyse the glycosidic link.|conc. HNO₃;HI;NH₂OH ~ Br₂ water>Gluconic acid|Mild oxidation changes −CHO to −COOH.|conc. HNO₃;H₂ / Ni;(CH₃CO)₂O
+Glucose ~ n-Hexane ~ HI, prolonged heating>n-Hexane|HI removes all oxygen.|Br₂ water;HCN;NaBH₄
+Glucose ~ Saccharic acid ~ conc. HNO₃>Saccharic acid|Both ends are oxidised.|Br₂ water;Tollens reagent;HI
+Glucose ~ Glucose pentaacetate ~ (CH₃CO)₂O>Glucose pentaacetate|Five −OH groups are acetylated.|CH₃OH only;NH₂OH;Br₂
+Glucose ~ Glucose oxime ~ NH₂OH>Glucose oxime|Hydroxylamine reacts with the carbonyl group.|HCN;NH₃ and heat;HNO₃`);
+/* clean the one combined title */
+CONV.hydrocarbon[6].from='Sodium benzoate';CONV.hydrocarbon[6].to='m-Chloronitrobenzene';
+
+/* ---------- full flow chart on one whiteboard ---------- */
+const olBlocks=k=>{const d=RXN[k],b=[WB.title(C[k].name,'Class '+C[k].cls+' · full reaction map')];
+if(d.prep.length){b.push(WB.band('1. Preparation','indigo'));d.prep.forEach(g=>{b.push(WB.band('How to make: '+g.to,'blue'));g.list.forEach(([f,r,n])=>b.push(WB.eq(f,r,g.to,n,'indigo')))})}
+if(d.react.length){b.push(WB.band('2. Reactions','teal'));d.react.forEach(g=>{b.push(WB.band('Reactions of: '+g.from,'teal'));g.list.forEach(([r,p,n])=>b.push(WB.eq(g.from,r,p,n,'teal')))})}
+if(d.chain.length){b.push(WB.band('3. Synthesis routes','rose'));d.chain.forEach(([n,s])=>b.push(WB.chain(n,s)))}
+if(d.mech.length){b.push(WB.band(d.prep.length?'4. Important mechanisms':'Important mechanisms','gold'));b.push(WB.box('',d.mech.map((m,i)=>`${i+1}. ${m.title}:  ${m.sub}`),'gold',{size:24,fill:1}))}
+return b};
+const flowPage=k=>wbPage('Full flow chart',()=>olBlocks(k),'VEDYA '+C[k].name.replace(/[^\w ]/g,'')+' reaction map',()=>deepChapter(k));
+
+/* ---------- conversion practice ---------- */
+const shufO=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+function convList(k){stop();hush();S.conv=S.conv||{};app.innerHTML=head("Let's practice")+`<p class="note">Write each route in your copy first, then choose the reagents here.</p>`+CONV[k].map((c,i)=>`<button class="card step lab-c l${i%3}" data-c="${i}"><span><b>${i+1}. ${c.from} → ${c.to}</b><em>${c.steps.length} step${c.steps.length>1?'s':''}${S.conv[k+i]?' · done':''}</em></span></button>`).join('');
+onBack(()=>deepChapter(k));window.scrollTo(0,0);app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{audio();sfx.page();convRun(k,+b.dataset.c)})}
+function convRun(k,i){const c=CONV[k][i];let n=0,miss=0,helped=false;stop();hush();app.innerHTML=head('Conversion '+(i+1))+`<div class="cv-goal"><span>Convert</span><b>${c.from}</b><i>into</i><b>${c.to}</b></div><div id="cvp" class="cv-path"><div class="rx-node">${c.from}</div></div><div id="cvq"></div>`;
+onBack(()=>convList(k));window.scrollTo(0,0);const P=app.querySelector('#cvp'),Q=app.querySelector('#cvq');
+const add=s=>{P.insertAdjacentHTML('beforeend',`<div class="cv-rg">${s.rg}</div><div class="rx-node">${s.pr}</div>`)};
+const done=()=>{S.conv=S.conv||{};S.conv[k+i]=1;save();Q.innerHTML=bubble(helped?'caring':'proud',C[k].s,helped?'We finished it together. Now close the screen and write the route once more from memory.':'Correct route. Check that your copy matches.')+`<button class="btn" id="cvwb">See this solution on the whiteboard</button>${i+1<CONV[k].length?'<button class="btn" id="cvnx">Next conversion</button>':''}`;
+Q.querySelector('#cvwb').onclick=()=>wbPage('Solution',()=>[WB.title(c.from+' → '+c.to,C[k].name),...c.steps.map((s,j)=>WB.eq(j?c.steps[j-1].pr:c.from,s.rg,s.pr,`Step ${j+1}: ${s.why}`,['indigo','teal','rose'][j%3]))],'VEDYA conversion',()=>convRun(k,i));
+const x=Q.querySelector('#cvnx');x&&(x.onclick=()=>convRun(k,i+1))};
+const solve=()=>{helped=true;const s=c.steps[n];add(s);n++;Q.innerHTML=bubble('happy',C[k].s,`<b>Step ${n}.</b> Add ${s.rg}. You get ${s.pr}. ${s.why} Write this step in your copy.`)+`<button class="btn" id="cvmore">${n<c.steps.length?'I wrote it, next step':'I wrote it, finish'}</button>`;Q.querySelector('#cvmore').onclick=()=>{audio();sfx.page();n<c.steps.length?solve():done()}};
+const ask=()=>{const s=c.steps[n];miss=0;Q.innerHTML=`<p class="cv-ask">Step ${n+1} of ${c.steps.length}: which reagent comes next?</p><div class="cv-ops">${shufO([s.rg,...s.wrong]).map(o=>`<button data-o="${o}">${o}</button>`).join('')}</div><div id="cvf"></div><button class="btn ghost" id="cvs">Solve with me</button>`;
+Q.querySelector('#cvs').onclick=()=>solve();
+Q.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(b.dataset.o==s.rg){sfx.ok&&sfx.ok();add(s);n++;n<c.steps.length?ask():done()}else{miss++;b.disabled=true;b.classList.add('no');Q.querySelector('#cvf').innerHTML=bubble('caring',C[k].s,miss<2?`Not that one. Think: what must change to get nearer to ${c.to}? Try once more.`:'You are getting it wrong again. Let us solve it together. Tap Solve with me.')}})};ask()}
+
+/* ---------- mechanisms ---------- */
+const EG={sn2:['SN2 energy profile: one hump',[[0,.3,'reactants'],[.5,.9,'transition state'],[1,.14,'products']]],
+sn1:['SN1 energy profile: two humps',[[0,.3,'R−X'],[.27,.95,'TS 1 (slow)'],[.5,.6,'carbocation'],[.72,.74,'TS 2'],[1,.12,'product']]],
+e2:['E2 energy profile: one hump',[[0,.28,'reactants'],[.5,.92,'transition state'],[1,.18,'alkene']]],
+ar:['Electrophilic substitution',[[0,.3,'reactants'],[.28,.95,'TS 1 (slow)'],[.52,.66,'arenium ion'],[.74,.78,'TS 2'],[1,.18,'product']]],
+nu:['Addition through an intermediate',[[0,.36,'reactants'],[.28,.88,'TS 1 (slow)'],[.52,.5,'intermediate'],[.74,.66,'TS 2'],[1,.16,'product']]],
+rad:['Radical chain: two small humps',[[0,.4,'Cl• + CH₄'],[.26,.72,'TS 1'],[.5,.46,'•CH₃'],[.72,.6,'TS 2'],[1,.14,'CH₃Cl + Cl•']]]};
+const egOf=t=>/SN2/.test(t)?'sn2':/SN1|Dehydration/.test(t)?'sn1':/^E2/.test(t)?'e2':/nitration|Reimer/.test(t)?'ar':/addition|Hydration|Aldol|Grignard/i.test(t)?'nu':/Chlorination/.test(t)?'rad':null;
+function egraph(key){const [name,pts]=EG[key],X=x=>50+x*270,Y=y=>200-y*165;let d=`M${X(pts[0][0])} ${Y(pts[0][1])}`;for(let i=1;i<pts.length;i++){const [a,b]=[pts[i-1],pts[i]],m=(X(a[0])+X(b[0]))/2;d+=`C${m} ${Y(a[1])} ${m} ${Y(b[1])} ${X(b[0])} ${Y(b[1])}`}
+const T=SKT.T,N=SKT.N;return `<div class="eg"><h4>${name}</h4><svg viewBox="0 0 360 240"><path d="M36 214V14M36 214H344" stroke="#8a93b2" stroke-width="2.4" fill="none"/>${T(18,116,'E',N,15)}${T(190,234,'reaction progress',N,12)}<path d="${d}" stroke="#5b3fc4" stroke-width="4" fill="none" stroke-linecap="round"/>${pts.map(([x,y,l],i)=>`<circle cx="${X(x)}" cy="${Y(y)}" r="4" fill="#14224f"/>${T(Math.max(62,Math.min(316,X(x))),Y(y)+(i&&i<pts.length-1&&y>pts[i-1][1]?-10:20),l,y>.55?'#c2255c':'#0e8a62',11)}`).join('')}<circle r="7" fill="#e39412"><animateMotion dur="5s" repeatCount="indefinite" path="${d}"/></circle></svg></div>`}
+function mechList(k){const d=RXN[k];stop();hush();S.mech=S.mech||{};app.innerHTML=head('Mechanisms')+`<p class="note">Important reactions of this chapter. Keep your copy and pen ready.</p>`+d.mech.map((m,i)=>`<button class="card step lab-c l${i%3}" data-m="${i}"><span><b>${m.title}</b><em>${m.sub}${S.mech[k+i]?' · written':''}</em></span></button>`).join('');
+onBack(()=>deepChapter(k));window.scrollTo(0,0);app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{audio();sfx.page();mechRun(k,+b.dataset.m)})}
+function mechRun(k,i){const m=RXN[k].mech[i],eg=egOf(m.title);let n=0,timer=null;stop();hush();app.innerHTML=head('Mechanism')+`<div class="mx"><h3>${m.title}</h3><p class="eq">${m.sub}</p><div class="mx-a"></div><div class="mx-nav"><button id="mxp">Play all steps</button><button id="mxr">Replay</button></div></div><h3 class="lab-h">Write it in your copy</h3><ol class="mx-w"></ol><div class="mx-next"></div>${eg?egraph(eg):''}`;
+onBack(()=>{clearInterval(timer);mechList(k)});window.scrollTo(0,0);const A=app.querySelector('.mx-a'),W=app.querySelector('.mx-w'),X=app.querySelector('.mx-next');
+const cap=t=>{t=t.replace(/^Step \d:\s*/,'');return t[0].toUpperCase()+t.slice(1)};const show=j=>{const [h,,svg]=m.steps[j];A.innerHTML=`<h4>Step ${j+1} of ${m.steps.length}: ${cap(h)}</h4><svg viewBox="0 0 360 270">${svg}</svg>`};
+const write=()=>{const [h,x]=m.steps[n];show(n);W.insertAdjacentHTML('beforeend',`<li><b>${cap(h)}</b><span>${x}</span></li>`);X.innerHTML=`<button class="btn" id="mxn">${n<m.steps.length-1?`I wrote step ${n+1}, show step ${n+2}`:'I wrote all the steps'}</button>`;
+X.querySelector('#mxn').onclick=()=>{audio();sfx.page();clearInterval(timer);if(n<m.steps.length-1){n++;write()}else{S.mech=S.mech||{};S.mech[k+i]=1;save();X.innerHTML=bubble('proud',C[k].s,'Well done. Close your copy and say the steps aloud once.')+`<button class="btn" id="mxwb">All steps on the whiteboard</button>`;X.querySelector('#mxwb').onclick=()=>wbPage('Mechanism notes',()=>[WB.title(m.title,m.sub),...m.steps.map(([h2,x2],j)=>WB.box(`Step ${j+1}: ${cap(h2)}`,[x2],['indigo','teal','rose','gold'][j%4],{fill:1}))],'VEDYA mechanism',()=>mechRun(k,i))}}};
+app.querySelector('#mxr').onclick=()=>{clearInterval(timer);show(n)};app.querySelector('#mxp').onclick=()=>{clearInterval(timer);let j=0;show(0);timer=setInterval(()=>{j++;if(j>=m.steps.length||!A.isConnected)return clearInterval(timer);show(j)},2600)};write()}
+const olDeep=deepChapter;deepChapter=function(k){olDeep(k);if(!RXN[k])return;const d=RXN[k],items=[];
+if(d.prep.length)items.push(['See the full reaction flow chart','Preparation, reactions and synthesis on one whiteboard. Zoom and PDF.',()=>flowPage(k)]);
+if(CONV[k])items.push(["Let's practice",`${CONV[k].length} conversions, step by step`,()=>convList(k)]);
+if(d.mech.length)items.push(['Study the mechanisms',`${d.mech.length} important reactions, animated, write in your copy`,()=>mechList(k)]);
+addLab(k,'Reaction lab',items)};
+document.head.insertAdjacentHTML('beforeend',`<style>.cv-goal{background:linear-gradient(135deg,#14224f,#5b3fc4);color:#fff;border-radius:18px;padding:16px;text-align:center}.cv-goal span,.cv-goal i{display:block;opacity:.75;font-style:normal;font-size:.85em}.cv-goal b{display:block;font-size:1.2em;color:#ffd77a}.cv-path{margin:14px 0}.cv-rg{text-align:center;color:#c2410c;font-weight:800;padding:4px}.cv-rg:after{content:'↓';display:block;font-size:1.5em;line-height:1;color:#8b90a8}.cv-ask{font-weight:800}.cv-ops button{display:block;width:100%;margin:8px 0;padding:13px;border-radius:12px;border:2px solid #dcd7f7;background:#fff;color:#14224f;font:inherit;font-weight:700}.cv-ops button.no{opacity:.4;border-color:#d6406a}
+.mx{background:linear-gradient(180deg,#f3f1ff,#fffdf6);border:2px solid #dcd7f7;border-radius:18px;padding:14px;color:#14224f}.mx h3{margin:0}.mx .eq{color:#5b6076;margin:2px 0 8px}.mx-a{background:#fffefb;border-radius:14px;padding:6px 10px}.mx-a h4{margin:4px 0;color:#5b3fc4}.mx-a svg{width:100%;height:auto;display:block;animation:mxf .5s ease}.mx-a path[stroke="#d6406a"]:not([stroke-dasharray]){stroke-dasharray:260;animation:mxd 1.8s ease both}@keyframes mxd{from{stroke-dashoffset:260}to{stroke-dashoffset:0}}@keyframes mxf{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.mx-nav{display:flex;gap:8px;margin-top:8px}.mx-nav button{border:0;border-radius:10px;padding:10px 14px;background:#3b2f8f;color:#fff;font:inherit;font-weight:700}.mx-w{padding-left:22px}.mx-w li{background:#fffdf6;border:2px solid #e4e0fa;border-radius:12px;padding:10px 12px;margin:10px 0;color:#14224f}.mx-w li b,.mx-w li span{display:block}.eg{background:#fffefb;border:2px solid #dcd7f7;border-radius:16px;padding:10px;margin-top:14px;color:#14224f}.eg h4{margin:0 0 6px}.eg svg{width:100%;height:auto;display:block}</style>`);
 /* ===== Cell division atlas: every mitosis and meiosis stage, and their differences (2n = 4) ===== */
 (()=>{const {N,G,O,R,V,B,GR,P,L,el,o,T,arr,lb}=SKT,{tag}=KIT;
 const PA='#2f6bd8',MA='#d6457a';
