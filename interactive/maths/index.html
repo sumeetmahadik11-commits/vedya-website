@@ -37,6 +37,8 @@ const hub0=hub;hub=function(){hub0();
  const p=app.querySelector(".phero .duo p");if(p)p.textContent="Every maths chapter of your book as an interactive chapter: learn it, solve it with the Vedyons, then practise till you are exam ready.";
  app.querySelectorAll(".mini.note").forEach(e=>e.remove())};
 const chap0=chapter;chapter=function(){chap0();const k=app.querySelector(".phero .kick");if(k)k.textContent=k.textContent.replace("School Syllabus","VEDYA Maths")};
-bootPrep()}
+bootPrep();
+/* the Tools button (tables, calculator, rough pad) is always on in maths */
+try{if(typeof S.calc!="number")S.calc=0;tools()}catch(e){}}
 </script>
 </body></html>
