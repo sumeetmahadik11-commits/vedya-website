@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maths | VEDYA Interactive Chapters</title><meta name="robots" content="noindex"><meta name="theme-color" content="#1D4ED8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="journey/journey.css">
+<link rel="stylesheet" href="prep/prep.css">
+<style>
+/* Interactive Chapters: the class and board are already chosen, so the pickers stay hidden */
+.stp,.clsg,#bseg,.phero+.mini~.note{display:none!important}
+.icback{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+</style>
+<script>
+/* keep this page's progress separate from other VEDYA pages */
+(function(){var q=new URLSearchParams(location.search);if(q.get("u")!="ic"){q.set("u","ic");history.replaceState(null,"",location.pathname+"?"+q)}})();
+</script>
+</head><body>
+<header><a class="brand" id="icbrand" href="../index.html"><img src="vedya-logo.png" alt="VEDYA"><b class="mmw">Maths</b></a><div><span id="xp"></span><button id="snd">Sound on</button></div></header>
+<main id="app"></main><div id="over"></div>
+<script src="vedyons.js"></script><script src="journey/three.min.js"></script><script src="vedyon3d.js"></script><script src="journey/core.js"></script>
+<script src="prep/prep.js"></script><script src="prep/acts.js"></script><script src="prep/tools.js"></script><script src="prep/app.js"></script><script src="prep/extras.js"></script><script src="prep/facts.js"></script>
+<script src="list.js"></script>
+<script>
+/* load only the chosen board and class: each chapter stays in its own file */
+var IC=(function(){var q=new URLSearchParams(location.search),b=(q.get("board")||"").toUpperCase()=="ICSE"?"ICSE":"CBSE",c=+q.get("cls"),L=(window.MLIST||[]).filter(function(x){return x.board==b&&x.cls==c});
+if(!L.length){location.replace("../index.html");return null}
+L.forEach(function(x){document.write('<script src="prep/ch/'+x.id+'.js"><\/script>')});
+return{b:b,c:c,back:"../index.html?board="+b+"&cls="+c}})();
+</script>
+<script>
+if(IC){S.cls=IC.c;S.board=IC.b;save();
+document.getElementById("icbrand").href=IC.back;
+const hub0=hub;hub=function(){hub0();
+ const top=app.querySelector(".pvnote,a.link");if(top)top.outerHTML=`<a class="link icback" href="${IC.back}">‹ All subjects</a>`;
+ const k=app.querySelector(".phero .kick");if(k)k.textContent=`VEDYA · Class ${IC.c} ${IC.b} · Maths`;
+ const h=app.querySelector(".phero h1");if(h)h.textContent="Your maths chapters";
+ const p=app.querySelector(".phero .duo p");if(p)p.textContent="Every maths chapter of your book as an interactive chapter: learn it, solve it with the Vedyons, then practise till you are exam ready.";
+ app.querySelectorAll(".mini.note").forEach(e=>e.remove())};
+const chap0=chapter;chapter=function(){chap0();const k=app.querySelector(".phero .kick");if(k)k.textContent=k.textContent.replace("School Syllabus","VEDYA Maths")};
+bootPrep()}
+</script>
+</body></html>
