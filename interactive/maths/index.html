@@ -18,6 +18,9 @@
 .pstudio>.board{grid-column:2;grid-row:3/5;min-height:0}
 .pstudio.actmode>.panel{grid-column:1/-1;grid-row:3/5}
 .pstudio .hw{font-size:1.2rem}}
+@media (min-width:1100px){body.tldock .tls{top:70px;left:auto;right:0;bottom:0;margin:0;width:340px;max-width:none;max-height:none;border-radius:0;border-left:1px solid #e3e8fb;box-shadow:-6px 0 24px #1d2b6b14;z-index:5;animation:none}
+body.tldock>main{margin-right:364px;margin-left:auto;max-width:min(1060px,calc(100vw - 396px))}
+body.tldock .studio{right:340px}body.tldock .tlb{right:356px;left:auto}}
 </style>
 <script>
 /* keep this page's progress separate from other VEDYA pages */
@@ -49,5 +52,10 @@ const chap0=chapter;chapter=function(){chap0();const k=app.querySelector(".phero
 bootPrep();
 /* the Tools button (tables, calculator, rough pad) is always on in maths */
 try{if(typeof S.calc!="number")S.calc=0;tools()}catch(e){}}
+</script>
+<script>
+/* on wide screens the Tools panel docks on the right instead of covering the question */
+(function(){var W=function(){return innerWidth>=1100};function sync(){var s=document.getElementById("tls");document.body.classList.toggle("tldock",!!(s&&!s.hidden&&W()))}
+var mo=new MutationObserver(sync),h=null;setInterval(function(){var s=document.getElementById("tls");if(s&&s!==h){h=s;mo.observe(s,{attributes:true,attributeFilter:["hidden"]})}},700);addEventListener("resize",sync)})();
 </script>
 </body></html>
