@@ -9,6 +9,15 @@
 /* Interactive Chapters: the class and board are already chosen, so the pickers stay hidden */
 .stp,.clsg,#bseg,.phero+.mini~.note{display:none!important}
 .icback{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+/* tablet and desktop: wider pages and a split lesson view; phone stays as it was */
+@media (min-width:768px){body>main{max-width:900px;padding:20px 24px 90px}.studio{max-width:900px;padding:8px 16px 14px}.studio .bub{max-height:120px;font-size:.98rem}.studio .av{width:90px}}
+@media (min-width:1100px){body>main{max-width:1120px}
+.pstudio{max-width:1240px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto auto auto minmax(0,1fr);column-gap:16px;row-gap:8px;padding:10px 24px 16px}
+.pstudio>.top,.pstudio>.bar{grid-column:1/-1}.pstudio>.pres{grid-column:1;grid-row:3}
+.pstudio>.panel{grid-column:1;grid-row:4;align-self:start;max-height:100%;min-height:0}
+.pstudio>.board{grid-column:2;grid-row:3/5;min-height:0}
+.pstudio.actmode>.panel{grid-column:1/-1;grid-row:3/5}
+.pstudio .hw{font-size:1.2rem}}
 </style>
 <script>
 /* keep this page's progress separate from other VEDYA pages */
